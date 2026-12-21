@@ -1,1 +1,9 @@
 # indietrip-updates
+
+Public update feed for the **indieTrip** Android app (direct/sideload build).
+
+- `update.json` — the latest version, its download link, SHA-256 checksum and release notes. The app reads this.
+- `indieTrip-<version>-direct.apk` — the latest signed APK.
+
+The app only installs an APK that is newer, matches the checksum and is signed with the same key as the copy
+already on the phone. To install manually, download the APK on your phone and open it.
