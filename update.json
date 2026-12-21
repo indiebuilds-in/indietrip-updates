@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "1.1.2",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.1.2-direct.apk",
-  "sha256": "b6ec0885a5392a8b901669ca3786b7710fc38ec17878d62ab55e9687c1b587e8",
-  "notes": "Elevation profile, speed distribution, detailed trip stats, shareable trip cards, GPX import and a top-speed leaderboard. New versions now arrive inside the app."
+  "versionCode": 8,
+  "versionName": "1.2.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.2.0-direct.apk",
+  "sha256": "b01e5834ab9df44709ee1241f9cac41aa8074c18614025f906c12734ca049368",
+  "notes": "Light and dark themes, clearer charts and tidier screens on small phones"
 }
