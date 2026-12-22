@@ -1,7 +1,7 @@
 {
-  "versionCode": 13,
-  "versionName": "1.3.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.3.0-direct.apk",
-  "sha256": "30968d613706f23db04a9ce2f782e9302bb86bbd9d6f306c2df1da9a74d34453",
-  "notes": "Four new speedometers: Needle, LED, Halo and Tape. Also fixes auto-start in slow traffic."
+  "versionCode": 14,
+  "versionName": "1.4.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.4.0-direct.apk",
+  "sha256": "8fb1125c816a2e1cd7802ec5dcb145d268023d2c8871c1179315157bcfb93aaf",
+  "notes": "Live location: travel together and see each other on the map. Tap Live on the Speedo screen."
 }
