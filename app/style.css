@@ -70,3 +70,4 @@ button.row,button.grow{text-align:left}.panel>.seg+div{margin-top:12px}
 #print{display:none}
 @media print{body>*{display:none!important}body>#print{display:block!important;color:#14181b;font-size:11px}html{background:#fff}#print h1{font-size:22px}#print table{width:100%;border-collapse:collapse;margin:12px 0}#print th,#print td{text-align:left;border-bottom:1px solid #d9dcd2;padding:5px 8px 5px 0;vertical-align:top}#print tr{break-inside:avoid}}
 .donut{flex-wrap:wrap;justify-content:center}.donut>.grow{flex:1 1 172px}
+.code{font-size:21px;letter-spacing:.04em;user-select:all;-webkit-user-select:all}.rank{margin-top:12px}.far{display:block;height:8px;border-radius:4px;background:var(--muted);margin:5px 0 3px}.far.me{background:var(--accent)}.film{display:block;width:auto;max-width:100%;max-height:min(56dvh,560px);aspect-ratio:9/16;margin:0 auto;border-radius:14px;border:1px solid var(--border)}progress{width:100%;accent-color:var(--accent)}

@@ -226,7 +226,7 @@ export class Recorder {
 const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
 const SHAPE = new RegExp(`(?:^|[^A-Z0-9])([TF][${ABC}]{3})[- ]?([${ABC}]{4})[- ]?([${ABC}]{4})(?![A-Z0-9])`)
 const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('')
-const b64 = b => btoa(String.fromCharCode(...b)), un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0))
+const b64 = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s) }, un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0))
 const enc = new TextEncoder(), dec = new TextDecoder()
 export const Codes = {
   make(friend) { let s = friend ? 'F' : 'T'; while (s.length < 12) { const r = crypto.getRandomValues(new Uint8Array(1))[0]; if (r < 248) s += ABC[r % 31] } return s.match(/.{4}/g).join('-') },
@@ -238,9 +238,10 @@ export async function seal(code) {
   const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits'])
   const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('indietrip-live-1'), iterations: 100000 }, base, 384))
   const key = await crypto.subtle.importKey('raw', b.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt'])
-  const more = new Uint8Array(53); more.set(b); more.set(enc.encode('voice'), 48)
+  /** Another place on the server that only the code leads to. */
+  const place = async name => { const n = enc.encode(name), more = new Uint8Array(48 + n.length); more.set(b); more.set(n, 48); return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', more)).slice(0, 16)) }
   return {
-    group: hex(b.slice(0, 16)), voice: hex(new Uint8Array(await crypto.subtle.digest('SHA-256', more)).slice(0, 16)),
+    group: hex(b.slice(0, 16)), voice: await place('voice'), place,
     lock(text, member) { return this.lockBytes(enc.encode(text), member) },
     async lockBytes(data, member) { const iv = crypto.getRandomValues(new Uint8Array(12)); const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(member) }, key, data)); const o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); return b64(o) },
     async open(data, member) { const b = await this.openBytes(data, member); return b && dec.decode(b) },

@@ -1,7 +1,7 @@
 {
-  "versionCode": 19,
-  "versionName": "1.8.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.8.0-direct.apk",
-  "sha256": "e4dfc1498d0473613da19adc85c371f872d9f5f8000e40d221bd5d10245aec0c",
-  "notes": "Six new speedometer styles and one decimal. Photos for your trips, and a photo card to share. A small floating speedometer while you use other apps. Segments: compare the same road over many trips. Choose the first tab, custom dates for costs, and your own lists of fuel types, ways to pay and stations."
+  "versionCode": 20,
+  "versionName": "1.9.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.9.0-direct.apk",
+  "sha256": "10b520c644d6b0b343617882b94a1ae3d91eabdd6a6749b9fc4af18b9525a8c4",
+  "notes": "Sync between phones: keep Android and iPhone the same with one private code. Friends' totals: see how far everyone in your group drove this week or month. Trip videos: your whole route, or your top speed moment, ready to share."
 }
