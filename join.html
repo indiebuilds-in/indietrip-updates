@@ -4,14 +4,17 @@
 <style>[hidden]{display:none!important}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c0e10;color:#f1f3f4;font:17px/1.5 system-ui}main{padding:24px;max-width:22rem;text-align:center}
 code{display:block;font-size:1.4rem;margin:16px 0;user-select:all}a{display:block;margin:12px 0;padding:14px;border-radius:14px;font-weight:700;text-decoration:none;background:#c8f53c;color:#14180a}a.alt{background:#1d2125;color:#f1f3f4}</style>
 <main><h1>You're invited</h1><p id="msg">This link has no invite code. Ask for it again.</p><code id="code"></code>
-<a id="open" hidden>Open in indieTrip</a><a id="get" class="alt" hidden>Get indieTrip for Android</a></main>
+<a id="open" hidden>Open in indieTrip</a><a id="get" class="alt" hidden>Get indieTrip for Android</a><a id="web" class="alt" hidden>Use it in the browser</a>
+<p id="tip" hidden>Already have indieTrip on your Home Screen? Open it there, tap Live, then "Join with a code".</p></main>
 <script>
 // The code is after the #, which browsers never send to the server.
+const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const c=location.hash.slice(1).toUpperCase();
 if(/^[TF][2-9A-HJKMNP-Z]{3}(-[2-9A-HJKMNP-Z]{4}){2}$/.test(c)){
   msg.textContent="See each other on the map while you travel. Your code:";code.textContent=c;
-  open_=document.getElementById("open");open_.hidden=false;
-  open_.href="intent://join?c="+c+"#Intent;scheme=indietrip;package=com.indietrip.app;end";
+  open_=document.getElementById("open");open_.hidden=false;const web=document.getElementById("web");web.href="app/#"+c;web.hidden=false;
+  if(apple){web.className="";web.textContent="Open in indieTrip";open_.remove();tip.hidden=false}
+  else open_.href="intent://join?c="+c+"#Intent;scheme=indietrip;package=com.indietrip.app;end";
 }
-fetch("update.json").then(r=>r.json()).then(u=>{if(/^https:/.test(u.apkUrl)){const g=document.getElementById("get");g.href=u.apkUrl;g.hidden=false}}).catch(()=>{});
+if(!apple)fetch("update.json").then(r=>r.json()).then(u=>{if(/^https:/.test(u.apkUrl)){const g=document.getElementById("get");g.href=u.apkUrl;g.hidden=false}}).catch(()=>{});
 </script></html>

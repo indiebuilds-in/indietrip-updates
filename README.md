@@ -7,3 +7,5 @@ Public update feed for the **indieTrip** Android app (direct/sideload build).
 
 The app only installs an APK that is newer, matches the checksum and is signed with the same key as the copy
 already on the phone. To install manually, download the APK on your phone and open it.
+- `app/` — the web app for iPhone and other browsers: https://indiebuilds-in.github.io/indietrip-updates/app/
+- `join.html` — the page invite links open.
