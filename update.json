@@ -1,7 +1,7 @@
 {
-  "versionCode": 17,
-  "versionName": "1.7.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.7.0-direct.apk",
-  "sha256": "5c68f9b7bcc6eb39fc940de03c28124a609c3826df9040af6263f2fcd348c37c",
-  "notes": "Trips now show a small map and the names of the places. Search, own tags, saved places, trim, split and compare. New: towns visited, badges, records and trends, a page for each vehicle with document reminders, costs, PDF reports, and a tidier Settings menu."
+  "versionCode": 18,
+  "versionName": "1.7.1",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.7.1-direct.apk",
+  "sha256": "9d9453c91313c0df8e218473ffffffde96e146c32f230cd1dbf66be00ed18fb2",
+  "notes": "Place names now appear on old trips too: indieTrip keeps trying, uses a second service when the phone's own has no answer, and tells you when it can't."
 }
