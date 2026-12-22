@@ -82,7 +82,7 @@ export class Walkie {
   // ---------------------------------------------------------------- talking
   async press(code) {
     const c = this.live.circles.find(x => x.code === code && x.talk); if (!c || this.air.mine || this.air.hearing) return
-    const mine = {}; this.mine = mine; this.set({ mine: code, ready: false }); clearTimeout(this.wipes[code])
+    const mine = {}; this.mine = mine; this.set({ mine: code, ready: false }); this.alert?.(c); clearTimeout(this.wipes[code])
     const talk = crypto.getRandomValues(new Int32Array(1))[0], st = { value: 0, step: 0 }, queue = []; let seq = 0, held = null, wake = () => {}, done = false
     const put = (pcm, last) => { queue.push([place(c.me, this.slot++), pack(talk, seq++, last, this.live.name, pcm, st)]); wake() }
     let stop; const sending = this.send(c, queue, () => done, () => new Promise(r => { wake = r }))

@@ -1,7 +1,7 @@
 {
-  "versionCode": 15,
-  "versionName": "1.5.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.5.0-direct.apk",
-  "sha256": "baa97f936117cc7869d8e15ca517b2aa26992626928419fe15352cf84afe0602",
-  "notes": "New: walkie-talkie. Open Live, turn on Walkie-talkie for a trip or friend, then hold the button to talk. Works with iPhones too. Everyone needs this version or the web app."
+  "versionCode": 16,
+  "versionName": "1.6.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.6.0-direct.apk",
+  "sha256": "9d2bce7d9cf5c19bfc5e52b6713f0516798f5abff8579146d915069529f21e94",
+  "notes": "New: log in with Google or email (needed once, then you stay logged in; your trips stay on this phone). New: notifications for walkie-talkie calls, people joining or sharing, and someone who has stopped. New: an 'I need help' button that alerts everyone in your groups with your location. Turn notifications on in Live or Settings."
 }

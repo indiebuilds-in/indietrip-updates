@@ -1,8 +1,15 @@
 import { U, DEFAULTS, emptyData, id, Recorder, Live, Codes, FOREVER, activeVehicle, startAbove, stats, detail, histogram, haversine, gpx, tripsCsv, tripFromPoints, readBackup } from './core.js'
 import { Walkie, RATE } from './walkie.js'
+import { Account, Trouble } from './account.js'
+import { Alerts, Rest, address, pushable } from './push.js'
 import { FACES, drawFace, colors, lineChart, bars } from './gauge.js'
 
 const LIVE_URL = 'https://indiebuildstrip-default-rtdb.asia-southeast1.firebasedatabase.app'
+// Which Firebase project this is. Public names, not secrets.
+const FIREBASE = { key: 'AIzaSyCDpoaEFT0Pfwg2v32Uggszs0lygFAtbVg', app: '1:746356789151:web:f673c33c4084129729f7aa', project: 'indiebuildstrip', vapid: 'BHbWEAwVeflr7tOUldhFfaEn5Jm2SuieYh3eQM_UBIzc5tBDHVZldyEWjmqjymOMAvsc8Q_RfBitozNniCTaDUo' }
+// Off until Google accepts this page's address (an authorised redirect URI of the project's web OAuth client).
+const GOOGLE = false
+const PUSH_URL = 'https://indietrip-push-indie-builds.vercel.app/api/push'
 const JOIN_URL = new URL('../join.html', location.href.split(/[?#]/)[0]).href
 const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -15,7 +22,7 @@ function h(tag, props, ...kids) {
   for (const [k, v] of Object.entries(props ?? {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'bg') e.style.background = v; else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v === true ? '' : v) }
   e.append(...kids.flat(9).filter(k => k != null && k !== false)); return e
 }
-const ICONS = { speedo: '<path d="M5 18a9 9 0 1 1 14 0M12 14l4-5"/>', trips: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>', live: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M16 5.200a3 3 0 0 1 0 5.600M18 14c2 .8 3 2.500 3 5"/>', garage: '<path d="M4 16v-3l2-5.500h12l2 5.500v3zM4 13h16M6 16v2.500M18 16v2.500"/>', stats: '<path d="M6 20v-7M12 20V5M18 20v-10"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', invite: '<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M19 7v6M16 10h6"/>', leave: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>', way: '<path d="M12 3l9 9-9 9-9-9zM9 14v-3h6M13 9l2 2-2 2"/>', fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>', loud: '<path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', share: '<path d="M12 15V4M8 7.500L12 4l4 3.500M5 12v8h14v-8"/>', moon: '<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>' }
+const ICONS = { speedo: '<path d="M5 18a9 9 0 1 1 14 0M12 14l4-5"/>', trips: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>', live: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M16 5.200a3 3 0 0 1 0 5.600M18 14c2 .8 3 2.500 3 5"/>', garage: '<path d="M4 16v-3l2-5.500h12l2 5.500v3zM4 13h16M6 16v2.500M18 16v2.500"/>', stats: '<path d="M6 20v-7M12 20V5M18 20v-10"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', invite: '<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M19 7v6M16 10h6"/>', leave: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>', way: '<path d="M12 3l9 9-9 9-9-9zM9 14v-3h6M13 9l2 2-2 2"/>', fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>', loud: '<path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', share: '<path d="M12 15V4M8 7.500L12 4l4 3.500M5 12v8h14v-8"/>', sos: '<path d="M12 3.500l9.500 16.500h-19zM12 10v4.500M12 17v.500"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', moon: '<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>' }
 const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`; return t.content.firstChild }
 const btn = (label, act, cls = '', ic) => h('button.btn' + (cls ? '.' + cls.replace(/ /g, '.') : ''), { type: 'button', onclick: act }, ic && icon(ic), label)
 const iconBtn = (n, label, act) => h('button.icon', { type: 'button', 'aria-label': label, title: label, onclick: act }, icon(n))
@@ -26,7 +33,7 @@ const head = (t, sub, back) => h('div.row', {}, back && iconBtn('back', 'Back', 
 const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 let toastT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 5500) }
 $('#toast').onclick = e => e.currentTarget.classList.remove('on')
-const field = (label, props, get) => { const i = h('input', { autocomplete: 'off', ...props }); get.push?.(i); return h('label.field', {}, label, i) }
+const field = (label, props, get) => { const i = h('input', { autocomplete: 'off', ...props }); get?.push(i); return h('label.field', {}, label, i) }
 
 function sheet(title, body, { ok = 'Save', save, del, delLabel = 'Delete', stop } = {}) {
   const close = () => { d.close(); d.remove() }
@@ -57,7 +64,7 @@ function persist() {
   const { trips, ...rest } = data, sets = { data: rest }, now = new Map()
   for (const t of trips) { now.set(t.id, t); if (savedTrips.get(t.id) !== t) sets['trip:' + t.id] = t }
   const dels = [...savedTrips.keys()].filter(k => !now.has(k)).map(k => 'trip:' + k); savedTrips = now
-  DB.write(sets, dels).then(() => { full = false }, failed)
+  return DB.write(sets, dels).then(() => { full = false; return true }, failed)      // true once it is really stored
 }
 const store = { data: () => data, update(fn) { fn(data); persist(); if (tab !== 'speedo') draw() } }
 const set = patch => store.update(d => Object.assign(d.settings, patch))
@@ -71,7 +78,8 @@ const rec = new Recorder(store, on => {
   if (rec.message) { toast(rec.message); rec.message = null }
   if (tab === 'speedo') paint()
 })
-let live = null, walkie = null
+let live = null, walkie = null, account = null, alerts = null, help = []
+const rest = new Rest(haversine)
 function startGps() {
   if (!navigator.geolocation) { gps = 'none'; return draw() }
   if (watchId != null) navigator.geolocation.clearWatch(watchId)
@@ -80,6 +88,7 @@ function startGps() {
     const c = p.coords, now = Date.now(), t = Math.abs(p.timestamp - now) < 60000 ? p.timestamp : now, was = gps
     gps = 'ok'; localStorage.gps = '1'
     rec.fix(c.latitude, c.longitude, c.speed, c.altitude, c.accuracy, t); live.fix(c.latitude, c.longitude, rec.live.kmh, c.accuracy)
+    if (!live.active) rest.reset(); else if ((c.accuracy ?? 0) <= 100 && rest.fix(c.latitude, c.longitude, now)) live.circles.filter(x => live.sharing(x)).forEach(x => alerts.tell(x, 'rest', live.here))
     if (was !== 'ok' && tab === 'speedo') draw()
     if (tab === 'live') liveScreen.places?.()
   }, e => { const was = gps; if (e.code === 1) { gps = 'denied'; localStorage.removeItem('gps') } else gps = 'wait'; if (was !== gps) { if (tab === 'speedo') draw(); if (tab === 'live') liveScreen.list?.() } },
@@ -162,6 +171,8 @@ setInterval(() => {
 }, 1000)
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { saveDraft(); live?.unwatch(); walkie?.release(); return }
+  if (!account?.ready) { if (account?.user) account.checked().catch(() => {}); return }
+  readHelp()
   if (localStorage.gps) startGps()       // iPhones stop location updates while the app is away
   keepAwake(); if (tab === 'live') live?.watch(true); live?.retry(); walkie?.sync(true); audio?.resume().catch(() => {}); draw()
 })
@@ -174,11 +185,11 @@ function theme() { const t = data.settings.theme, l = t === 'light' || (t !== 'd
 wantsLight.addEventListener('change', () => { theme(); draw() })
 let tab = 'speedo', tripId = null
 const TABS = [['speedo', 'Speedo'], ['trips', 'Trips'], ['live', 'Live'], ['garage', 'Garage'], ['stats', 'Stats'], ['settings', 'Settings']]
-function tabs() { $('#tabs').replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', 'aria-current': k === tab ? 'page' : null, onclick: () => go(k) }, h('span' + ((k === 'speedo' && rec.status !== 'idle') || (k === 'live' && live?.active) ? '.badge' : ''), {}, icon(k)), t))) }
+function tabs() { $('#tabs').hidden = !account?.ready; $('#tabs').replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', 'aria-current': k === tab ? 'page' : null, onclick: () => go(k) }, h('span' + ((k === 'speedo' && rec.status !== 'idle') || (k === 'live' && live?.active) ? '.badge' : ''), {}, icon(k)), t))) }
 let leaveScreen = null
 function go(k, trip = null) { leaveScreen?.(); leaveScreen = null; tab = k; tripId = trip; tabs(); $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
-function draw() { if (walkie?.air.mine) { redraw = true; return } theme(); ({ speedo, trips, live: liveScreen, garage, stats: statsScreen, settings })[tab]($('#view')) }
-let sizing; addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(() => tab !== 'live' && !document.querySelector('dialog') && draw(), 150) })
+function draw() { if (!account?.ready) { theme(); return loginScreen($('#view')) } if (walkie?.air.mine) { redraw = true; return } theme(); ({ speedo, trips, live: liveScreen, garage, stats: statsScreen, settings })[tab]($('#view')) }
+let sizing; addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(() => account?.ready && tab !== 'live' && !document.querySelector('dialog') && draw(), 150) })
 
 // ------------------------------------------------------------------ speedo
 let paint = () => {}
@@ -305,7 +316,7 @@ const HOURS = [[1, '1 h'], [4, '4 h'], [8, '8 h'], [-1, 'Until I stop']]
 function joinForm(mode, code = '') {
   const f = []; let hours = 4; const joining = mode === 'join'
   const later = h('p.sub', {}, "You're not visible yet. After adding each other, both choose when to share."), pick = h('div'), again = v => { hours = v; pick.replaceChildren(h('span.label', {}, 'Share my location for'), seg(HOURS, hours, again, 'Share for')) }
-  const body = h('div.stack', {}, joining ? field('Code or invite message', { value: code, autocapitalize: 'characters' }, f) : mode === 'trip' ? field('Trip name', { maxLength: 40 }, f) : null, field('Your name, as others see it', { value: live.name, maxLength: 24, autocomplete: 'given-name' }, f), later, pick)
+  const body = h('div.stack', {}, joining ? field('Code or invite message', { value: code, autocapitalize: 'characters' }, f) : mode === 'trip' ? field('Trip name', { maxLength: 40 }, f) : null, field('Your name, as others see it', { value: live.name || (account.user?.name ?? '').slice(0, 24), maxLength: 24, autocomplete: 'given-name' }, f), later, pick)
   const isFriend = () => joining ? Codes.find(f[0].value)?.[0] === 'F' : mode === 'friend', kind = () => { later.hidden = !isFriend(); pick.hidden = isFriend() }; again(4); kind(); if (joining) f[0].addEventListener('input', kind)
   sheet({ join: 'Join a trip or friend', trip: 'Start a group trip', friend: 'Add a friend' }[mode], body, { ok: joining ? 'Join' : 'Send invite', save() {
     const me = f.at(-1).value.trim(); if (joining && !Codes.find(f[0].value)) return "There's no valid code in this text."; if (!me) return 'Enter your name so others know who you are.'
@@ -332,7 +343,7 @@ function liveScreen(root) {
       if (walkie.air.mine) { redraw = true; return }
       box.hidden = !live.circles.length; if (!box.hidden && box.dataset.was !== '1') { box.dataset.was = '1'; map.invalidateSize(); known = '' } liveScreen.places()
       const s = data.settings, now = Date.now()
-      list.replaceChildren(...[live.problem && h('div.note.warn', {}, live.problem), live.active && gps === 'denied' && h('div.note.warn', {}, 'Location is blocked, so others can\'t see you. Allow it on the Speedo tab.'),
+      list.replaceChildren(...[help.length > 0 && helpCards(), live.circles.length > 0 && !document.querySelector('dialog') && pushPanel(true), live.circles.length > 0 && h('div.row.gap', {}, btn('I need help', sosSheet, 'stop big', 'sos')), live.problem && h('div.note.warn', {}, live.problem), live.active && gps === 'denied' && h('div.note.warn', {}, 'Location is blocked, so others can\'t see you. Allow it on the Speedo tab.'),
         live.active && h('div.note', {}, 'Others see you move only while this app is open with the screen on. If you lock the phone, they see your last place until you come back.'),
         !live.circles.length && h('div.panel.stack', {}, h('b', {}, 'Travelling together?'), h('p.muted', {}, 'Start a group for one trip, or add friends you travel with often. You choose when they can see you. Works with Android and iPhone.')),
         live.circles.map(c => {
@@ -420,30 +431,132 @@ function settings(root) {
   const faces = h('div.faces', { role: 'radiogroup', 'aria-label': 'Speedometer' }, FACES.map(([k, n]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === s.gaugeStyle), onclick: () => up({ gaugeStyle: k }) }, h('canvas', { 'data-face': k }), n)))
   const opt = (l, o, k) => h('div', {}, h('span.label', {}, l), seg(o, s[k], x => up({ [k]: x }), l)), above = startAbove(s, v?.type)
   root.replaceChildren(...[head('Settings', 'Your trips stay on this phone'), apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')),
+    h('h2', {}, 'Account'), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Trips and groups stay on this phone, but you need to log in to see them.', 'Log out', () => { quiet(); account.logOut() })),
+      btn('Delete account', () => confirmBox('Delete your account?', 'Your login is deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { account.remove().then(quiet, e => toast(e.message)) }), 'danger')),
+    h('h2', {}, 'Notifications'), pushPanel(false),
     h('h2', {}, 'Display'), h('div.panel.stack', {}, opt('Theme', [['system', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']], 'theme'), opt('Units', [['metric', 'km · km/h · L'], ['imperial', 'mi · mph · gal']], 'units'), h('div', {}, h('span.label', {}, 'Speedometer'), faces), opt('Currency', ['₹', '$', '€', '£', '¥'].map(x => [x, x]), 'currency'), opt('Map', [['standard', 'Standard'], ['night', 'Night']], 'mapStyle'), toggle('Keep screen on while recording', 'GPS needs the screen on', s.keepScreenOn, x => { up({ keepScreenOn: x }); keepAwake() })),
     h('h2', {}, 'Speed alerts'), h('div.panel', {}, toggle('Beep over the limit', 'Turn off silent mode to hear it', s.alertsOn, x => up({ alertsOn: x })), slide('Limit', U.speed(s.speedLimitKmh, s), 10, mi ? 100 : 160, mi ? [20, 30, 45, 55, 65, 75] : [30, 50, 60, 80, 100, 120], k => up({ speedLimitKmh: k }))),
     h('h2', {}, 'Trip detection'), h('div.panel', {}, toggle('Auto-start trips', 'Starts after about 15 s above the speed you pick, while indieTrip is open', s.autoStart, x => up({ autoStart: x })), s.autoStart && slide('Start above', U.speed(above, s), mi ? 3 : 5, mi ? 25 : 40, mi ? [3, 5, 10, 15, 20] : [5, 10, 15, 20, 30], k => up({ autoStartKmh: k })), s.autoStart && above < 8 && h('p.small.amber', {}, 'This is about walking speed, so a walk can start a trip too.'), toggle('Auto-stop when parked', 'Ends the trip after you stay still, and trims the parked time', s.autoStop, x => up({ autoStop: x })), s.autoStop && opt('Stop after', [2, 3, 5, 10].map(x => [x, x + ' min']), 'autoStopMinutes')),
     h('h2', {}, 'Your data'), h('div.panel.stack', {}, h('p.sub', {}, `${count(data.trips.length, 'trip')} · ${count(data.fuel.length, 'fill-up')} · ${count(data.expenses.length, 'expense')}. Backups work in the Android app too.`), btn('Back up everything', () => shareFile(`indietrip-backup-${day(Date.now())}.json`, 'application/json', JSON.stringify(data))),
-      btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.`, 'Replace', () => { data = d; persist(); draw(); toast('Backup restored') }) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),
-      btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.', 'Erase', () => { data = emptyData(); persist(); draw(); toast('Everything is erased') }), 'danger')),
-    h('p.sub', { }, 'indieTrip for the web 1.1 · no account, no tracking, no ads. Maps © OpenStreetMap contributors.')].filter(Boolean))
+      btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.`, 'Replace', () => { data = d; persist().then(ok => ok && toast('Backup restored')); draw() }) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),
+      btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.', 'Erase', () => { data = emptyData(); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')),
+    h('p.sub', { }, 'indieTrip for the web 1.2 · no tracking, no ads. Maps © OpenStreetMap contributors.')].filter(Boolean))
   root.lastChild.style.marginTop = '20px'
   root.querySelectorAll('[data-face]').forEach(c => drawFace(c, c.dataset.face, s.speedLimitKmh * .7, s, v?.type, true, 1.08))
 }
 
+// ------------------------------------------------------------------ login
+let way = 'in', typed = { name: '', email: '' }, said = null, askJoin = null
+const APP_URL = location.href.split(/[?#]/)[0]
+/** Shown before everything else until someone is logged in with a confirmed email address. */
+function loginScreen(root) {
+  const u = account.user, f = [], note = h('p.small', { role: 'alert' }), tell = (t, ok) => { note.textContent = t ?? ''; note.className = 'small ' + (ok ? 'accent' : 'red') }
+  const pass = () => root.querySelector('input[type=password]')?.value ?? ''
+  const act = fn => async () => {
+    if (root.dataset.busy) return
+    root.dataset.busy = '1'; tell(); root.querySelectorAll('button').forEach(b => { b.disabled = true })
+    try { const t = await fn(); if (t) tell(t, true) } catch (e) { tell(e instanceof Trouble ? e.message : 'Something went wrong. Try again.') }
+    delete root.dataset.busy; root.querySelectorAll('button').forEach(b => { b.disabled = false })
+  }
+  const to = w => () => { way = w; said = null; draw() }, link = (t, fn, muted) => h('button.link' + (muted ? '.muted' : '.accent'), { type: 'button', onclick: fn }, t)
+  const keep = k => e => { typed[k] = e.target.value }
+  let body
+  if (u) {
+    const look = act(async () => { if (!await account.checked()) throw new Trouble("The address isn't confirmed yet. Open the link in the email first.") })
+    body = [h('h2', {}, 'Check your email'), h('p.muted', {}, `We sent a link to ${u.email}. Open it, then come back here. If you don't see it, look in the spam folder.`), btn("I've opened the link", look, 'main'), link('Send the email again', act(async () => { await account.sendCheck(); return 'Sent again.' })), link('Use another account', () => { way = 'in'; account.logOut() }, true), note]
+  } else {
+    const go = act(async () => {
+      const { name, email } = typed, p = pass()
+      if (way === 'up' && !name.trim()) throw new Trouble('Enter your name.')
+      if (!email.includes('@')) throw new Trouble('Enter your email address.')
+      if (way === 'up' && p.length < 8) throw new Trouble('Choose a password with at least 8 characters.')
+      if (way === 'in') { if (!p) throw new Trouble('Enter your password.'); await account.logIn(email, p) }
+      else if (way === 'up') await account.signUp(name.trim().slice(0, 40), email, p)
+      else { await account.forgot(email); return `If ${email} has an account, a link is on its way. Look in the spam folder too.` }
+    })
+    const google = act(async () => { const { go, wait } = await account.googleStart(APP_URL); localStorage.google = JSON.stringify({ ...wait, invite: askJoin }); location.assign(go); await new Promise(r => setTimeout(r, 8000)) })
+    body = [h('h2', {}, { in: 'Log in', up: 'Create an account', forgot: 'Forgot password' }[way]),
+      way === 'forgot' ? h('p.muted', {}, "We'll send you a link to choose a new one.") : GOOGLE && [btn([h('b.accent', {}, 'G'), ' Continue with Google'], google), h('p.sub.or', {}, 'or with email')],
+      h('form.stack', { onsubmit: e => { e.preventDefault(); go() } }, way === 'up' && field('Your name', { value: typed.name, maxLength: 40, autocomplete: 'name', oninput: keep('name') }), field('Email', { type: 'email', value: typed.email, autocomplete: 'email', autocapitalize: 'none', oninput: keep('email') }),
+        way !== 'forgot' && field('Password', { type: 'password', autocomplete: way === 'up' ? 'new-password' : 'current-password' }), h('button.btn.main', { type: 'submit' }, { in: 'Log in', up: 'Create account', forgot: 'Send the link' }[way])),
+      way === 'in' ? [link('New here? Create an account', to('up')), link('Forgot password', to('forgot'), true)] : link('Back to log in', to('in')), note]
+    tell(said)
+  }
+  root.replaceChildren(h('div.login.stack', {}, h('h1', {}, 'indieTrip'), h('p.sub', {}, 'Speedometer, trips and live location'), h('div.panel.stack', {}, body), apple && !standalone && h('div.note', {}, h('b', {}, 'On iPhone, do this first'), h('p', {}, 'Tap Share, then "Add to Home Screen", and open indieTrip from there. Notifications only work that way, and the Home Screen app has its own login.')),
+    h('p.sub', {}, (askJoin ? 'Your invite is waiting: log in to join. ' : '') + 'Your account holds only your name and email. Trips stay on this phone. You need the internet for this once, and stay logged in after that.')))
+}
+
+// ------------------------------------------------------------------ notifications and calls for help
+let pushOn = null       // {token, endpoint, at} when this phone gets them
+async function startPush(asked) {
+  if (!pushable() || (Notification.permission !== 'granted' && !asked)) return
+  const reg = await navigator.serviceWorker.ready, was = pushOn?.token
+  const a = await address(reg, FIREBASE, pushOn); if (!account.ready) return
+  const day = Date.now() - (a.told ?? 0) > 864e5; pushOn = a; live.key = a.token
+  if (a.token !== was || day) { a.told = Date.now(); live.announce() }       // also once a day, so our place in a group isn't tidied away
+  DB.write({ push: { ...a } }).catch(() => {})
+}
+function stopPush() { pushOn = null; live.key = null; DB.write({}, ['push']).catch(() => {}); navigator.serviceWorker?.getRegistration().then(r => r?.pushManager?.getSubscription()).then(s => s?.unsubscribe()).catch(() => {}) }
+function quiet() { live.stopAll(); live.circles.filter(c => c.talk).forEach(c => live.talk(c.code, false)); stopPush(); live.announce(); walkie.sync(); restMode(); keepAwake() }
+function pushPanel(onlyIfOff) {
+  const on = !!pushOn && pushable() && Notification.permission === 'granted'
+  if (on) return onlyIfOff ? null : h('div.panel', {}, toggle('Notifications', 'Walkie-talkie calls, joining and sharing, someone who has stopped, and calls for help', true, () => { stopPush(); live.announce(); draw() }))
+  if (!pushable()) return h('div.note', {}, h('b', {}, 'Notifications are off'), h('p', {}, apple && !standalone ? 'On iPhone they work only in the Home Screen app: tap Share → Add to Home Screen, then open indieTrip from there.' : apple ? 'They need iOS 16.4 or newer. Update your iPhone in Settings → General → Software Update.' : "This browser doesn't support them."))
+  if (Notification.permission === 'denied') return h('div.note.warn', {}, h('b', {}, 'Notifications are blocked'), h('p', {}, apple ? 'Open the iPhone Settings app → Notifications → indieTrip and allow them.' : 'Allow them for this site in your browser settings.'))
+  const b = btn('Turn on', async () => { b.disabled = true; try { if (await Notification.requestPermission() === 'granted') { await startPush(true); toast('Notifications are on') } } catch { toast("Notifications couldn't be turned on. Check your connection and try again.") } draw() }, 'main')
+  return h('div.panel.stack', {}, h('b', {}, 'Turn on notifications'), h('p.sub', {}, 'Walkie-talkie calls, joining and sharing, someone who has stopped, and calls for help. They arrive with the app closed too.'), b)
+}
+const mapLink = (p, dir) => apple ? `https://maps.apple.com/?${dir ? 'daddr' : 'q'}=${p.lat},${p.lng}` : dir ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}` : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`
+const readHelp = async () => { try { help = (await DB.all()).help ?? [] } catch {} if (tab === 'live') liveScreen.list?.() }
+const helpCards = () => help.toSorted((a, b) => b.at - a.at).map(x => h('div.help.row', {}, h('div.grow', {}, h('b', {}, x.name + ' needs help!'), h('div.small', {}, `${x.circle} · ${U.day(x.at)}, ${U.time(x.at)}${x.lat == null ? ' · location not known' : ''}`)),
+  x.lat != null && h('a.icon', { href: mapLink(x, true), target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Directions to ' + x.name }, icon('way')), iconBtn('x', 'Dismiss', () => { help = help.filter(o => o !== x); DB.write({ help }).catch(() => {}); liveScreen.list() })))
+/** The live position, or a new one if that is old. */
+const place = () => live.here && Date.now() - rec.live.at < 60000 ? Promise.resolve(live.here) : new Promise(ok => { if (!navigator.geolocation?.getCurrentPosition) return ok(live.here); const t = setTimeout(() => ok(live.here), 9000); navigator.geolocation.getCurrentPosition(p => { clearTimeout(t); ok({ lat: p.coords.latitude, lng: p.coords.longitude }) }, () => { clearTimeout(t); ok(live.here) }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }) })
+function sosSheet() {
+  const box = h('div.stack'), to = [...live.circles], call = h('a.btn', { href: 'tel:112' }, 'Call 112'); let busy = false
+  const d = h('dialog', { 'aria-label': 'Ask for help' }, box), close = () => { if (!busy) { d.close(); d.remove(); draw() } }
+  const send = async () => { busy = true; box.replaceChildren(h('h2', {}, 'Sending…'), h('p.muted', {}, 'Finding your location and alerting everyone.'), call); const r = await alerts.sos(to, await place()); busy = false; done(r) }
+  const done = r => {
+    const text = r.failed && !r.phones ? "The alert couldn't be sent. Check your connection, or call or message someone." : !r.phones && !r.people ? 'Nobody else has joined your groups yet. Call or message someone.' : !r.phones ? "The others can't get notifications yet: they need the newest indieTrip, logged in, with notifications on. Call or message someone."
+      : r.phones < r.people ? `${r.people - r.phones} of ${r.people} people couldn't be reached. Call or message them too.` : 'A sent alert can still go unseen. If nobody answers, call.'
+    const msg = 'I need help.' + (r.at ? `\nI'm here: https://maps.google.com/?q=${r.at.lat},${r.at.lng}` : '')
+    box.replaceChildren(...[h('h2', {}, r.phones ? `Sent to ${count(r.phones, 'phone')}` : 'Nobody was alerted'), h('p.muted', {}, text), r.phones > 0 && !r.at && h('p.amber', {}, "Your location wasn't known, so it isn't in the alert."), btn('Ask by message too', () => navigator.share ? navigator.share({ text: msg }).catch(() => {}) : copy(msg)), call, h('div.row', {}, btn('Close', close), (r.failed || !r.phones) && btn('Try again', send, 'stop'))].filter(Boolean))
+  }
+  box.replaceChildren(h('h2', {}, 'Ask for help?'), h('p.muted', {}, `Everyone in ${to.map(c => c.name).join(', ')} gets an alert with your location.`), call, h('div.row', {}, btn('Cancel', close), btn('Send alert', send, 'stop')))
+  d.addEventListener('cancel', e => { e.preventDefault(); close() }); document.body.append(d); d.showModal()
+}
+navigator.serviceWorker?.addEventListener('message', e => { if (!account?.ready) return; if (e.data?.help) { toast(e.data.help); beep(); readHelp() } if (e.data?.live) readHelp().then(() => { if (!document.querySelector('dialog')) go('live') }) })
+
 // ------------------------------------------------------------------ start
+let begun = false
+/** Everything that waits for the login. */
+function begin(first) {
+  if (!account.ready) { if (begun) { rec.pause(); if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; gps = 'off'; document.querySelectorAll('dialog').forEach(d => d.remove()); go('speedo') } else { tabs(); draw() } return }
+  if (localStorage.gps) startGps()
+  begun = true; way = 'in'; go(first ?? (askJoin ? 'live' : 'speedo')); if (askJoin) { joinForm('join', askJoin); askJoin = null }
+  startPush().catch(() => {}); keepAwake()
+}
 async function main() {
-  const invite = Codes.find(decodeURIComponent(location.hash.slice(1).replace(/%(?![0-9a-f]{2})/gi, '')))
-  if (location.hash) history.replaceState(null, '', location.pathname)     // the code shouldn't stay in the address bar
+  const hash = location.hash, google = /[#&](state|id_token|error)=/.test(hash)
+  askJoin = google ? null : Codes.find(decodeURIComponent(hash.slice(1).replace(/%(?![0-9a-f]{2})/gi, '')))
+  if (hash) history.replaceState(null, '', location.pathname)     // neither a code nor a login should stay in the address bar
   let kv = {}
   try { await DB.open(); kv = await DB.all() } catch { DB.write = () => Promise.reject(); toast("This browser can't save data (private browsing?). Trips are lost when you close it.") }
   if (kv.data) { const t = Object.keys(kv).filter(k => k.startsWith('trip:')).map(k => kv[k]).sort((a, b) => b.startedAt - a.startedAt); data = { ...emptyData(), ...kv.data, trips: t, settings: { ...DEFAULTS, ...kv.data.settings } }; savedTrips = new Map(t.map(x => [x.id, x])) }
-  live = new Live({ url: LIVE_URL, load: kv.live, save: v => DB.write({ live: JSON.parse(JSON.stringify(v)) }).catch(failed), on: () => { tabs(); if (tab === 'live' && !document.querySelector('dialog')) liveScreen.list?.() } })
-  walkie = new Walkie({ live, sound: speaker, on: walkieChanged }); walkie.tidy(); walkie.sync(); restMode()
+  help = kv.help ?? []; pushOn = kv.push ?? null
+  let was = kv.account?.verified === true
+  account = new Account({ key: FIREBASE.key, load: kv.account, save: u => DB.write(u ? { account: u } : {}, u ? [] : ['account']).catch(failed), on: () => { if (account.ready !== was) { was = account.ready; begin() } else if (!was) draw() } })
+  live = new Live({ url: LIVE_URL, load: kv.live, save: v => DB.write({ live: JSON.parse(JSON.stringify(v)) }).catch(failed), on: () => { tabs(); if (tab === 'live' && account.ready && !document.querySelector('dialog')) liveScreen.list?.() } })
+  alerts = new Alerts({ live, server: PUSH_URL, bearer: () => account.token() }); live.key = pushOn?.token ?? null; live.tell = (c, k) => account.ready && alerts.tell(c, k)
+  walkie = new Walkie({ live, sound: speaker, on: walkieChanged }); walkie.alert = c => alerts.talking(c); walkie.tidy(); walkie.sync(); restMode()
   live.expire(); live.retry(); if (kv.draft) rec.restore(kv.draft)
-  if (localStorage.gps) startGps()
-  go(invite ? 'live' : 'speedo'); if (invite) joinForm('join', invite)
-  keepAwake(); navigator.storage?.persist?.().catch(() => {})
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
+  navigator.storage?.persist?.().catch(() => {})
+  if (google) {
+    const wait = JSON.parse(localStorage.google ?? 'null'); localStorage.removeItem('google'); askJoin = wait?.invite ?? null
+    if (!account.ready) { $('#view').replaceChildren(h('p.sub', {}, 'Logging in…')); try { await account.googleEnd(hash, wait) } catch (e) { said = e instanceof Trouble ? e.message : 'Something went wrong. Try again.' } }
+  }
+  if (!begun) begin(hash === '#live' ? 'live' : null)
+  if (account.ready) account.token().catch(() => {}); else if (account.user) account.checked().catch(() => {})       // notices a deleted account, or a link opened meanwhile
 }
 main()

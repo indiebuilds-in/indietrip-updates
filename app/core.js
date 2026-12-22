@@ -242,7 +242,7 @@ export class Live {
   constructor({ url, load, save, on, fetch: f = (...a) => fetch(...a), Source = globalThis.EventSource, now = () => Date.now() }) {
     this.url = url; this.persist = save; this.on = on; this.fetch = f; this.Source = Source; this.now = now
     const s = load ?? {}; this.name = s.name ?? ''; this.circles = s.circles ?? []; this.pending = s.pending ?? []
-    this.people = {}; this.here = null; this.sent = null; this.sentAt = 0; this.triedAt = 0; this.problem = null; this.lead = 0
+    this.people = {}; this.here = null; this.key = null; this.tell = () => {}; this.joined = {}; this.sent = null; this.sentAt = 0; this.triedAt = 0; this.problem = null; this.lead = 0
     this.seals = {}; this.queue = Promise.resolve(); this.sources = new Map()
   }
   save() { this.persist({ name: this.name, circles: this.circles, pending: this.pending }) }
@@ -253,7 +253,8 @@ export class Live {
   inOrder(fn) { return this.queue = this.queue.then(fn, fn) }
 
   create(friend, title, me) { return this.add(Codes.make(friend), title.trim() || (friend ? 'New friend' : 'Our trip'), me) }
-  join(text, me) { const code = Codes.find(text); if (!code) return null; return this.circles.find(c => c.code === code) ?? this.add(code, Codes.isFriend(code) ? 'New friend' : 'Group trip', me) }
+  join(text, me) { const code = Codes.find(text); if (!code) return null; return this.circles.find(c => c.code === code) ?? this.enter(code, me) }
+  enter(code, me) { const c = this.add(code, Codes.isFriend(code) ? 'New friend' : 'Group trip', me); this.joined[code] = this.now(); this.tell(c, 'join'); return c }
   add(code, name, me) {
     this.name = me.trim().slice(0, 24) || 'Friend'
     const c = { code, name: name.slice(0, 40), me: Codes.member(), until: 0, hours: 0 }
@@ -264,16 +265,20 @@ export class Live {
     const was = this.sharing(c)
     c.until = hours === 0 ? 0 : hours < 0 ? FOREVER : this.now() + hours * 3600000; c.hours = hours
     if (hours === 0) { if (was) this.clear(c, false); if (!this.active) this.problem = null }
-    else { this.pending = this.pending.filter(p => p.me !== c.me); this.push(true) }
+    else { this.pending = this.pending.filter(p => p.me !== c.me); this.push(true); if (!was && this.now() - (this.joined[code] ?? 0) > 60000) this.tell(c, 'share') }
     this.save(); this.on()
   }
   /** Turns the walkie-talkie on or off in a circle, and lets the others know. */
   talk(code, on) { const c = this.circles.find(x => x.code === code); if (!c) return; c.talk = on; this.save(); if (this.sharing(c) && this.here) this.push(true); else this.clear(c, false); this.on() }
+  /** Sends every circle our report again, because something in it changed. */
+  announce() { if (this.active && this.here) this.push(true); this.circles.filter(c => !this.sharing(c)).forEach(c => this.clear(c, false)) }
+  /** Asks the server once who else is in a circle. */
+  async others(c) { const s = await this.seal(c.code), r = await this.fetch(`${this.url}/g/${s.group}.json`, { signal: AbortSignal.timeout?.(12000) }); if (!r.ok) throw Error(r.status); return this.read(await r.json() ?? {}, s, c.me) }
   stopAll() { this.circles.filter(c => c.until).forEach(c => this.share(c.code, 0)) }
   leave(code) {
     const c = this.circles.find(x => x.code === code); if (!c) return
     this.circles = this.circles.filter(x => x !== c); delete this.people[code]; c.until = 0
-    this.clear(c, true); if (this.watching) this.watch(true); this.on()
+    this.clear(c, true); this.tell(c, 'leave'); if (this.watching) this.watch(true); this.on()
   }
   expire() { for (const c of this.circles) if (c.until && !this.sharing(c)) { c.until = 0; c.hours = 0; this.clear(c, false); this.on() } }
 
@@ -286,7 +291,7 @@ export class Live {
     this.triedAt = now
     return this.inOrder(async () => {
       let failed = false
-      for (const c of [...this.circles]) if (this.sharing(c) && this.circles.includes(c) && !await this.write(c, { n: this.name, lat: h.lat, lng: h.lng, kmh: h.kmh, until: c.until, w: !!c.talk })) failed = true
+      for (const c of [...this.circles]) if (this.sharing(c) && this.circles.includes(c) && !await this.write(c, { n: this.name, lat: h.lat, lng: h.lng, kmh: h.kmh, until: c.until, w: !!c.talk, k: this.key })) failed = true
       if (!failed) { this.sent = h; this.sentAt = now }
       this.problem = failed && this.active ? 'No connection. Others see where you were last.' : null
       if (!failed) await this.flush()
@@ -304,7 +309,7 @@ export class Live {
     } catch { return false }
   }
   clear(c, leave) { this.pending = [...this.pending.filter(p => p.me !== c.me), { code: c.code, me: c.me, leave }]; this.save(); return this.inOrder(() => this.flush()) }
-  async flush() { for (const p of [...this.pending]) if (this.pending.includes(p) && await this.write(p, p.leave ? null : { n: this.name, w: this.circles.some(c => c.me === p.me && c.talk) })) { this.pending = this.pending.filter(x => x !== p); this.save() } }
+  async flush() { for (const p of [...this.pending]) if (this.pending.includes(p) && await this.write(p, p.leave ? null : { n: this.name, w: this.circles.some(c => c.me === p.me && c.talk), k: this.key })) { this.pending = this.pending.filter(x => x !== p); this.save() } }
   retry() { if (this.pending.length) this.inOrder(() => this.flush()) }
 
   /** Follows everyone while the live screen is showing. `again` reopens connections the phone may have cut. */
@@ -339,7 +344,7 @@ export class Live {
       const text = typeof r.d === 'string' ? await s.open(r.d, id) : null; if (!text) continue
       let p; try { p = JSON.parse(text) } catch { continue }
       const ok = p.until > now && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180
-      out.push({ id, name: String(p.n ?? '').slice(0, 24) || '?', lat: ok ? p.lat : null, lng: ok ? p.lng : null, kmh: Number(p.kmh) || 0, at, talk: p.w === true })
+      out.push({ id, name: String(p.n ?? '').slice(0, 24) || '?', lat: ok ? p.lat : null, lng: ok ? p.lng : null, kmh: Number(p.kmh) || 0, at, talk: p.w === true, key: typeof p.k === 'string' && p.k.length <= 400 ? p.k : null })
     }
     return out.sort((a, b) => a.name.localeCompare(b.name))
   }
