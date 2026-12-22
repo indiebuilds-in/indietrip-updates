@@ -1,7 +1,7 @@
 {
-  "versionCode": 9,
-  "versionName": "1.2.1",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.2.1-direct.apk",
-  "sha256": "66d38baabced9b089988958597ab2751d30e86123dcd788d005afd553942d8df",
-  "notes": "Choose the auto-start speed, from 5 km/h"
+  "versionCode": 10,
+  "versionName": "1.2.2",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.2.2-direct.apk",
+  "sha256": "166885b197b2d9b184b105cd2d11cab403c83012596cc7070f6dfe1ea08656ea",
+  "notes": "Fixes auto-start with the app closed. Open Settings, Trip detection and allow the items shown there."
 }
