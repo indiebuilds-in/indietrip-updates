@@ -126,7 +126,7 @@ export const trim = (d, id, from, to) => ({ ...d, trips: d.trips.map(t => t.id =
 /** Point `at` ends the first trip and starts the second. */
 export function split(d, id, at, second = newId()) {
   const t = d.trips.find(x => x.id === id); if (!t || at < 1 || at > t.points.length - 2) return d
-  const a = part(t, 0, at), b = { ...part(t, at, t.points.length - 1), id: second, name: auto.test(t.name) ? 'Trip · ' + U.time(t.points[at].t) : t.name + ' (2)' }
+  const a = part(t, 0, at), b = { ...part(t, at, t.points.length - 1), id: second, photos: [], name: auto.test(t.name) ? 'Trip · ' + U.time(t.points[at].t) : t.name + ' (2)' }
   return { ...d, trips: d.trips.flatMap(x => x.id === id ? [b, a] : [x]), sprints: d.sprints.map(x => x.tripId === id && x.at > a.endedAt ? { ...x, tripId: second } : x) }
 }
 export const refresh = d => ({ ...d, trips: d.trips.map(t => { if (t.points.length < 2) return t; const { durationS, ...s } = stats(t.points); return { ...t, ...s } }) })
@@ -148,4 +148,53 @@ export function shareable(t, s) {
 export function costs(d, [a, b], vehicleId = null) {
   const mine = l => l.filter(x => x.date >= a && x.date < b && (!vehicleId || x.vehicleId === vehicleId)), e = mine(d.expenses), fuel = total(mine(d.fuel), x => x.totalCost), service = total(e.filter(x => x.category === 'service' || x.category === 'repair'), x => x.amount), other = total(e, x => x.amount) - service
   return { fuel, service, other, total: fuel + service + other }
+}
+
+// ------------------------------------------------------------------ segments: the same stretch of road over many trips
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+export function segment(id, name, points, from, to) {
+  const l = points.slice(from, to + 1), at = [0], n = 40, path = []; let j = 1
+  for (let i = 1; i < l.length; i++) at[i] = at[i - 1] + haversine(l[i - 1].lat, l[i - 1].lng, l[i].lat, l[i].lng)
+  for (let k = 0; k <= n; k++) {
+    const want = at.at(-1) * k / n; while (j < l.length - 1 && at[j] < want) j++
+    const f = at[j] > at[j - 1] ? clamp((want - at[j - 1]) / (at[j] - at[j - 1]), 0, 1) : 0
+    path.push({ lat: l[j - 1].lat + (l[j].lat - l[j - 1].lat) * f, lng: l[j - 1].lng + (l[j].lng - l[j - 1].lng) * f })
+  }
+  return { id, name, path, lengthM: at.at(-1) }
+}
+/** Every time these points follow the segment from start to end: past each quarter of it, over about the same distance. */
+export function runs(s, p) {
+  if (s.path.length < 2 || p.length < 2) return []
+  const marks = [0, 1, 2, 3, 4].map(k => s.path[Math.floor(k * (s.path.length - 1) / 4)]), out = []; let i = 1
+  while (i < p.length) {
+    const a = passing(p, i, marks[0], 40, Infinity, true); if (!a) break
+    let at = a; for (let k = 1; k < 5 && at; k++) at = passing(p, at.i, marks[k], 50, s.lengthM * .45 + 150, false, at.f)
+    if (!at) { i = a.out; continue }
+    const when = x => p[x.i - 1].t + (p[x.i].t - p[x.i - 1].t) * x.f, t0 = when(a), t1 = when(at); let m = 0, maxKmh = p[a.i].kmh
+    for (let k = a.i; k < at.i; k++) { m += haversine(p[k].lat, p[k].lng, p[k + 1].lat, p[k + 1].lng); maxKmh = Math.max(maxKmh, p[k + 1].kmh) }
+    if (t1 > t0 && m >= s.lengthM * .8 - 60 && m <= s.lengthM * 1.2 + 60) { out.push({ t: Math.trunc(t0), seconds: (t1 - t0) / 1000, maxKmh, from: a.i }); i = at.i + 1 } else i = a.out
+  }
+  return out
+}
+/** Where the track comes closest to `q`, the first time it is within `near` metres. `late`: of equal moments, the last. */
+function passing(p, from, q, near, within, late, f0 = 0) {
+  const kx = 111320 * Math.cos(q.lat * Math.PI / 180); let best = null, least = near, gone = 0
+  for (let i = from; i < p.length; i++) {
+    const ax = (p[i - 1].lng - q.lng) * kx, ay = (p[i - 1].lat - q.lat) * 111320, dx = (p[i].lng - q.lng) * kx - ax, dy = (p[i].lat - q.lat) * 111320 - ay, len = dx * dx + dy * dy
+    const lo = i === from ? f0 : 0, f = len > 0 ? clamp(-(ax * dx + ay * dy) / len, lo, 1) : late ? 1 : lo, d = Math.hypot(ax + dx * f, ay + dy * f)
+    if (d < least || (late && d <= least + .5 && d <= near)) { best = { i, f }; least = Math.min(least, d) } else if (best && d > least + 15) return { ...best, out: i + 1 }
+    gone += Math.sqrt(len); if (!best && gone > within) return null
+  }
+  return best && { ...best, out: p.length }
+}
+
+// ------------------------------------------------------------------ the user's lists of fuels, ways to pay and stations
+const USUAL = { fuel: ['Petrol', 'Diesel', 'CNG', 'LPG', 'Premium petrol'], pay: ['Cash', 'Card', 'UPI', 'Fuel card'], station: [] }, LIST = { fuel: 'fuelTypes', pay: 'payTypes', station: 'stations' }
+const used = (d, kind) => (kind === 'fuel' ? d.fuel.map(f => f.fuelType) : kind === 'pay' ? [...d.fuel, ...d.expenses].map(f => f.paidWith) : d.fuel.map(f => f.station)).filter(x => x != null)
+/** Each name and how often it was used, in the user's order. */
+export const names = (d, kind) => { const u = used(d, kind); return [...new Set([...d[LIST[kind]] ?? USUAL[kind], ...u])].map(n => [n, u.filter(x => x === n).length]) }
+/** Changes a name everywhere. No `old` adds one; no `now` takes it away. */
+export function rename(d, kind, old, now) {
+  const l = names(d, kind).map(x => x[0]), list = [...new Set(old == null ? [...l, now] : l.map(x => x === old ? now : x))].filter(Boolean), f = x => old != null && x === old ? now : x, key = { fuel: 'fuelType', pay: 'paidWith', station: 'station' }[kind], all = l => l.map(x => ({ ...x, [key]: f(x[key]) }))
+  return { ...d, [LIST[kind]]: list, fuel: all(d.fuel), ...(kind === 'pay' && { expenses: all(d.expenses) }) }
 }

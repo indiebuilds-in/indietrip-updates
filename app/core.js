@@ -6,14 +6,18 @@ export const DEFAULTS = {
   autoStart: true, autoStartKmh: null, autoStop: true, autoStopMinutes: 3, backgroundDetect: false,
   keepScreenOn: true, mapStyle: 'standard', theme: 'system',
   placeNames: true, hideEnds: false, weekStart: 1, currencyAfter: false, currencyDecimals: 0, coordStyle: 'decimal', gaugeMaxKmh: null, gaugeColor: 'auto', showCompass: true, showCoords: false, showG: false,
+  speedDecimals: false, startTab: 'speedo', pip: true, brand: true,
 }
 /** Fields that came later get their usual value, so older data and backups keep working. */
 const NEW = { trips: { tag: 'personal', auto: false, imported: false, from: null, to: null, note: null, fav: false, skipStats: false }, fuel: { fuelType: null, paidWith: null }, expenses: { paidWith: null, workshopId: null } }
-export const LISTS = ['trips', 'sprints', 'fuel', 'expenses', 'reminders', 'places', 'docs', 'workshops', 'tags', 'rules']
+export const LISTS = ['trips', 'sprints', 'fuel', 'expenses', 'reminders', 'places', 'docs', 'workshops', 'tags', 'rules', 'segments']
+/** The user's own names. null: the usual ones, see names() in insights.js. */
+export const NAMES = ['fuelTypes', 'payTypes', 'stations']
 export function complete(d) {
   const out = { vehicles: d.vehicles, settings: { ...DEFAULTS, ...d.settings } }
   for (const k of LISTS) out[k] = (Array.isArray(d[k]) ? d[k] : []).filter(Boolean).map(x => NEW[k] ? { ...NEW[k], ...x } : x)
-  for (const t of out.trips) { t.points ??= []; t.violations ??= []; t.tags ??= [] }
+  for (const t of out.trips) { t.points ??= []; t.violations ??= []; t.tags ??= []; t.photos ??= [] }
+  for (const k of NAMES) out[k] = Array.isArray(d[k]) ? d[k].filter(x => typeof x === 'string' && x) : null
   for (const r of out.rules) r.days ??= []
   return out
 }

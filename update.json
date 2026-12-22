@@ -1,7 +1,7 @@
 {
-  "versionCode": 18,
-  "versionName": "1.7.1",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.7.1-direct.apk",
-  "sha256": "9d9453c91313c0df8e218473ffffffde96e146c32f230cd1dbf66be00ed18fb2",
-  "notes": "Place names now appear on old trips too: indieTrip keeps trying, uses a second service when the phone's own has no answer, and tells you when it can't."
+  "versionCode": 19,
+  "versionName": "1.8.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.8.0-direct.apk",
+  "sha256": "e4dfc1498d0473613da19adc85c371f872d9f5f8000e40d221bd5d10245aec0c",
+  "notes": "Six new speedometer styles and one decimal. Photos for your trips, and a photo card to share. A small floating speedometer while you use other apps. Segments: compare the same road over many trips. Choose the first tab, custom dates for costs, and your own lists of fuel types, ways to pay and stations."
 }
