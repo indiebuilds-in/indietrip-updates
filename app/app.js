@@ -7,8 +7,6 @@ import { FACES, drawFace, colors, lineChart, bars } from './gauge.js'
 const LIVE_URL = 'https://indiebuildstrip-default-rtdb.asia-southeast1.firebasedatabase.app'
 // Which Firebase project this is. Public names, not secrets.
 const FIREBASE = { key: 'AIzaSyCDpoaEFT0Pfwg2v32Uggszs0lygFAtbVg', app: '1:746356789151:web:f673c33c4084129729f7aa', project: 'indiebuildstrip', vapid: 'BHbWEAwVeflr7tOUldhFfaEn5Jm2SuieYh3eQM_UBIzc5tBDHVZldyEWjmqjymOMAvsc8Q_RfBitozNniCTaDUo' }
-// Off until Google accepts this page's address (an authorised redirect URI of the project's web OAuth client).
-const GOOGLE = false
 const PUSH_URL = 'https://indietrip-push-indie-builds.vercel.app/api/push'
 const JOIN_URL = new URL('../join.html', location.href.split(/[?#]/)[0]).href
 const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
@@ -440,7 +438,7 @@ function settings(root) {
     h('h2', {}, 'Your data'), h('div.panel.stack', {}, h('p.sub', {}, `${count(data.trips.length, 'trip')} · ${count(data.fuel.length, 'fill-up')} · ${count(data.expenses.length, 'expense')}. Backups work in the Android app too.`), btn('Back up everything', () => shareFile(`indietrip-backup-${day(Date.now())}.json`, 'application/json', JSON.stringify(data))),
       btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.`, 'Replace', () => { data = d; persist().then(ok => ok && toast('Backup restored')); draw() }) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),
       btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.', 'Erase', () => { data = emptyData(); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')),
-    h('p.sub', { }, 'indieTrip for the web 1.2 · no tracking, no ads. Maps © OpenStreetMap contributors.')].filter(Boolean))
+    h('p.sub', { }, 'indieTrip for the web 1.2.1 · no tracking, no ads. Maps © OpenStreetMap contributors.')].filter(Boolean))
   root.lastChild.style.marginTop = '20px'
   root.querySelectorAll('[data-face]').forEach(c => drawFace(c, c.dataset.face, s.speedLimitKmh * .7, s, v?.type, true, 1.08))
 }
@@ -476,7 +474,7 @@ function loginScreen(root) {
     })
     const google = act(async () => { const { go, wait } = await account.googleStart(APP_URL); localStorage.google = JSON.stringify({ ...wait, invite: askJoin }); location.assign(go); await new Promise(r => setTimeout(r, 8000)) })
     body = [h('h2', {}, { in: 'Log in', up: 'Create an account', forgot: 'Forgot password' }[way]),
-      way === 'forgot' ? h('p.muted', {}, "We'll send you a link to choose a new one.") : GOOGLE && [btn([h('b.accent', {}, 'G'), ' Continue with Google'], google), h('p.sub.or', {}, 'or with email')],
+      way === 'forgot' ? h('p.muted', {}, "We'll send you a link to choose a new one.") : [btn([h('b.accent', {}, 'G'), ' Continue with Google'], google), h('p.sub.or', {}, 'or with email')],
       h('form.stack', { onsubmit: e => { e.preventDefault(); go() } }, way === 'up' && field('Your name', { value: typed.name, maxLength: 40, autocomplete: 'name', oninput: keep('name') }), field('Email', { type: 'email', value: typed.email, autocomplete: 'email', autocapitalize: 'none', oninput: keep('email') }),
         way !== 'forgot' && field('Password', { type: 'password', autocomplete: way === 'up' ? 'new-password' : 'current-password' }), h('button.btn.main', { type: 'submit' }, { in: 'Log in', up: 'Create account', forgot: 'Send the link' }[way])),
       way === 'in' ? [link('New here? Create an account', to('up')), link('Forgot password', to('forgot'), true)] : link('Back to log in', to('in')), note]
