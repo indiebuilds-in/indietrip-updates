@@ -1,7 +1,7 @@
 {
-  "versionCode": 10,
-  "versionName": "1.2.2",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.2.2-direct.apk",
-  "sha256": "166885b197b2d9b184b105cd2d11cab403c83012596cc7070f6dfe1ea08656ea",
-  "notes": "Fixes auto-start with the app closed. Open Settings, Trip detection and allow the items shown there."
+  "versionCode": 11,
+  "versionName": "1.2.3",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.2.3-direct.apk",
+  "sha256": "3a701400db721e65b879af2a4cd67d87d79681bd6bb393b33d25c37321036115",
+  "notes": "Fixes updates getting stuck at Installing. Includes the background auto-start fix."
 }
