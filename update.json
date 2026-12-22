@@ -1,7 +1,7 @@
 {
-  "versionCode": 11,
-  "versionName": "1.2.3",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.2.3-direct.apk",
-  "sha256": "3a701400db721e65b879af2a4cd67d87d79681bd6bb393b33d25c37321036115",
-  "notes": "Fixes updates getting stuck at Installing. Includes the background auto-start fix."
+  "versionCode": 12,
+  "versionName": "1.2.4",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.2.4-direct.apk",
+  "sha256": "d7f07ce4c6c06677ba95e286ffc3453a7aea4479406525bca07e65f4093a183d",
+  "notes": "Fixes auto-start in slow traffic, and tells you when a trip starts by itself"
 }
