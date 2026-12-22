@@ -215,10 +215,13 @@ export async function seal(code) {
   const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits'])
   const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('indietrip-live-1'), iterations: 100000 }, base, 384))
   const key = await crypto.subtle.importKey('raw', b.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt'])
+  const more = new Uint8Array(53); more.set(b); more.set(enc.encode('voice'), 48)
   return {
-    group: hex(b.slice(0, 16)),
-    async lock(text, member) { const iv = crypto.getRandomValues(new Uint8Array(12)); const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(member) }, key, enc.encode(text))); const o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); return b64(o) },
-    async open(data, member) { try { const b = un64(data); return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: enc.encode(member) }, key, b.slice(12))) } catch { return null } },
+    group: hex(b.slice(0, 16)), voice: hex(new Uint8Array(await crypto.subtle.digest('SHA-256', more)).slice(0, 16)),
+    lock(text, member) { return this.lockBytes(enc.encode(text), member) },
+    async lockBytes(data, member) { const iv = crypto.getRandomValues(new Uint8Array(12)); const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(member) }, key, data)); const o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); return b64(o) },
+    async open(data, member) { const b = await this.openBytes(data, member); return b && dec.decode(b) },
+    async openBytes(data, member) { try { const b = un64(data); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: enc.encode(member) }, key, b.slice(12))) } catch { return null } },
   }
 }
 /** Applies one change event from the server to the records known so far. */
@@ -264,6 +267,8 @@ export class Live {
     else { this.pending = this.pending.filter(p => p.me !== c.me); this.push(true) }
     this.save(); this.on()
   }
+  /** Turns the walkie-talkie on or off in a circle, and lets the others know. */
+  talk(code, on) { const c = this.circles.find(x => x.code === code); if (!c) return; c.talk = on; this.save(); if (this.sharing(c) && this.here) this.push(true); else this.clear(c, false); this.on() }
   stopAll() { this.circles.filter(c => c.until).forEach(c => this.share(c.code, 0)) }
   leave(code) {
     const c = this.circles.find(x => x.code === code); if (!c) return
@@ -281,7 +286,7 @@ export class Live {
     this.triedAt = now
     return this.inOrder(async () => {
       let failed = false
-      for (const c of [...this.circles]) if (this.sharing(c) && this.circles.includes(c) && !await this.write(c, { n: this.name, lat: h.lat, lng: h.lng, kmh: h.kmh, until: c.until })) failed = true
+      for (const c of [...this.circles]) if (this.sharing(c) && this.circles.includes(c) && !await this.write(c, { n: this.name, lat: h.lat, lng: h.lng, kmh: h.kmh, until: c.until, w: !!c.talk })) failed = true
       if (!failed) { this.sent = h; this.sentAt = now }
       this.problem = failed && this.active ? 'No connection. Others see where you were last.' : null
       if (!failed) await this.flush()
@@ -299,7 +304,7 @@ export class Live {
     } catch { return false }
   }
   clear(c, leave) { this.pending = [...this.pending.filter(p => p.me !== c.me), { code: c.code, me: c.me, leave }]; this.save(); return this.inOrder(() => this.flush()) }
-  async flush() { for (const p of [...this.pending]) if (this.pending.includes(p) && await this.write(p, p.leave ? null : { n: this.name })) { this.pending = this.pending.filter(x => x !== p); this.save() } }
+  async flush() { for (const p of [...this.pending]) if (this.pending.includes(p) && await this.write(p, p.leave ? null : { n: this.name, w: this.circles.some(c => c.me === p.me && c.talk) })) { this.pending = this.pending.filter(x => x !== p); this.save() } }
   retry() { if (this.pending.length) this.inOrder(() => this.flush()) }
 
   /** Follows everyone while the live screen is showing. `again` reopens connections the phone may have cut. */
@@ -334,7 +339,7 @@ export class Live {
       const text = typeof r.d === 'string' ? await s.open(r.d, id) : null; if (!text) continue
       let p; try { p = JSON.parse(text) } catch { continue }
       const ok = p.until > now && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180
-      out.push({ id, name: String(p.n ?? '').slice(0, 24) || '?', lat: ok ? p.lat : null, lng: ok ? p.lng : null, kmh: Number(p.kmh) || 0, at })
+      out.push({ id, name: String(p.n ?? '').slice(0, 24) || '?', lat: ok ? p.lat : null, lng: ok ? p.lng : null, kmh: Number(p.kmh) || 0, at, talk: p.w === true })
     }
     return out.sort((a, b) => a.name.localeCompare(b.name))
   }

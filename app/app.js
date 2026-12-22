@@ -1,4 +1,5 @@
 import { U, DEFAULTS, emptyData, id, Recorder, Live, Codes, FOREVER, activeVehicle, startAbove, stats, detail, histogram, haversine, gpx, tripsCsv, tripFromPoints, readBackup } from './core.js'
+import { Walkie, RATE } from './walkie.js'
 import { FACES, drawFace, colors, lineChart, bars } from './gauge.js'
 
 const LIVE_URL = 'https://indiebuildstrip-default-rtdb.asia-southeast1.firebasedatabase.app'
@@ -14,7 +15,7 @@ function h(tag, props, ...kids) {
   for (const [k, v] of Object.entries(props ?? {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'bg') e.style.background = v; else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v === true ? '' : v) }
   e.append(...kids.flat(9).filter(k => k != null && k !== false)); return e
 }
-const ICONS = { speedo: '<path d="M5 18a9 9 0 1 1 14 0M12 14l4-5"/>', trips: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>', live: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M16 5.200a3 3 0 0 1 0 5.600M18 14c2 .8 3 2.500 3 5"/>', garage: '<path d="M4 16v-3l2-5.500h12l2 5.500v3zM4 13h16M6 16v2.500M18 16v2.500"/>', stats: '<path d="M6 20v-7M12 20V5M18 20v-10"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', invite: '<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M19 7v6M16 10h6"/>', leave: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>', way: '<path d="M12 3l9 9-9 9-9-9zM9 14v-3h6M13 9l2 2-2 2"/>', fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', share: '<path d="M12 15V4M8 7.500L12 4l4 3.500M5 12v8h14v-8"/>', moon: '<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>' }
+const ICONS = { speedo: '<path d="M5 18a9 9 0 1 1 14 0M12 14l4-5"/>', trips: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>', live: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M16 5.200a3 3 0 0 1 0 5.600M18 14c2 .8 3 2.500 3 5"/>', garage: '<path d="M4 16v-3l2-5.500h12l2 5.500v3zM4 13h16M6 16v2.500M18 16v2.500"/>', stats: '<path d="M6 20v-7M12 20V5M18 20v-10"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', invite: '<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M19 7v6M16 10h6"/>', leave: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>', way: '<path d="M12 3l9 9-9 9-9-9zM9 14v-3h6M13 9l2 2-2 2"/>', fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>', loud: '<path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', share: '<path d="M12 15V4M8 7.500L12 4l4 3.500M5 12v8h14v-8"/>', moon: '<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>' }
 const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`; return t.content.firstChild }
 const btn = (label, act, cls = '', ic) => h('button.btn' + (cls ? '.' + cls.replace(/ /g, '.') : ''), { type: 'button', onclick: act }, ic && icon(ic), label)
 const iconBtn = (n, label, act) => h('button.icon', { type: 'button', 'aria-label': label, title: label, onclick: act }, icon(n))
@@ -70,7 +71,7 @@ const rec = new Recorder(store, on => {
   if (rec.message) { toast(rec.message); rec.message = null }
   if (tab === 'speedo') paint()
 })
-let live = null
+let live = null, walkie = null
 function startGps() {
   if (!navigator.geolocation) { gps = 'none'; return draw() }
   if (watchId != null) navigator.geolocation.clearWatch(watchId)
@@ -85,7 +86,7 @@ function startGps() {
   { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 })
 }
 async function keepAwake() {
-  const want = document.visibilityState === 'visible' && ((data.settings.keepScreenOn && rec.status === 'recording') || live?.active)
+  const want = document.visibilityState === 'visible' && ((data.settings.keepScreenOn && rec.status === 'recording') || live?.active || walkie?.enabled)
   try {
     if (want && (!lock || lock.released)) { lock = await navigator.wakeLock?.request('screen') ?? null } else if (!want && lock) { const l = lock; lock = null; await l.release() }
   } catch { lock = null }
@@ -95,6 +96,63 @@ function beep() {
   navigator.vibrate?.([180, 120, 180]); if (!audio) return
   for (const at of [0, .22]) { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at; o.frequency.value = 1150; g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .17) }
 }
+// ------------------------------------------------------------------ walkie-talkie: microphone and speaker
+/** iPhones need to be told: 'playback' is heard with the silent switch on, and the microphone needs its own mode. */
+const audioMode = m => { try { if (navigator.audioSession) navigator.audioSession.type = m } catch {} }
+const restMode = () => audioMode(walkie?.enabled ? 'playback' : 'auto')
+let nextAt = 0
+const speaker = {
+  async record(got) {
+    if (!navigator.mediaDevices?.getUserMedia) throw Error('no microphone')
+    audioMode('play-and-record'); let stream, chain = []
+    const off = () => { chain.forEach(n => n.disconnect()); stream?.getTracks().forEach(t => t.stop()); restMode() }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 } })
+      if (audio.state !== 'running') await audio.resume()
+      if (!audio.mic) { await audio.audioWorklet.addModule('mic.js'); audio.mic = true }
+      const src = audio.createMediaStreamSource(stream), node = new AudioWorkletNode(audio, 'mic', { numberOfOutputs: 1 }), band = (type, frequency) => new BiquadFilterNode(audio, { type, frequency })
+      chain = [src, band('highpass', 150), band('lowpass', 3400), band('lowpass', 3400), node]; chain.reduce((a, b) => a.connect(b)); node.connect(audio.destination)     // silent, but some browsers only run what is connected
+      let ended; node.port.onmessage = e => { if (e.data) e.data.length && got(e.data); else ended?.() }
+      return async () => { await new Promise(r => setTimeout(r, 120)); await new Promise(r => { ended = r; node.port.postMessage(0); setTimeout(r, 500) }); off() }
+    } catch (e) { off(); throw e }
+  },
+  begin() { if (audio) nextAt = audio.currentTime + .4 },       // slack for pieces that arrive late
+  play(pcm) {
+    if (!audio || audio.state !== 'running' || !pcm.length) return
+    const b = audio.createBuffer(1, pcm.length, RATE), d = b.getChannelData(0); for (let i = 0; i < pcm.length; i++) d[i] = pcm[i] / 32768
+    const s = audio.createBufferSource(); s.buffer = b; s.connect(audio.destination); nextAt = Math.max(nextAt, audio.currentTime + .05); s.start(nextAt); nextAt += b.duration
+  },
+  end() { this.play(Int16Array.from({ length: 1200 }, (_, i) => i < 300 ? 0 : Math.sin(i * 2 * Math.PI * 1100 / RATE) * 5000)) },      // "over"
+  left() { return audio ? Math.max(0, nextAt - audio.currentTime) + .1 : 0 },
+}
+/** Press and hold. Letting go is caught on the window, because the page may be redrawn meanwhile. */
+function talkButton(c, showName) {
+  const b = h('button.talk', { type: 'button', 'data-talk': c.code, 'data-name': showName ? c.name : '', oncontextmenu: e => e.preventDefault(), onpointerdown: e => { e.preventDefault(); if (walkie.air.hearing) return; walkie.press(c.code) },
+    onkeydown: e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); walkie.press(c.code) } }, onkeyup: () => walkie.release(), onclick: e => { if (e.detail === 0 && !e.pointerType) walkie.air.mine ? walkie.release() : walkie.press(c.code) } })
+  const box = h('div', {}, b, h('p.small.amber', { 'data-note': c.code })); paintTalk(box); return box
+}
+for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, () => walkie?.release())
+// Without this an iPhone starts selecting text or scrolling after half a second.
+addEventListener('touchstart', e => { if (e.target.closest?.('.talk')) e.preventDefault() }, { passive: false })
+function paintTalk(root = document) {
+  const a = walkie.air
+  root.querySelectorAll('[data-talk]').forEach(b => {
+    const mine = a.mine === b.dataset.talk, on = a.hearing === b.dataset.talk; b.className = 'talk' + (mine ? a.ready ? ' mine' : ' wait' : on ? ' on' : '')
+    b.replaceChildren(icon(on ? 'loud' : 'mic'), h('span.cut', {}, mine ? a.ready ? `Talk now… ${Math.floor((Date.now() - a.since) / 1000)} s` : 'Wait…' : on ? `${a.who} is talking` : 'Hold to talk' + (b.dataset.name && ' · ' + b.dataset.name)))
+  })
+  root.querySelectorAll('[data-note]').forEach(p => { p.textContent = a.problem ?? (audio?.state === 'running' ? '' : 'Tap anywhere once, so your phone lets indieTrip play sound.') })
+}
+let redraw = false
+function walkieChanged() {
+  if (!walkie) return
+  paintTalk(); if (redraw && !walkie.air.mine) { redraw = false; draw() }
+}
+setInterval(() => walkie?.enabled && paintTalk(), 500)
+async function setTalk(c, on) {
+  live.talk(c.code, on); restMode(); walkie.sync(); keepAwake(); if (tab === 'live') liveScreen.list()
+  if (on) try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()) } catch { toast('You can listen. To talk, allow the microphone for this site.') } finally { restMode() }
+}
+
 const saveDraft = () => { const d = rec.draft(); DB.write(d ? { draft: d } : {}, d ? [] : ['draft']).catch(failed) }
 let ticks = 0
 setInterval(() => {
@@ -103,12 +161,12 @@ setInterval(() => {
   live?.expire(); if (tab === 'speedo') paint()
 }, 1000)
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') { saveDraft(); live?.unwatch(); return }
+  if (document.visibilityState === 'hidden') { saveDraft(); live?.unwatch(); walkie?.release(); return }
   if (localStorage.gps) startGps()       // iPhones stop location updates while the app is away
-  keepAwake(); if (tab === 'live') live?.watch(true); live?.retry(); draw()
+  keepAwake(); if (tab === 'live') live?.watch(true); live?.retry(); walkie?.sync(true); audio?.resume().catch(() => {}); draw()
 })
 addEventListener('pagehide', () => rec.status !== 'idle' && saveDraft())
-addEventListener('online', () => { live?.retry(); if (tab === 'live') live?.watch(true) })
+addEventListener('online', () => { live?.retry(); walkie?.sync(true); if (tab === 'live') live?.watch(true) })
 
 // ------------------------------------------------------------------ theme and tabs
 const wantsLight = matchMedia('(prefers-color-scheme: light)')
@@ -119,7 +177,7 @@ const TABS = [['speedo', 'Speedo'], ['trips', 'Trips'], ['live', 'Live'], ['gara
 function tabs() { $('#tabs').replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', 'aria-current': k === tab ? 'page' : null, onclick: () => go(k) }, h('span' + ((k === 'speedo' && rec.status !== 'idle') || (k === 'live' && live?.active) ? '.badge' : ''), {}, icon(k)), t))) }
 let leaveScreen = null
 function go(k, trip = null) { leaveScreen?.(); leaveScreen = null; tab = k; tripId = trip; tabs(); $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
-function draw() { theme(); ({ speedo, trips, live: liveScreen, garage, stats: statsScreen, settings })[tab]($('#view')) }
+function draw() { if (walkie?.air.mine) { redraw = true; return } theme(); ({ speedo, trips, live: liveScreen, garage, stats: statsScreen, settings })[tab]($('#view')) }
 let sizing; addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(() => tab !== 'live' && !document.querySelector('dialog') && draw(), 150) })
 
 // ------------------------------------------------------------------ speedo
@@ -137,9 +195,9 @@ function speedo(root) {
     h('div.row', {}, h('h1.grow', {}, 'indieTrip'), chip, h('button.chip', { type: 'button', onclick: pickVehicle }, h('span.cut', {}, v?.name ?? 'No vehicle'))),
     gps !== 'ok' && hint, trouble, strip, face,
     h('div.row', {}, h('button.sign' + (s.alertsOn ? '' : '.off'), { type: 'button', 'aria-label': 'Speed alerts ' + (s.alertsOn ? 'on' : 'off'), onclick: () => { set({ alertsOn: !s.alertsOn }); draw() } }, Math.round(U.speed(s.speedLimitKmh, s))), info),
-    h('div.row', {}, idle ? btn('Start trip', start, 'main big') : [rec.status === 'recording' ? btn('Pause', () => rec.pause(), 'big', 'pause') : btn('Resume', () => rec.resume(), 'main big', 'play'), btn('Stop & save', () => { const t = rec.stop(); if (t) go('trips', t) }, 'stop big')]), grid,
+    h('div.row', {}, idle ? btn('Start trip', start, 'main big') : [rec.status === 'recording' ? btn('Pause', () => rec.pause(), 'big', 'pause') : btn('Resume', () => rec.resume(), 'main big', 'play'), btn('Stop & save', () => { const t = rec.stop(); if (t) go('trips', t) }, 'stop big')]), live?.circles.filter(c => c.talk).map(c => talkButton(c, true)), grid,
     h('p.sub', {}, 'Keep indieTrip open with the screen on. GPS stops when the phone is locked or you use another app.'), gps === 'ok' && hint,
-  ].filter(Boolean))
+  ].flat().filter(Boolean))
   root.querySelectorAll('.btn.big').forEach(b => { b.parentNode.style.marginTop = '14px' }); grid.nextSibling.style.marginTop = '12px'
   paint = () => {
     const s = data.settings, c = colors(), on = gps === 'ok', k = rec.live.kmh
@@ -239,7 +297,7 @@ const WHO = ['#2f6fed', '#d6336c', '#0b8a6a', '#b3560a', '#7a3fe0', '#0a7f9e', '
 const whoColor = i => WHO[[...i].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0) % 8]
 function sendInvite(c) {
   const what = Codes.isFriend(c.code) ? "Let's see each other on the map in indieTrip." : `Join my trip "${c.name}" in indieTrip and we can all see each other on the map.`
-  const text = `${what}\n\n${JOIN_URL}#${c.code}\n\nCode: ${c.code}\nWorks on Android and iPhone.\n\nOnly share this with people you trust: anyone with the code can see us.`
+  const text = `${what}\n\n${JOIN_URL}#${c.code}\n\nCode: ${c.code}\nWorks on Android and iPhone.\n\nOnly share this with people you trust: anyone with the code can see and hear us.`
   if (navigator.share) navigator.share({ text }).catch(e => { if (e.name !== 'AbortError') copy(text) }); else copy(text)
 }
 const copy = t => navigator.clipboard.writeText(t).then(() => toast('Invite copied. Paste it in a chat.'), () => sheet('Send this invite', h('p', {}, t)))
@@ -271,6 +329,7 @@ function liveScreen(root) {
     }
     liveScreen.focus = p => { map.setView([p.lat, p.lng], 16); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }
     liveScreen.list = () => {
+      if (walkie.air.mine) { redraw = true; return }
       box.hidden = !live.circles.length; if (!box.hidden && box.dataset.was !== '1') { box.dataset.was = '1'; map.invalidateSize(); known = '' } liveScreen.places()
       const s = data.settings, now = Date.now()
       list.replaceChildren(...[live.problem && h('div.note.warn', {}, live.problem), live.active && gps === 'denied' && h('div.note.warn', {}, 'Location is blocked, so others can\'t see you. Allow it on the Speedo tab.'),
@@ -278,18 +337,19 @@ function liveScreen(root) {
         !live.circles.length && h('div.panel.stack', {}, h('b', {}, 'Travelling together?'), h('p.muted', {}, 'Start a group for one trip, or add friends you travel with often. You choose when they can see you. Works with Android and iPhone.')),
         live.circles.map(c => {
           const on = live.sharing(c), who = live.people[c.code] ?? [], fr = Codes.isFriend(c.code)
-          return h('div.panel', {}, h('div.row', {}, h('div.grow', {}, h('b.cut', {}, c.name), h('div.sub.num', {}, c.code)), iconBtn('invite', 'Send invite', () => sendInvite(c)), iconBtn('leave', fr ? 'Remove' : 'Leave', () => confirmBox(fr ? `Remove ${c.name}?` : `Leave ${c.name}?`, 'They stop seeing you, and you stop seeing them. You need a code to join again.', fr ? 'Remove' : 'Leave', () => { live.leave(c.code); keepAwake() }))),
+          return h('div.panel', {}, h('div.row', {}, h('div.grow', {}, h('b.cut', {}, c.name), h('div.sub.num', {}, c.code)), iconBtn('invite', 'Send invite', () => sendInvite(c)), iconBtn('leave', fr ? 'Remove' : 'Leave', () => confirmBox(fr ? `Remove ${c.name}?` : `Leave ${c.name}?`, 'They stop seeing you, and you stop seeing them. You need a code to join again.', fr ? 'Remove' : 'Leave', () => { live.leave(c.code); walkie.sync(); restMode(); keepAwake() }))),
             who.length ? who.map(p => {
               const vis = p.lat != null, age = Math.max(0, now - p.at) / 1000, old = age * 1000 > STALE
-              const line = !vis ? 'Not sharing now' : [live.here && U.dist(haversine(live.here.lat, live.here.lng, p.lat, p.lng), s) + ' away', !old && (p.kmh >= 3 ? U.spd(p.kmh, s) : 'stopped'), age < 75 ? 'now' : age < 3600 ? `seen ${Math.floor(age / 60)} min ago` : `seen ${Math.floor(age / 3600)} h ago`].filter(Boolean).join(' · ')
+              const line = !vis ? 'Not sharing now' + (p.talk ? ' · walkie-talkie on' : '') : [live.here && U.dist(haversine(live.here.lat, live.here.lng, p.lat, p.lng), s) + ' away', !old && (p.kmh >= 3 ? U.spd(p.kmh, s) : 'stopped'), age < 75 ? 'now' : age < 3600 ? `seen ${Math.floor(age / 60)} min ago` : `seen ${Math.floor(age / 3600)} h ago`, p.talk && 'walkie-talkie on'].filter(Boolean).join(' · ')
               return h('div.line', {}, h('button.row.grow', { type: 'button', disabled: !vis, onclick: () => liveScreen.focus(p) }, h('span.who' + (vis ? '' : '.off'), { bg: whoColor(p.id) }, p.name[0].toUpperCase()), h('span.grow', {}, h('div.cut', {}, p.name), h('div.small' + (vis && old ? '.amber' : '.muted'), {}, line))),
                 vis && h('a.icon', { href: apple ? `https://maps.apple.com/?daddr=${p.lat},${p.lng}` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Directions to ' + p.name }, icon('way')))
             }) : h('p.sub', {}, fr ? 'Waiting for them to join' : 'Nobody else has joined yet'),
+            toggle('Walkie-talkie', !c.talk ? 'Hold a button to talk to everyone here' : !who.length || who.some(p => p.talk) ? 'On. You hear them while this app is open' : "On. The others haven't turned it on yet", !!c.talk, x => setTalk(c, x)), c.talk && talkButton(c, false),
             h('div', {}, h('span.label', {}, 'Share my location'), seg([[0, 'Off'], [1, '1 h'], [4, '4 h'], [8, '8 h'], [-1, 'On']], on ? c.hours : 0, v => { if (v) startGps(); live.share(c.code, v); keepAwake() }, 'Share my location'),
               h('p.small.' + (on ? 'accent' : 'muted'), {}, !on ? "They can't see you" : c.until >= FOREVER ? 'They can see you until you turn it off' : 'They can see you until ' + U.time(c.until)), on && !live.here && h('p.small.amber', {}, 'Waiting for GPS…')))
         }),
         h('div.stack', {}, h('span'), btn('Start a group trip', () => joinForm('trip'), 'main', 'live'), h('div.row', {}, btn('Add a friend', () => joinForm('friend')), btn('Join with a code', () => joinForm('join')))),
-        h('div', {}, h('p.sub', {}, "Locations are encrypted on your phone. The server that passes them on can't read them. Anyone who has the code can, so only send it to people you trust."))].flat().filter(Boolean))
+        h('div', {}, h('p.sub', {}, "Locations and speech are encrypted on your phone. The server that passes them on can't read them. Anyone who has the code can, so only send it to people you trust."))].flat().filter(Boolean))
       list.lastChild.style.marginTop = '14px'
     }
     live.watch(true); const timer = setInterval(() => !document.querySelector('dialog') && liveScreen.list(), 5000)
@@ -366,7 +426,7 @@ function settings(root) {
     h('h2', {}, 'Your data'), h('div.panel.stack', {}, h('p.sub', {}, `${count(data.trips.length, 'trip')} · ${count(data.fuel.length, 'fill-up')} · ${count(data.expenses.length, 'expense')}. Backups work in the Android app too.`), btn('Back up everything', () => shareFile(`indietrip-backup-${day(Date.now())}.json`, 'application/json', JSON.stringify(data))),
       btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.`, 'Replace', () => { data = d; persist(); draw(); toast('Backup restored') }) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),
       btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.', 'Erase', () => { data = emptyData(); persist(); draw(); toast('Everything is erased') }), 'danger')),
-    h('p.sub', { }, 'indieTrip for the web 1.0 · no account, no tracking, no ads. Maps © OpenStreetMap contributors.')].filter(Boolean))
+    h('p.sub', { }, 'indieTrip for the web 1.1 · no account, no tracking, no ads. Maps © OpenStreetMap contributors.')].filter(Boolean))
   root.lastChild.style.marginTop = '20px'
   root.querySelectorAll('[data-face]').forEach(c => drawFace(c, c.dataset.face, s.speedLimitKmh * .7, s, v?.type, true, 1.08))
 }
@@ -379,6 +439,7 @@ async function main() {
   try { await DB.open(); kv = await DB.all() } catch { DB.write = () => Promise.reject(); toast("This browser can't save data (private browsing?). Trips are lost when you close it.") }
   if (kv.data) { const t = Object.keys(kv).filter(k => k.startsWith('trip:')).map(k => kv[k]).sort((a, b) => b.startedAt - a.startedAt); data = { ...emptyData(), ...kv.data, trips: t, settings: { ...DEFAULTS, ...kv.data.settings } }; savedTrips = new Map(t.map(x => [x.id, x])) }
   live = new Live({ url: LIVE_URL, load: kv.live, save: v => DB.write({ live: JSON.parse(JSON.stringify(v)) }).catch(failed), on: () => { tabs(); if (tab === 'live' && !document.querySelector('dialog')) liveScreen.list?.() } })
+  walkie = new Walkie({ live, sound: speaker, on: walkieChanged }); walkie.tidy(); walkie.sync(); restMode()
   live.expire(); live.retry(); if (kv.draft) rec.restore(kv.draft)
   if (localStorage.gps) startGps()
   go(invite ? 'live' : 'speedo'); if (invite) joinForm('join', invite)

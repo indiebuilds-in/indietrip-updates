@@ -1,7 +1,7 @@
 {
-  "versionCode": 14,
-  "versionName": "1.4.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.4.0-direct.apk",
-  "sha256": "8fb1125c816a2e1cd7802ec5dcb145d268023d2c8871c1179315157bcfb93aaf",
-  "notes": "Live location: travel together and see each other on the map. Tap Live on the Speedo screen."
+  "versionCode": 15,
+  "versionName": "1.5.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.5.0-direct.apk",
+  "sha256": "baa97f936117cc7869d8e15ca517b2aa26992626928419fe15352cf84afe0602",
+  "notes": "New: walkie-talkie. Open Live, turn on Walkie-talkie for a trip or friend, then hold the button to talk. Works with iPhones too. Everyone needs this version or the web app."
 }

@@ -42,3 +42,5 @@ dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overfl
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 b.cut{display:block}
 button.row,button.grow{text-align:left}.panel>.seg+div{margin-top:12px}
+.talk{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;margin-top:10px;padding:0 14px;border-radius:18px;background:var(--surface2);color:var(--accent);font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.talk.wait{background:var(--ambersoft);color:var(--amber)}.talk.mine{background:var(--red);color:var(--onred)}.talk.on{background:var(--green);color:var(--bg)}
+.panel>div:has(>.talk){margin-bottom:14px}
