@@ -1,7 +1,7 @@
 {
-  "versionCode": 16,
-  "versionName": "1.6.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.6.0-direct.apk",
-  "sha256": "9d2bce7d9cf5c19bfc5e52b6713f0516798f5abff8579146d915069529f21e94",
-  "notes": "New: log in with Google or email (needed once, then you stay logged in; your trips stay on this phone). New: notifications for walkie-talkie calls, people joining or sharing, and someone who has stopped. New: an 'I need help' button that alerts everyone in your groups with your location. Turn notifications on in Live or Settings."
+  "versionCode": 17,
+  "versionName": "1.7.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.7.0-direct.apk",
+  "sha256": "5c68f9b7bcc6eb39fc940de03c28124a609c3826df9040af6263f2fcd348c37c",
+  "notes": "Trips now show a small map and the names of the places. Search, own tags, saved places, trim, split and compare. New: towns visited, badges, records and trends, a page for each vehicle with document reminders, costs, PDF reports, and a tidier Settings menu."
 }

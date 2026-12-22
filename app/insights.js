@@ -1,0 +1,151 @@
+// Everything the app works out from saved trips. Same rules as Insights.kt; insights.test.mjs compares the two.
+import { U, haversine, stats, id as newId } from './core.js'
+
+const DAY = 864e5, auto = /^(Trip|Drive) · /, mod = (a, b) => ((a % b) + b) % b
+const offset = t => -new Date(t).getTimezoneOffset() * 60000
+const total = (l, f) => l.reduce((a, x) => a + f(x), 0)
+export function bearing(a, b, c, d) { const r = Math.PI / 180, x = a * r, y = c * r, z = (d - b) * r; return (Math.atan2(Math.sin(z) * Math.cos(y), Math.cos(x) * Math.sin(y) - Math.sin(x) * Math.cos(y) * Math.cos(z)) / r + 360) % 360 }
+
+// ------------------------------------------------------------------ names and search
+export function savedPlace(d, lat, lng) { return d.places.map(p => [haversine(p.lat, p.lng, lat, lng), p]).filter(([m, p]) => m <= p.radiusM).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null }
+const nameAt = (d, p, looked) => (p && savedPlace(d, p.lat, p.lng)?.name) || looked?.name || looked?.city || null
+export const fromName = (d, t) => nameAt(d, t.points[0], t.from), toName = (d, t) => nameAt(d, t.points.at(-1), t.to)
+/** "Home → Airport", or null while the places aren't known. */
+export function route(d, t) { const a = fromName(d, t), b = toName(d, t); return !a || !b ? null : a === b ? 'Around ' + a : `${a} → ${b}` }
+/** A name the user gave wins; a made-up one gives way to the places. */
+export const title = (d, t) => auto.test(t.name) ? route(d, t) ?? t.name : t.name
+const searchDate = t => { const x = new Date(t), f = o => x.toLocaleDateString(undefined, o); return `${f({ weekday: 'long' })} ${x.getDate()} ${f({ month: 'long' })} ${x.getFullYear()} ${x.getDate()} ${f({ month: 'short' })} ${new Date(t + offset(t)).toISOString().slice(0, 10)}` }
+/** Every word has to be found somewhere: name, places, date, note, tags or vehicle. */
+export function search(d, trips, query) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return trips
+  const cars = Object.fromEntries(d.vehicles.map(v => [v.id, v.name]))
+  return trips.filter(t => { const hay = [t.name, fromName(d, t), toName(d, t), t.from?.name, t.from?.city, t.to?.name, t.to?.city, t.note, t.tag, cars[t.vehicleId], searchDate(t.startedAt), ...t.tags].filter(Boolean).join(' ').toLowerCase(); return words.every(w => hay.includes(w)) })
+}
+
+// ------------------------------------------------------------------ totals and periods
+export const counted = trips => trips.filter(t => !t.imported && !t.skipStats)
+export function sum(l) { const s = { trips: l.length, distanceM: total(l, t => t.distanceM), durationS: total(l, t => t.durationS), movingS: total(l, t => t.movingS), maxKmh: Math.max(0, ...l.map(t => t.maxKmh)), climbM: total(l, t => t.elevGainM), alerts: total(l, t => t.violations.length) }; s.idleS = Math.max(0, s.durationS - s.movingS); s.avgKmh = s.movingS > 0 ? s.distanceM / s.movingS * 3.6 : 0; return s }
+/** Start and end (not included) of a day, week, month or year. `back` 0 is the current one. */
+export function period(kind, back, now, weekStart = 1) {
+  const n = new Date(now), y = n.getFullYear(), m = n.getMonth(), d = n.getDate(), at = (...a) => +new Date(...a)
+  if (kind === 'day') return [at(y, m, d - back), at(y, m, d - back + 1)]
+  if (kind === 'week') { const s = d - mod((n.getDay() + 6) % 7 + 1 - weekStart, 7) - 7 * back; return [at(y, m, s), at(y, m, s + 7)] }
+  if (kind === 'month') return [at(y, m - back, 1), at(y, m - back + 1, 1)]
+  if (kind === 'year') return [at(y - back, 0, 1), at(y - back + 1, 0, 1)]
+  return [0, Number.MAX_SAFE_INTEGER]
+}
+export const within = (trips, [a, b]) => trips.filter(t => t.startedAt >= a && t.startedAt < b)
+/** Starts of the equal steps a period is drawn in, ending with the end of the period. */
+export function steps(kind, [a, b]) { const s = new Date(a), out = []; for (let i = 0; ; i++) { const t = kind === 'day' ? a + i * 36e5 : kind === 'year' ? +new Date(s.getFullYear(), i, 1) : +new Date(s.getFullYear(), s.getMonth(), s.getDate() + i); if (t >= b) break; out.push(t) } out.push(b); return out }
+/** Days since 1970 on the calendar where the phone is. */
+export const dayNo = t => Math.floor((t + offset(t)) / DAY)
+function eachStep(trips, f) { for (const t of trips) { const off = offset(t.startedAt), p = t.points; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; f(b.t + off, a.kmh > 0 || b.kmh > 0 ? haversine(a.lat, a.lng, b.lat, b.lng) : 0, b.kmh > 3 ? (b.t - a.t) / 1000 : 0) } } }
+export const hourOf = local => mod(Math.floor(local / 36e5), 24)
+export function hours(trips) { const o = Array(24).fill(0); eachStep(trips, (l, m) => { o[hourOf(l)] += m }); return o }
+/** Minutes on the move by weekday (0 Monday) and hour. */
+export function week(trips) { const o = Array.from({ length: 7 }, () => Array(24).fill(0)); eachStep(trips, (l, _, s) => { if (s > 0) o[mod(Math.floor(l / DAY) + 3, 7)][hourOf(l)] += s / 60 }); return o }
+export function weekdays(trips) { const o = Array(7).fill(0); trips.forEach(t => { o[mod(dayNo(t.startedAt) + 3, 7)] += t.distanceM }); return o }
+export function byDay(trips) { const o = new Map(); trips.forEach(t => { const k = dayNo(t.startedAt); o.set(k, (o.get(k) ?? 0) + t.distanceM) }); return o }
+export function streak(trips, now) {
+  const days = [...new Set(trips.map(t => dayNo(t.startedAt)))].sort((a, b) => a - b); let best = 0, run = 0, last = null
+  for (const d of days) { run = d === last + 1 && last != null ? run + 1 : 1; best = Math.max(best, run); last = d }
+  return { now: last != null && dayNo(now) - last <= 1 ? run : 0, best }
+}
+
+// ------------------------------------------------------------------ cities
+/** Towns where trips started or ended. A trip counts once per town. */
+export function cities(trips) {
+  const out = new Map()
+  for (const t of [...trips].sort((a, b) => a.startedAt - b.startedAt)) {
+    const seen = new Set()
+    for (const [p, at] of [[t.from, t.points[0]], [t.to, t.points.at(-1)]]) {
+      const k = p?.city?.toLowerCase(); if (!k || !at || seen.has(k)) continue
+      seen.add(k); const c = out.get(k); if (c) { c.visits++; c.lastAt = t.startedAt } else out.set(k, { name: p.city, lat: at.lat, lng: at.lng, visits: 1, firstAt: t.startedAt, lastAt: t.startedAt })
+    }
+  }
+  return [...out.values()]
+}
+export const cityGoals = [3, 5, 10, 25, 50, 100, 250]
+
+// ------------------------------------------------------------------ badges. Speed earns nothing on purpose.
+export const levels = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond']
+export const badges = [
+  ['distance', 'Road miles', 'km driven in total', [100, 500, 1000, 5000, 10000]], ['longest', 'Long haul', 'km in one trip', [25, 100, 250, 500, 1000]],
+  ['trips', 'Regular', 'trips recorded', [10, 50, 100, 500, 1000]], ['hours', 'Behind the wheel', 'hours on the move', [10, 50, 100, 250, 500]],
+  ['climb', 'Climber', 'm climbed', [500, 2000, 5000, 10000, 25000]], ['cities', 'Explorer', 'towns visited', [3, 10, 25, 50, 100]],
+  ['streak', 'Streak', 'days in a row', [3, 7, 14, 30, 100]], ['calm', 'Calm driver', 'trips of 5 km or more without a speed alert', [5, 25, 100, 250, 500]],
+  ['early', 'Early start', 'trips begun between 4 and 7 am', [1, 5, 15, 40, 100]], ['night', 'Night owl', 'trips begun between 10 pm and 4 am', [1, 5, 15, 40, 100]],
+  ['weekend', 'Weekender', 'weekend trips', [5, 20, 50, 100, 250]], ['logs', 'Record keeper', 'fill-ups and expenses logged', [5, 20, 50, 100, 250]],
+].map(([id, title, what, goals]) => ({ id, title, what, goals }))
+export function badgeValues(d, now) {
+  const t = counted(d.trips), s = sum(t), hour = x => hourOf(x.startedAt + offset(x.startedAt)), n = f => t.filter(f).length
+  return { distance: s.distanceM / 1000, longest: Math.max(0, ...t.map(x => x.distanceM)) / 1000, trips: t.length, hours: s.movingS / 3600, climb: s.climbM, cities: cities(t).length, streak: streak(t, now).best,
+    calm: n(x => x.distanceM >= 5000 && !x.violations.length), early: n(x => hour(x) >= 4 && hour(x) < 7), night: n(x => hour(x) >= 22 || hour(x) < 4), weekend: n(x => mod(dayNo(x.startedAt) + 3, 7) >= 5), logs: d.fuel.length + d.expenses.length }
+}
+
+// ------------------------------------------------------------------ inside one trip
+/** g from the speed over about two seconds, stops, turns and slopes. */
+export function more(p) {
+  const g = Array(p.length).fill(0), stops = []; let j = 0, still = -1, moved = false
+  for (let i = 0; i < p.length; i++) {
+    while (j < i && p[i].t - p[j + 1].t >= 2000) j++
+    const dt = (p[i].t - p[j].t) / 1000; if (dt >= 1.5 && dt <= 4) g[i] = (p[i].kmh - p[j].kmh) / 3.6 / dt / 9.80665
+    if (p[i].kmh > 3) { const s = p[still]; if (s && moved && p[i].t - s.t >= 10000) stops.push({ t: s.t, lat: s.lat, lng: s.lng, seconds: (p[i].t - s.t) / 1000 }); moved = true; still = -1 } else if (still < 0) still = i
+  }
+  let left = 0, right = 0, at = p[0], head = null, turn = 0, up = 0, flat = 0, down = 0, piece = 0, alt0 = p.find(x => x.alt != null)?.alt ?? null
+  const done = () => { if (turn >= 45) right++; else if (turn <= -45) left++; turn = 0 }
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1], b = p[i]; if (a.kmh > 0 || b.kmh > 0) piece += haversine(a.lat, a.lng, b.lat, b.lng)
+    if (piece >= 100 && b.alt != null && alt0 != null) { const k = (b.alt - alt0) / piece; if (k >= .01) up += piece; else if (k <= -.01) down += piece; else flat += piece; piece = 0; alt0 = b.alt }
+    if (haversine(at.lat, at.lng, b.lat, b.lng) < 15) continue
+    const h = bearing(at.lat, at.lng, b.lat, b.lng); at = b
+    if (head != null) { const by = (h - head + 540) % 360 - 180; if (Math.abs(by) < 6) done(); else { if (turn * by < 0) done(); turn += by } }
+    head = h
+  }
+  done(); const alts = p.map(x => x.alt).filter(x => x != null)
+  return { g, peakAccelG: g.reduce((a, b) => Math.max(a, b), 0), peakBrakeG: -g.reduce((a, b) => Math.min(a, b), 0) || 0, stops, left, right, upM: up, flatM: flat, downM: down, maxAlt: alts.length ? alts.reduce((a, b) => Math.max(a, b)) : null }
+}
+/** Fastest time from a to b km/h while already rolling, or null. */
+export function rolling(p, a, b) {
+  let best = null, from = null
+  for (let i = 1; i < p.length; i++) {
+    const x = p[i - 1], y = p[i]; if (y.t - x.t > 5000 || y.kmh <= x.kmh) { from = null; continue }
+    const cross = v => x.t + (y.t - x.t) * (v - x.kmh) / (y.kmh - x.kmh)
+    if (x.kmh < a && y.kmh >= a) from = cross(a)
+    if (from != null && x.kmh < b && y.kmh >= b) { const s = (cross(b) - from) / 1000; if (best == null || s < best) best = s; from = null }
+  }
+  return best
+}
+
+// ------------------------------------------------------------------ changing trips. These return new lists; `d` stays as it is.
+function part(t, from, to) {
+  const p = t.points.slice(from, to + 1), a = p[0].t, b = p.at(-1).t
+  return { ...t, ...stats(p), points: p, startedAt: a, endedAt: b, violations: t.violations.filter(v => v.t >= a && v.t <= b), from: from === 0 ? t.from : null, to: to === t.points.length - 1 ? t.to : null }
+}
+export const trim = (d, id, from, to) => ({ ...d, trips: d.trips.map(t => t.id === id && to - from >= 1 ? part(t, Math.max(0, from), Math.min(to, t.points.length - 1)) : t) })
+/** Point `at` ends the first trip and starts the second. */
+export function split(d, id, at, second = newId()) {
+  const t = d.trips.find(x => x.id === id); if (!t || at < 1 || at > t.points.length - 2) return d
+  const a = part(t, 0, at), b = { ...part(t, at, t.points.length - 1), id: second, name: auto.test(t.name) ? 'Trip · ' + U.time(t.points[at].t) : t.name + ' (2)' }
+  return { ...d, trips: d.trips.flatMap(x => x.id === id ? [b, a] : [x]), sprints: d.sprints.map(x => x.tripId === id && x.at > a.endedAt ? { ...x, tripId: second } : x) }
+}
+export const refresh = d => ({ ...d, trips: d.trips.map(t => { if (t.points.length < 2) return t; const { durationS, ...s } = stats(t.points); return { ...t, ...s } }) })
+/** Applies the user's tag rules to a new trip. */
+export function tagged(d, t) {
+  const n = new Date(t.startedAt), day = (n.getDay() + 6) % 7 + 1, hour = n.getHours()
+  return d.rules.reduce((x, r) => {
+    const pl = d.places.find(p => p.id === r.placeId), near = p => !!p && !!pl && haversine(pl.lat, pl.lng, p.lat, p.lng) <= pl.radiusM, a = r.fromHour ?? 0, b = r.toHour ?? 24
+    const hit = (r.placeId == null || near(t.points[0]) || near(t.points.at(-1))) && (r.vehicleId == null || r.vehicleId === t.vehicleId) && (!r.days.length || r.days.includes(day)) && (a <= b ? hour >= a && hour < b : hour >= a || hour < b)
+    return !hit ? x : r.tag === 'work' || r.tag === 'personal' ? { ...x, tag: r.tag } : x.tags.includes(r.tag) ? x : { ...x, tags: [...x.tags, r.tag] }
+  }, t)
+}
+/** What may be shared: without the first and last 500 m when the user wants those kept private. */
+export function shareable(t, s) {
+  if (!s.hideEnds || t.points.length < 2) return t
+  const p = t.points, far = q => x => haversine(q.lat, q.lng, x.lat, x.lng) > 500, a = p.findIndex(far(p[0])), b = p.findLastIndex(far(p.at(-1)))
+  return { ...t, points: a < 0 || b <= a ? [] : p.slice(a, b + 1), from: null, to: null }
+}
+export function costs(d, [a, b], vehicleId = null) {
+  const mine = l => l.filter(x => x.date >= a && x.date < b && (!vehicleId || x.vehicleId === vehicleId)), e = mine(d.expenses), fuel = total(mine(d.fuel), x => x.totalCost), service = total(e.filter(x => x.category === 'service' || x.category === 'repair'), x => x.amount), other = total(e, x => x.amount) - service
+  return { fuel, service, other, total: fuel + service + other }
+}

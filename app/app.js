@@ -1,8 +1,11 @@
-import { U, DEFAULTS, emptyData, id, Recorder, Live, Codes, FOREVER, activeVehicle, startAbove, stats, detail, histogram, haversine, gpx, tripsCsv, tripFromPoints, readBackup } from './core.js'
+import { U, complete, emptyData, id, Recorder, Live, Codes, FOREVER, activeVehicle, startAbove, haversine, tripsCsv, tripFromPoints, readBackup } from './core.js'
+import { refresh } from './insights.js'
+import { Names } from './names.js'
+import * as pages from './pages.js'
 import { Walkie, RATE } from './walkie.js'
 import { Account, Trouble } from './account.js'
 import { Alerts, Rest, address, pushable } from './push.js'
-import { FACES, drawFace, colors, lineChart, bars } from './gauge.js'
+import { drawFace, colors } from './gauge.js'
 
 const LIVE_URL = 'https://indiebuildstrip-default-rtdb.asia-southeast1.firebasedatabase.app'
 // Which Firebase project this is. Public names, not secrets.
@@ -10,40 +13,40 @@ const FIREBASE = { key: 'AIzaSyCDpoaEFT0Pfwg2v32Uggszs0lygFAtbVg', app: '1:74635
 const PUSH_URL = 'https://indietrip-push-indie-builds.vercel.app/api/push'
 const JOIN_URL = new URL('../join.html', location.href.split(/[?#]/)[0]).href
 const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
-const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+export const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 
 // ------------------------------------------------------------------ small helpers
-const $ = q => document.querySelector(q)
+export const $ = q => document.querySelector(q)
 /** Builds an element. Text always goes in as text, never as HTML. */
-function h(tag, props, ...kids) {
+export function h(tag, props, ...kids) {
   const [name, ...cls] = tag.split('.'), e = document.createElement(name || 'div'); if (cls.length) e.className = cls.join(' ')
   for (const [k, v] of Object.entries(props ?? {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'bg') e.style.background = v; else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v === true ? '' : v) }
   e.append(...kids.flat(9).filter(k => k != null && k !== false)); return e
 }
-const ICONS = { speedo: '<path d="M5 18a9 9 0 1 1 14 0M12 14l4-5"/>', trips: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>', live: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M16 5.200a3 3 0 0 1 0 5.600M18 14c2 .8 3 2.500 3 5"/>', garage: '<path d="M4 16v-3l2-5.500h12l2 5.500v3zM4 13h16M6 16v2.500M18 16v2.500"/>', stats: '<path d="M6 20v-7M12 20V5M18 20v-10"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', invite: '<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M19 7v6M16 10h6"/>', leave: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>', way: '<path d="M12 3l9 9-9 9-9-9zM9 14v-3h6M13 9l2 2-2 2"/>', fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>', loud: '<path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', share: '<path d="M12 15V4M8 7.500L12 4l4 3.500M5 12v8h14v-8"/>', sos: '<path d="M12 3.500l9.500 16.500h-19zM12 10v4.500M12 17v.500"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', moon: '<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>' }
-const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`; return t.content.firstChild }
-const btn = (label, act, cls = '', ic) => h('button.btn' + (cls ? '.' + cls.replace(/ /g, '.') : ''), { type: 'button', onclick: act }, ic && icon(ic), label)
-const iconBtn = (n, label, act) => h('button.icon', { type: 'button', 'aria-label': label, title: label, onclick: act }, icon(n))
-const seg = (opts, cur, pick, label) => h('div.seg', { role: 'radiogroup', 'aria-label': label }, opts.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(v === cur), onclick: () => pick(v) }, t)))
-const stat = (l, v, u, col) => { const b = h('b', {}, v, u && h('small', {}, u)); if (col) b.style.color = col; return h('div.stat', {}, h('span', {}, l), b) }
-const toggle = (t, sub, on, set) => h('label.set', {}, h('span.grow', {}, t, sub && h('div.sub', {}, sub)), h('input.switch', { type: 'checkbox', role: 'switch', checked: on, onchange: e => set(e.target.checked) }))
-const head = (t, sub, back) => h('div.row', {}, back && iconBtn('back', 'Back', back), h('div.grow', {}, h('h1', {}, t), h('p.sub', {}, sub)))
-const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
-let toastT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 5500) }
+const ICONS = { next: '<path d="M9 5l7 7-7 7"/>', more: '<path d="M12 6h.01M12 12h.01M12 18h.01" stroke-width="3"/>', check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', search: '<circle cx="11" cy="11" r="6"/><path d="M15.500 15.500L20 20"/>', star: '<path d="M12 4l2.400 5.200 5.600.600-4.200 3.800 1.200 5.600-5-2.900-5 2.900 1.200-5.600L4 9.800l5.600-.600z"/>', tag: '<path d="M4 5v6l8.500 8.500 6.500-6.500L10.500 4.500H4.500z"/><path d="M8 8.500h.01" stroke-width="3"/>', compare: '<path d="M4 9h13l-3-3M20 15H7l3 3"/>', bin: '<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/>', open: '<path d="M4 19V6h5l2 2h9v11z"/>', note: '<path d="M6 4h9l4 4v12H6zM9 11h6M9 15h6"/>', cut: '<circle cx="7" cy="7" r="2.500"/><circle cx="7" cy="17" r="2.500"/><path d="M9 8.500L20 17M9 15.500L20 7"/>', picture: '<path d="M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17"/>', mark: '<path d="M7 4h10v16l-5-4-5 4z"/>', city: '<path d="M4 20V10h6V5h6v15M16 11h4v9M3 20h18M7 13h.01M7 16h.01M13 9h.01M13 13h.01"/>', cup: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.500c0 3 1.500 4.500 4 5M16 6h3.500c0 3-1.500 4.500-4 5M12 14v4M8.500 20h7"/>', clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>', trend: '<path d="M4 17l5.500-5.500 3.500 3.500L20 8M15 8h5v5"/>', hill: '<path d="M3 19l6-10 4 6 2.500-3.500L21 19z"/>', fire: '<path d="M12 3c1 4 5.500 5.500 5.500 11a5.500 5.500 0 0 1-11 0c0-2.500 1.500-3.500 2-5.500 1.500.500 2 1.500 2.500 2.500C12 8.500 11 6 12 3z"/>', leaf: '<path d="M5 19c0-9 5-14 14-14 0 9-4 14-11 13M5 19l8-8"/>', sun: '<circle cx="12" cy="12" r="3.500"/><path d="M12 4v1.500M12 18.500V20M4 12h1.500M18.500 12H20M6.500 6.500l1 1M16.500 16.500l1 1M17.500 6.500l-1 1M7.500 16.500l-1 1"/>', day: '<path d="M5 6h14v14H5zM5 10h14M9 4v3M15 4v3"/>', tool: '<path d="M14 7a4 4 0 0 1 5-3l-2.500 2.500 1 1L20 5a4 4 0 0 1-5.500 5.500L7 18.500a1.800 1.800 0 0 1-2.500-2.500L12.500 9"/>', rule: '<path d="M11 4l1.700 5.300L18 11l-5.300 1.700L11 18l-1.700-5.300L4 11l5.300-1.700zM18.500 15v5M16 17.500h5"/>', bell: '<path d="M12 4l9 15H3zM12 10v4M12 16.500h.01"/>', lock: '<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>', box: '<path d="M4 6h16v4H4zM5 10v9h14v-9M10 14h4"/>', ask: '<circle cx="12" cy="12" r="8"/><path d="M9.800 9.700a2.300 2.300 0 1 1 3.200 2.300c-.700.300-1 .800-1 1.500M12 16.500h.01"/>', speedo: '<path d="M5 18a9 9 0 1 1 14 0M12 14l4-5"/>', trips: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>', live: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M16 5.200a3 3 0 0 1 0 5.600M18 14c2 .8 3 2.500 3 5"/>', garage: '<path d="M4 16v-3l2-5.500h12l2 5.500v3zM4 13h16M6 16v2.500M18 16v2.500"/>', stats: '<path d="M6 20v-7M12 20V5M18 20v-10"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', invite: '<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M19 7v6M16 10h6"/>', leave: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>', way: '<path d="M12 3l9 9-9 9-9-9zM9 14v-3h6M13 9l2 2-2 2"/>', fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>', loud: '<path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', share: '<path d="M12 15V4M8 7.500L12 4l4 3.500M5 12v8h14v-8"/>', sos: '<path d="M12 3.500l9.500 16.500h-19zM12 10v4.500M12 17v.500"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', moon: '<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>' }
+export const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`; return t.content.firstChild }
+export const btn = (label, act, cls = '', ic) => h('button.btn' + (cls ? '.' + cls.replace(/ /g, '.') : ''), { type: 'button', onclick: act }, ic && icon(ic), label)
+export const iconBtn = (n, label, act) => h('button.icon', { type: 'button', 'aria-label': label, title: label, onclick: act }, icon(n))
+export const seg = (opts, cur, pick, label) => h('div.seg', { role: 'radiogroup', 'aria-label': label }, opts.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(v === cur), onclick: () => pick(v) }, t)))
+export const stat = (l, v, u, col) => { const b = h('b', {}, v, u && h('small', {}, u)); if (col) b.style.color = col; return h('div.stat', {}, h('span', {}, l), b) }
+export const toggle = (t, sub, on, set) => h('label.set', {}, h('span.grow', {}, t, sub && h('div.sub', {}, sub)), h('input.switch', { type: 'checkbox', role: 'switch', checked: on, onchange: e => set(e.target.checked) }))
+export const head = (t, sub, back) => h('div.row', {}, back && iconBtn('back', 'Back', back), h('div.grow', {}, h('h1', {}, t), h('p.sub', {}, sub)))
+export const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
+let toastT; export const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 5500) }
 $('#toast').onclick = e => e.currentTarget.classList.remove('on')
-const field = (label, props, get) => { const i = h('input', { autocomplete: 'off', ...props }); get?.push(i); return h('label.field', {}, label, i) }
+export const field = (label, props, get) => { const i = h('input', { autocomplete: 'off', ...props }); get?.push(i); return h('label.field', {}, label, i) }
 
-function sheet(title, body, { ok = 'Save', save, del, delLabel = 'Delete', stop } = {}) {
+export function sheet(title, body, { ok = 'Save', save, del, delLabel = 'Delete', stop, only } = {}) {
   const close = () => { d.close(); d.remove() }
   const err = h('p.red.small', { hidden: true })
   const d = h('dialog', { 'aria-label': title }, h('form.stack', { method: 'dialog', onsubmit: e => { e.preventDefault(); const m = save?.(); if (typeof m === 'string') { err.textContent = m; err.hidden = false } else close() } },
     h('h2', {}, title), body, err,
-    h('div.row', {}, btn('Cancel', close), save && h('button.btn.' + (stop ? 'stop' : 'main'), { type: 'submit' }, ok)), del && btn(delLabel, () => { del(); close() }, 'danger')))
+    h('div.row', {}, !only && btn('Cancel', close), save && h('button.btn.' + (stop ? 'stop' : 'main'), { type: 'submit' }, ok)), del && btn(delLabel, () => { del(); close() }, 'danger')))
   d.addEventListener('cancel', e => { e.preventDefault(); close() }); document.body.append(d); d.showModal(); return d
 }
-const confirmBox = (title, text, ok, act) => sheet(title, h('p.muted', {}, text), { ok, save: act, stop: true })
+export const confirmBox = (title, text, ok, act) => sheet(title, h('p.muted', {}, text), { ok, save: act, stop: true })
 
-async function shareFile(name, mime, text) {
+export async function shareFile(name, mime, text) {
   const f = new File([text], name, { type: mime })
   if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return } catch (e) { if (e.name === 'AbortError') return } }
   const a = h('a', { href: URL.createObjectURL(f), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000)
@@ -56,27 +59,30 @@ const DB = {
   all: () => new Promise((ok, no) => { const s = DB.db.transaction('kv').objectStore('kv'), out = {}; s.openCursor().onsuccess = e => { const c = e.target.result; if (!c) return ok(out); out[c.key] = c.value; c.continue() }; s.transaction.onerror = () => no(s.transaction.error) }),
   write(sets, dels = []) { return new Promise((ok, no) => { const t = DB.db.transaction('kv', 'readwrite'), s = t.objectStore('kv'); for (const k in sets) s.put(sets[k], k); dels.forEach(k => s.delete(k)); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error) }) },
 }
-let data = emptyData(), savedTrips = new Map(), full = false
+export let data = emptyData(); let savedTrips = new Map(), full = false
 const failed = () => { if (!full) { full = true; toast('This phone could not save. Free up some storage, then back up your data.') } }
 function persist() {
-  const { trips, ...rest } = data, sets = { data: rest }, now = new Map()
+  nameLater(); const { trips, ...rest } = data, sets = { data: rest }, now = new Map()
   for (const t of trips) { now.set(t.id, t); if (savedTrips.get(t.id) !== t) sets['trip:' + t.id] = t }
   const dels = [...savedTrips.keys()].filter(k => !now.has(k)).map(k => 'trip:' + k); savedTrips = now
   return DB.write(sets, dels).then(() => { full = false; return true }, failed)      // true once it is really stored
 }
-const store = { data: () => data, update(fn) { fn(data); persist(); if (tab !== 'speedo') draw() } }
-const set = patch => store.update(d => Object.assign(d.settings, patch))
+export const store = { data: () => data, update(fn) { fn(data); persist(); if (tab !== 'speedo') draw() } }
+/** Place names arrive one by one. Only a list that shows them is drawn again, so nobody is interrupted. */
+const names = new Names({ store: { data: () => data, save(i, from, to) { data.trips = data.trips.map(t => t.id === i ? { ...t, from: from ?? t.from, to: to ?? t.to } : t); persist(); if (!document.querySelector('dialog')) pages.repaint?.() } } })
+let nameT; function nameLater() { clearTimeout(nameT); nameT = setTimeout(() => account?.ready && navigator.onLine && names.run(), 1500) }
+export const set = patch => store.update(d => Object.assign(d.settings, patch))
 const editTrip = (t, patch) => store.update(d => { d.trips = d.trips.map(x => x.id === t.id ? { ...x, ...patch } : x) })
 
 // ------------------------------------------------------------------ GPS, screen, sound
 let gps = 'off', watchId = null, lock = null, audio = null
-const rec = new Recorder(store, on => {
+export const rec = new Recorder(store, on => {
   if (on === 'alert') beep()
   if (on !== 'fix' && on !== 'alert') { saveDraft(); keepAwake(); tabs(); if (tab === 'speedo') draw() }
   if (rec.message) { toast(rec.message); rec.message = null }
   if (tab === 'speedo') paint()
 })
-let live = null, walkie = null, account = null, alerts = null, help = []
+export let account = null; let live = null, walkie = null, alerts = null, help = []
 const rest = new Rest(haversine)
 function startGps() {
   if (!navigator.geolocation) { gps = 'none'; return draw() }
@@ -175,25 +181,27 @@ document.addEventListener('visibilitychange', () => {
   keepAwake(); if (tab === 'live') live?.watch(true); live?.retry(); walkie?.sync(true); audio?.resume().catch(() => {}); draw()
 })
 addEventListener('pagehide', () => rec.status !== 'idle' && saveDraft())
-addEventListener('online', () => { live?.retry(); walkie?.sync(true); if (tab === 'live') live?.watch(true) })
+addEventListener('online', () => { nameLater(); live?.retry(); walkie?.sync(true); if (tab === 'live') live?.watch(true) })
 
 // ------------------------------------------------------------------ theme and tabs
 const wantsLight = matchMedia('(prefers-color-scheme: light)')
 function theme() { const t = data.settings.theme, l = t === 'light' || (t !== 'dark' && wantsLight.matches); document.documentElement.dataset.theme = l ? 'light' : 'dark'; $('meta[name=theme-color]').content = l ? '#f3f4ef' : '#0c0e10' }
 wantsLight.addEventListener('change', () => { theme(); draw() })
-let tab = 'speedo', tripId = null
+let tab = 'speedo', playing = false
+export let tripId = null, sub = null      // sub: the page inside a tab
 const TABS = [['speedo', 'Speedo'], ['trips', 'Trips'], ['live', 'Live'], ['garage', 'Garage'], ['stats', 'Stats'], ['settings', 'Settings']]
 function tabs() { $('#tabs').hidden = !account?.ready; $('#tabs').replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', 'aria-current': k === tab ? 'page' : null, onclick: () => go(k) }, h('span' + ((k === 'speedo' && rec.status !== 'idle') || (k === 'live' && live?.active) ? '.badge' : ''), {}, icon(k)), t))) }
 let leaveScreen = null
-function go(k, trip = null) { leaveScreen?.(); leaveScreen = null; tab = k; tripId = trip; tabs(); $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
-function draw() { if (!account?.ready) { theme(); return loginScreen($('#view')) } if (walkie?.air.mine) { redraw = true; return } theme(); ({ speedo, trips, live: liveScreen, garage, stats: statsScreen, settings })[tab]($('#view')) }
+export const open = page => { sub = page; $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
+export function go(k, trip = null, play = false) { leaveScreen?.(); leaveScreen = null; pages.leave(); tab = k; tripId = trip; sub = null; playing = play; tabs(); $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
+export function draw() { if (!account?.ready) { theme(); return loginScreen($('#view')) } if (walkie?.air.mine) { redraw = true; return } theme(); ({ speedo, trips, live: liveScreen, garage, stats: pages.statsScreen, settings })[tab]($('#view')) }
 let sizing; addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(() => account?.ready && tab !== 'live' && !document.querySelector('dialog') && draw(), 150) })
 
 // ------------------------------------------------------------------ speedo
 let paint = () => {}
 function speedo(root) {
   const s = data.settings, v = activeVehicle(data), idle = rec.status === 'idle'
-  const chip = h('span.chip'), strip = h('div.row.between'), face = h('canvas', { role: 'img' }), info = h('div.grow'), grid = h('div.grid')
+  const chip = h('span.chip'), strip = h('div.row.between'), way = h('button.way', { type: 'button', onclick: () => s.showCoords && rec.live.lat != null && pages.copyText(U.coords(rec.live.lat, rec.live.lng, s)) }), face = h('canvas', { role: 'img' }), info = h('div.grow'), grid = h('div.grid')
   const askGps = () => { startGps(); draw() }
   const trouble = gps === 'denied' ? h('div.panel.stack', {}, h('b', {}, 'Location is blocked'), h('p.sub', {}, apple ? 'Open the iPhone Settings app → Privacy & Security → Location Services → Safari Websites, choose "While Using the App" and turn on Precise Location. Then come back and try again.' : 'Allow location for this site in your browser settings, then try again.'), btn('Try again', askGps, 'main'))
     : gps === 'none' ? h('div.panel', {}, 'This browser has no location service.')
@@ -202,7 +210,7 @@ function speedo(root) {
   const start = () => { if (gps === 'off' || gps === 'denied') startGps(); rec.start() }
   root.replaceChildren(...[
     h('div.row', {}, h('h1.grow', {}, 'indieTrip'), chip, h('button.chip', { type: 'button', onclick: pickVehicle }, h('span.cut', {}, v?.name ?? 'No vehicle'))),
-    gps !== 'ok' && hint, trouble, strip, face,
+    gps !== 'ok' && hint, trouble, strip, face, way,
     h('div.row', {}, h('button.sign' + (s.alertsOn ? '' : '.off'), { type: 'button', 'aria-label': 'Speed alerts ' + (s.alertsOn ? 'on' : 'off'), onclick: () => { set({ alertsOn: !s.alertsOn }); draw() } }, Math.round(U.speed(s.speedLimitKmh, s))), info),
     h('div.row', {}, idle ? btn('Start trip', start, 'main big') : [rec.status === 'recording' ? btn('Pause', () => rec.pause(), 'big', 'pause') : btn('Resume', () => rec.resume(), 'main big', 'play'), btn('Stop & save', () => { const t = rec.stop(); if (t) go('trips', t) }, 'stop big')]), live?.circles.filter(c => c.talk).map(c => talkButton(c, true)), grid,
     h('p.sub', {}, 'Keep indieTrip open with the screen on. GPS stops when the phone is locked or you use another app.'), gps === 'ok' && hint,
@@ -217,6 +225,7 @@ function speedo(root) {
     strip.replaceChildren(h('div.row', {}, st.filter(Boolean)), h('span'))
     strip.style.minHeight = '40px'
     drawFace(face, s.gaugeStyle, k, s, v?.type, on); face.setAttribute('aria-label', on ? U.spd(k, s) : 'No speed yet')
+    const L = rec.live, facts = [s.showCompass && L.heading != null && `${U.compass(L.heading)} ${Math.round(L.heading) % 360}°`, s.showG && on && `${L.g < 0 ? '−' : '+'}${Math.abs(L.g ?? 0).toFixed(2)} g`, s.showCoords && L.lat != null && U.coords(L.lat, L.lng, s)].filter(Boolean); way.textContent = facts.join('  ·  '); way.hidden = !facts.length
     info.replaceChildren(...[rec.over ? h('b.red', {}, 'Over the limit') : h('div.sub', {}, s.alertsOn ? 'Alert above ' + U.spd(s.speedLimitKmh, s) : 'Speed alerts off. Tap the sign.'),
       rec.sprintT != null ? h('div.small.num.accent', {}, `Timing sprint… ${((rec.last.t - rec.sprintT) / 1000).toFixed(1)} s`) : rec.lastSprint && h('div.small.num', {}, `Last sprint ${rec.lastSprint.label}: ${rec.lastSprint.seconds.toFixed(2)} s`)].filter(Boolean))
     grid.replaceChildren(stat('Distance', U.distVal(rec.distance, s).toFixed(2), U.distUnit(s)), stat('Time', U.dur(rec.elapsed())), stat('Avg', Math.round(U.speed(rec.moving > 0 ? rec.distance / rec.moving * 3.6 : 0, s)), U.speedUnit(s)),
@@ -231,26 +240,22 @@ function pickVehicle() { const d = sheet('Vehicle', h('div', {}, data.vehicles.m
 
 // ------------------------------------------------------------------ maps
 const ROUTE = ['#4fd88a', '#c8f53c', '#ffb53d', '#ff5a4f']
-function makeMap(box) {
+export function makeMap(box) {
   const night = data.settings.mapStyle === 'night'; box.classList.toggle('night', night)
   const m = L.map(box, { zoomControl: false, attributionControl: true, zoomSnap: .5 }).setView([20, 78], 4); m.attributionControl.setPrefix('')
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(m); return m
 }
-const fitButton = act => h('button.fit', { type: 'button', 'aria-label': 'Fit map', onclick: act }, icon('fit'))
+/** The route on a map, coloured by speed. Returns its corners. */
+export function zoneRuns(map, p, s) {
+  const ll = p.map(x => [x.lat, x.lng]); L.polyline(ll, { color: '#0c0e10', weight: 8, opacity: .9 }).addTo(map)
+  let run = [ll[0]], z = U.zone(p[0].kmh, s.speedLimitKmh); const flush = () => run.length > 1 && L.polyline(run, { color: ROUTE[z], weight: 5 }).addTo(map)
+  p.forEach((x, k) => { const q = U.zone(x.kmh, s.speedLimitKmh); run.push(ll[k]); if (q !== z) { flush(); run = [ll[k]]; z = q } }); flush(); return ll
+}
+export const fitButton = act => h('button.fit', { type: 'button', 'aria-label': 'Fit map', onclick: act }, icon('fit'))
 
 // ------------------------------------------------------------------ trips
-let filter = 'all'
-function trips(root) {
-  if (tripId) return tripDetail(root)
-  const s = data.settings, list = data.trips.filter(t => filter === 'all' || t.tag === filter)
-  let day = ''
-  root.replaceChildren(head('Trips', `${count(data.trips.length, 'trip')} · ${U.dist(data.trips.filter(t => !t.imported).reduce((a, t) => a + t.distanceM, 0), s)}`),
-    h('div', {}, seg([['all', 'All'], ['personal', 'Personal'], ['work', 'Work']], filter, v => { filter = v; draw() }, 'Show')),
-    h('div', {}, list.length ? list.map(t => { const d = U.day(t.startedAt), title = d !== day && h('h2', {}, day = d); return [title, h('button.item', { type: 'button', onclick: () => go('trips', t.id) },
-      h('span.grow', {}, h('b.cut', { }, t.name), h('div.sub', {}, `${U.time(t.startedAt)} · ${U.durShort(t.durationS)} · max ${U.spd(t.maxKmh, s)}`), (t.tag === 'work' || t.imported || t.violations.length > 0) && h('div.row', {}, t.tag === 'work' && h('span.tag', {}, 'Work'), t.imported && h('span.tag', {}, 'Imported'), t.violations.length > 0 && h('span.tag.red', {}, t.violations.length + (t.violations.length === 1 ? ' alert' : ' alerts')))), h('span.num', {}, U.dist(t.distanceM, s)))] }) : h('div.panel.muted', {}, 'No trips here yet. Start one on the Speedo tab.')),
-    h('div.panel', {}, btn('Import a GPX file', importGpx, 'plain')))
-}
-function importGpx() {
+function trips(root) { if (!tripId) return pages.trips(root); leaveScreen?.(); const play = playing; playing = false; leaveScreen = null; leaveScreen = pages.tripDetail(root, play) ?? leaveScreen }
+export function importGpx() {
   pickFile('.gpx,application/gpx+xml,application/xml,text/xml', (text, name) => {
     const doc = new DOMParser().parseFromString(text, 'text/xml'), q = (e, n) => e.getElementsByTagNameNS('*', n)[0]?.textContent
     const raw = [...doc.getElementsByTagNameNS('*', 'trkpt')].map(e => { const sp = q(e, 'speed'), el = q(e, 'ele'); return { t: Date.parse(q(e, 'time')), lat: +e.getAttribute('lat'), lng: +e.getAttribute('lon'), alt: el ? +el : null, kmh: sp ? sp * 3.6 : NaN } })
@@ -258,47 +263,6 @@ function importGpx() {
     if (!t) return toast('That file has no track with times.')
     store.update(d => d.trips.push(t) && d.trips.sort((a, b) => b.startedAt - a.startedAt)); toast('Trip imported'); go('trips', t.id)
   })
-}
-function tripDetail(root) {
-  const t = data.trips.find(x => x.id === tripId); if (!t) return go('trips')
-  leaveScreen?.(); const s = data.settings, p = t.points, d = detail(p), times = p.map(x => x.t)
-  const box = h('div.map'), sp = h('canvas.chart'), al = h('canvas.chart'), hs = h('canvas.chart'), now = h('div.num'), scrub = h('input', { type: 'range', min: 0, max: Math.max(0, p.length - 1), value: 0, 'aria-label': 'Position on the trip' })
-  const play = h('button.icon', { type: 'button', 'aria-label': 'Play' }, icon('play')); let speed = 10, raf = null, map, spot, i = 0
-  const rename = () => { const f = []; sheet('Edit trip', h('div.stack', {}, field('Name', { value: t.name, maxLength: 80 }, f)), { save: () => editTrip(t, { name: f[0].value.trim() || t.name }), del: () => confirmBox('Delete this trip?', 'It is removed from this phone for good.', 'Delete', () => { store.update(x => { x.trips = x.trips.filter(y => y.id !== t.id) }); go('trips') }) }) }
-  const alts = p.map(x => x.alt == null ? null : U.metric(s) ? x.alt : x.alt * 3.28084), hasAlt = alts.some(a => a != null), kv = p.map(x => U.speed(x.kmh, s))
-  const bin = U.metric(s) ? 20 : 15, hist = histogram([p], U.toKmh(bin, s), 7)
-  const show = () => {
-    const c = colors(), a = p[i]; if (!a) return
-    lineChart(sp, times, kv, { color: c.accent, limit: s.alertsOn ? U.speed(s.speedLimitKmh, s) : null, cursor: i }); if (hasAlt) lineChart(al, times, alts, { color: c.green, zero: false, cursor: i })
-    now.textContent = `${U.time(a.t)} · ${U.spd(a.kmh, s)}${a.alt == null ? '' : ' · ' + U.alt(a.alt, s)}`; scrub.value = i; spot?.setLatLng([a.lat, a.lng])
-  }
-  const halt = () => { cancelAnimationFrame(raf); raf = null; play.replaceChildren(icon('play')); play.setAttribute('aria-label', 'Play') }
-  scrub.oninput = () => { halt(); i = +scrub.value; show() }
-  play.onclick = () => {
-    if (raf) return halt(); if (i >= p.length - 1) i = 0
-    play.replaceChildren(icon('pause')); play.setAttribute('aria-label', 'Pause'); let at = p[i].t, last = performance.now()
-    const step = n => { at += (n - last) * speed; last = n; while (i < p.length - 1 && p[i + 1].t <= at) i++; show(); if (i >= p.length - 1) return halt(); raf = requestAnimationFrame(step) }; raf = requestAnimationFrame(step)
-  }
-  const speeds = h('div'), pickSpeed = v => { speed = v; speeds.replaceChildren(seg([[1, '1×'], [10, '10×'], [30, '30×'], [100, '100×']], speed, pickSpeed, 'Replay speed')) }; pickSpeed(10)
-  let fit = () => {}
-  root.replaceChildren(...[h('div.row', {}, iconBtn('back', 'Back', () => go('trips')), h('div.grow', {}, h('h1.cut', { style: '' }, t.name), h('p.sub', {}, `${U.day(t.startedAt)} · ${U.time(t.startedAt)} – ${U.time(t.endedAt)}`)), iconBtn('edit', 'Edit trip', rename)),
-    p.length > 1 && box, p.length > 1 && h('div.panel', {}, h('div.row', {}, play, h('div.grow', {}, now, scrub)), speeds),
-    h('div.grid', {}, stat('Distance', ...U.dist(t.distanceM, s).split(' ')), stat('Time', U.dur(t.durationS)), stat('Max', ...U.spd(t.maxKmh, s).split(' ')), stat('Avg moving', ...U.spd(t.movingS > 0 ? t.distanceM / t.movingS * 3.6 : 0, s).split(' ')), stat('Avg overall', ...U.spd(d.avgAll, s).split(' ')), stat('Stopped', U.durShort(d.stopped)), stat('Stops', d.stops), stat('Climb', ...U.alt(t.elevGainM, s).split(' ')), stat('Alerts', t.violations.length), stat('Hard braking', d.brk), stat('Hard accel.', d.acc), stat('Highest', ...(d.maxAlt == null ? ['—'] : U.alt(d.maxAlt, s).split(' ')))),
-    h('div', {}, seg([['personal', 'Personal'], ['work', 'Work']], t.tag, v => editTrip(t, { tag: v }), 'Trip type')),
-    p.length > 1 && [h('h2', {}, `Speed (${U.speedUnit(s)})`), h('div.panel', {}, sp)], hasAlt && [h('h2', {}, `Elevation (${U.metric(s) ? 'm' : 'ft'})`), h('div.panel', {}, al)],
-    hist.some(Boolean) && [h('h2', {}, `Minutes at each speed (${U.speedUnit(s)})`), h('div.panel', {}, hs)],
-    h('div.panel', {}, btn('Share as GPX', () => shareFile(t.name.replace(/[^\w.-]+/g, '_') + '.gpx', 'application/gpx+xml', gpx(t)), 'plain', 'share'))].flat().filter(Boolean))
-  const c = colors(); bars(hs, hist.map(x => x / 60), hist.map((_, k) => k === 6 ? `${k * bin}+` : `${k * bin}`), { fills: hist.map((_, k) => c.fills[U.zone(U.toKmh((k + .5) * bin, s), s.speedLimitKmh)]) })
-  if (p.length > 1) {
-    map = makeMap(box); box.append(fitButton(() => fit())); const ll = p.map(x => [x.lat, x.lng])
-    L.polyline(ll, { color: '#0c0e10', weight: 8, opacity: .9 }).addTo(map)
-    let run = [ll[0]], z = U.zone(p[0].kmh, s.speedLimitKmh); const flush = () => run.length > 1 && L.polyline(run, { color: ROUTE[z], weight: 5 }).addTo(map)
-    p.forEach((x, k) => { const q = U.zone(x.kmh, s.speedLimitKmh); run.push(ll[k]); if (q !== z) { flush(); run = [ll[k]]; z = q } }); flush()
-    const pin = (at, col, r) => L.circleMarker(at, { radius: r, color: '#fff', weight: 2, fillColor: col, fillOpacity: 1 }).addTo(map)
-    t.violations.forEach(v => pin([v.lat, v.lng], '#ff5a4f', 6)); pin(ll[0], '#2bb673', 8); pin(ll.at(-1), '#0c0e10', 8); spot = pin(ll[0], '#2f6fed', 8)
-    fit = () => map.fitBounds(L.latLngBounds(ll).pad(.1), { animate: false, maxZoom: 17 }); fit()
-  }
-  leaveScreen = () => { halt(); map?.remove(); map = null }; show()
 }
 
 // ------------------------------------------------------------------ live
@@ -369,22 +333,22 @@ function liveScreen(root) {
 
 // ------------------------------------------------------------------ garage
 let shelf = 'fuel'
-const day = t => { const d = new Date(t); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10) }, fromDay = (v, old) => { const [y, m, d] = v.split('-').map(Number); return v ? new Date(y, m - 1, d, 12).getTime() : old }
-const number = i => { const v = parseFloat(i.value.replace(',', '.')); return Number.isFinite(v) && v >= 0 ? v : null }
+export const day = t => { const d = new Date(t); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10) }, fromDay = (v, old) => { const [y, m, d] = v.split('-').map(Number); return v ? new Date(y, m - 1, d, 12).getTime() : old }
+export const number = i => { const v = parseFloat(i.value.replace(',', '.')); return Number.isFinite(v) && v >= 0 ? v : null }
 const NUM = { inputMode: 'decimal' }
 function garage(root) {
   const s = data.settings, v = activeVehicle(data), mine = k => data[k].filter(x => x.vehicleId === v?.id), km = x => U.metric(s) ? x : x * MI_, shown = x => Math.round(U.metric(s) ? x : x / MI_), MI_ = 1.609344
   const editVehicle = o => { const nu = !o; o ??= { id: id(), name: '', type: 'car', plate: null, odometerKm: 0 }; const f = [], type = h('select', {}, [['car', 'Car'], ['motorcycle', 'Motorcycle'], ['bicycle', 'Bicycle'], ['truck', 'Truck']].map(([a, b]) => h('option', { value: a, selected: a === o.type }, b)))
     sheet(nu ? 'Add vehicle' : 'Edit vehicle', h('div.stack', {}, field('Name', { value: o.name, maxLength: 40 }, f), h('label.field', {}, 'Type', type), field('Plate (optional)', { value: o.plate ?? '', maxLength: 20 }, f), field(`Odometer (${U.distUnit(s)})`, { ...NUM, value: o.odometerKm ? shown(o.odometerKm) : '' }, f)), {
       save: () => store.update(d => { const odo = number(f[2]), n = { ...o, name: f[0].value.trim() || 'My vehicle', type: type.value, plate: f[1].value.trim() || null, odometerKm: odo == null ? 0 : odo === shown(o.odometerKm) ? o.odometerKm : km(odo) }; if (nu) { d.vehicles.push(n); d.settings.activeVehicleId = n.id } else d.vehicles = d.vehicles.map(x => x.id === o.id ? n : x) }),
-      del: !nu && data.vehicles.length > 1 ? () => confirmBox(`Delete ${o.name}?`, 'Its trips stay in your list.', 'Delete', () => store.update(d => { d.vehicles = d.vehicles.filter(x => x.id !== o.id); d.settings.activeVehicleId = d.vehicles[0].id })) : null }) }
+      del: !nu && data.vehicles.length > 1 ? () => confirmBox(`Delete ${o.name}?`, 'Its trips stay in your list.', 'Delete', () => store.update(d => { d.vehicles = d.vehicles.filter(x => x.id !== o.id); d.docs = d.docs.filter(x => x.vehicleId !== o.id); d.settings.activeVehicleId = d.vehicles[0].id })) : null }) }
   const put = (k, nu, n) => d => { d[k] = nu ? [...d[k], n] : d[k].map(x => x.id === n.id ? n : x) }, drop = (k, o) => () => store.update(d => { d[k] = d[k].filter(x => x.id !== o.id) })
-  const editFuel = o => { const nu = !o; o ??= { id: id(), vehicleId: v.id, date: Date.now(), odometerKm: v.odometerKm, liters: 0, totalCost: 0, full: true, station: null }; const f = []; let fullTank = o.full
-    sheet(nu ? 'Log fill-up' : 'Edit fill-up', h('div.stack', {}, field('Date', { type: 'date', value: day(o.date) }, f), field(`Odometer (${U.distUnit(s)})`, { ...NUM, value: shown(o.odometerKm) }, f), field('Litres', { ...NUM, value: o.liters || '' }, f), field(`Total (${s.currency})`, { ...NUM, value: o.totalCost || '' }, f), field('Station (optional)', { value: o.station ?? '', maxLength: 40 }, f), toggle('Filled to full', 'Needed for accurate economy', fullTank, x => { fullTank = x })), {
-      save: () => { const l = number(f[2]), odo = number(f[1]); if (!l) return 'Enter how many litres you filled.'; if (odo == null) return 'Enter the odometer reading.'; store.update(d => { const k = odo === shown(o.odometerKm) ? o.odometerKm : km(odo); put('fuel', nu, { ...o, date: fromDay(f[0].value, o.date), odometerKm: k, liters: l, totalCost: number(f[3]) ?? 0, full: fullTank, station: f[4].value.trim() || null })(d); const c = d.vehicles.find(x => x.id === v.id); if (k > c.odometerKm) c.odometerKm = k }) }, del: nu ? null : drop('fuel', o) }) }
+  const editFuel = o => { const nu = !o, before = mine('fuel').sort((a, b) => b.date - a.date)[0]; o ??= { id: id(), vehicleId: v.id, date: Date.now(), odometerKm: v.odometerKm, liters: 0, totalCost: 0, full: true, station: null, fuelType: before?.fuelType ?? null, paidWith: before?.paidWith ?? null }; const f = []; let fullTank = o.full
+    sheet(nu ? 'Log fill-up' : 'Edit fill-up', h('div.stack', {}, field('Date', { type: 'date', value: day(o.date) }, f), field(`Odometer (${U.distUnit(s)})`, { ...NUM, value: shown(o.odometerKm) }, f), field('Litres', { ...NUM, value: o.liters || '' }, f), field(`Total (${s.currency})`, { ...NUM, value: o.totalCost || '' }, f), pages.suggest('Station (optional)', o.station, mine('fuel').sort((a, b) => b.date - a.date).map(x => x.station), f, { maxLength: 40 }), pages.suggest('Fuel (optional)', o.fuelType, pages.fuelTypes(), f), pages.suggest('Paid with (optional)', o.paidWith, pages.payTypes(), f), toggle('Filled to full', 'Needed for accurate economy', fullTank, x => { fullTank = x })), {
+      save: () => { const l = number(f[2]), odo = number(f[1]); if (!l) return 'Enter how many litres you filled.'; if (odo == null) return 'Enter the odometer reading.'; store.update(d => { const k = odo === shown(o.odometerKm) ? o.odometerKm : km(odo); put('fuel', nu, { ...o, date: fromDay(f[0].value, o.date), odometerKm: k, liters: l, totalCost: number(f[3]) ?? 0, full: fullTank, station: f[4].value.trim() || null, fuelType: f[5].value.trim() || null, paidWith: f[6].value.trim() || null })(d); const c = d.vehicles.find(x => x.id === v.id); if (k > c.odometerKm) c.odometerKm = k }) }, del: nu ? null : drop('fuel', o) }) }
   const CATS = ['service', 'repair', 'insurance', 'parking', 'tolls', 'other'], cap = x => x[0].toUpperCase() + x.slice(1)
-  const editExpense = o => { const nu = !o; o ??= { id: id(), vehicleId: v.id, date: Date.now(), category: 'service', amount: 0, note: null }; const f = [], cat = h('select', {}, CATS.map(c => h('option', { value: c, selected: c === o.category }, cap(c))))
-    sheet(nu ? 'Add expense' : 'Edit expense', h('div.stack', {}, h('label.field', {}, 'Category', cat), field(`Amount (${s.currency})`, { ...NUM, value: o.amount || '' }, f), field('Date', { type: 'date', value: day(o.date) }, f), field('Note (optional)', { value: o.note ?? '', maxLength: 80 }, f)), { save: () => { const a = number(f[0]); if (!a) return 'Enter the amount.'; store.update(put('expenses', nu, { ...o, category: cat.value, amount: a, date: fromDay(f[1].value, o.date), note: f[2].value.trim() || null })) }, del: nu ? null : drop('expenses', o) }) }
+  const editExpense = o => { const nu = !o; o ??= { id: id(), vehicleId: v.id, date: Date.now(), category: 'service', amount: 0, note: null, paidWith: null, workshopId: null }; const f = [], shop = h('select', {}, [['', 'None'], ...data.workshops.map(w => [w.id, w.name])].map(([a, b]) => h('option', { value: a, selected: a === (o.workshopId ?? '') }, b))), cat = h('select', {}, CATS.map(c => h('option', { value: c, selected: c === o.category }, cap(c))))
+    sheet(nu ? 'Add expense' : 'Edit expense', h('div.stack', {}, h('label.field', {}, 'Category', cat), field(`Amount (${s.currency})`, { ...NUM, value: o.amount || '' }, f), field('Date', { type: 'date', value: day(o.date) }, f), field('Note (optional)', { value: o.note ?? '', maxLength: 80 }, f), data.workshops.length > 0 && h('label.field', {}, 'Workshop', shop), pages.suggest('Paid with (optional)', o.paidWith, pages.payTypes(), f)), { save: () => { const a = number(f[0]); if (!a) return 'Enter the amount.'; store.update(put('expenses', nu, { ...o, category: cat.value, amount: a, date: fromDay(f[1].value, o.date), note: f[2].value.trim() || null, paidWith: f[3].value.trim() || null, workshopId: shop.value || null })) }, del: nu ? null : drop('expenses', o) }) }
   const editReminder = o => { const nu = !o; o ??= { id: id(), vehicleId: v.id, title: '', dueDate: null, dueOdometerKm: null, done: false }; const f = []
     sheet(nu ? 'Add reminder' : 'Edit reminder', h('div.stack', {}, field('What', { value: o.title, maxLength: 60, placeholder: 'Oil change' }, f), field('Due date (optional)', { type: 'date', value: o.dueDate ? day(o.dueDate) : '' }, f), field(`Due at odometer (${U.distUnit(s)}, optional)`, { ...NUM, value: o.dueOdometerKm == null ? '' : shown(o.dueOdometerKm) }, f)), { save: () => { const k = number(f[2]); store.update(put('reminders', nu, { ...o, title: f[0].value.trim() || 'Service', dueDate: fromDay(f[1].value, null), dueOdometerKm: k == null ? null : km(k) })) }, del: nu ? null : drop('reminders', o) }) }
   const chips = h('div.scroll', {}, data.vehicles.map(x => h('button.chip' + (x.id === v?.id ? '.on' : ''), { type: 'button', onclick: () => set({ activeVehicleId: x.id }) }, x.name)), h('button.chip', { type: 'button', onclick: () => editVehicle() }, icon('plus'), 'Add'))
@@ -392,55 +356,37 @@ function garage(root) {
   const fuel = mine('fuel').sort((a, b) => b.odometerKm - a.odometerKm), exp = mine('expenses').sort((a, b) => b.date - a.date), rem = mine('reminders').sort((a, b) => a.done - b.done)
   const n = new Date(), cost = from => [...fuel.filter(x => x.date >= from).map(x => x.totalCost), ...exp.filter(x => x.date >= from).map(x => x.amount)].reduce((a, b) => a + b, 0)
   const fulls = fuel.filter(f => f.full), eco = fulls.length > 1 ? U.economy(fulls[0].odometerKm - fulls.at(-1).odometerKm, fuel.filter(f => f.odometerKm > fulls.at(-1).odometerKm && f.odometerKm <= fulls[0].odometerKm).reduce((a, f) => a + f.liters, 0), s).split(' ')[0] : '—'
+  if (sub) return pages.garagePage(root, eco)
   const due = rem.filter(r => !r.done && ((r.dueDate && r.dueDate <= Date.now() + 7 * 864e5) || (r.dueOdometerKm != null && r.dueOdometerKm <= v.odometerKm + 500)))
   const item = (t, sub, val, act) => h('button.item', { type: 'button', onclick: act }, h('span.grow', {}, h('div.cut', {}, t), h('div.sub', {}, sub)), h('span.num', {}, val))
-  root.replaceChildren(...[head('Garage', 'Fuel, costs and service'), chips, h('div.panel', {}, h('div.row', {}, h('div.grow', {}, h('b', {}, v.name), h('div.sub', {}, [cap(v.type), v.plate].filter(Boolean).join(' · '))), iconBtn('edit', 'Edit vehicle', () => editVehicle(v))), h('span.label', {}, 'Odometer'), h('div.num', {}, U.odo(v.odometerKm, s))),
+  root.replaceChildren(...[head('Garage', 'Fuel, costs and service'), chips, h('div.panel', {}, h('div.row', {}, h('div.grow', {}, h('b', {}, v.name), h('div.sub', {}, [cap(v.type), v.plate].filter(Boolean).join(' · '))), iconBtn('edit', 'Edit vehicle', () => editVehicle(v))), h('span.label', {}, 'Odometer'), h('div.num', {}, U.odo(v.odometerKm, s)), pages.menu('garage', 'Vehicle page', 'Last parked, documents, totals', () => open('vehicle')), pages.menu('stats', 'Costs', 'By month, year and kind', () => open('costs'))),
     h('div.grid', {}, stat('This month', U.money(cost(+new Date(n.getFullYear(), n.getMonth(), 1)), s)), stat('This year', U.money(cost(+new Date(n.getFullYear(), 0, 1)), s)), stat('Economy', eco, U.metric(s) ? 'L/100' : 'MPG')),
+    data.docs.filter(x => x.vehicleId === v.id && x.expires && x.expires <= Date.now() + 30 * 864e5).map(x => { const t = pages.docState(x.expires); return h('button.note.warn.wide', { type: 'button', onclick: () => open('vehicle') }, `${x.kind}: ${t[0].toLowerCase()}${t.slice(1)}`) }),
     due.length > 0 && h('div.note.warn', {}, 'Due soon: ' + due.map(r => r.title).join(', ')), h('div.panel', {}, seg([['fuel', 'Fuel'], ['expenses', 'Expenses'], ['service', 'Service']], shelf, x => { shelf = x; draw() }, 'Show'), h('div', {}, shelf === 'fuel' ? btn('Log fill-up', () => editFuel(), 'main') : shelf === 'expenses' ? btn('Add expense', () => editExpense(), 'main') : btn('Add reminder', () => editReminder(), 'main'))),
-    shelf === 'fuel' && fuel.map((f, i) => item(`${f.liters.toFixed(1)} L${f.station ? ' · ' + f.station : ''}`, [U.date(f.date), U.odo(f.odometerKm, s), !f.full && 'partial', f.full && fuel[i + 1]?.full && U.economy(f.odometerKm - fuel[i + 1].odometerKm, f.liters, s)].filter(Boolean).join(' · '), U.money(f.totalCost, s), () => editFuel(f))),
+    shelf === 'fuel' && fuel.map((f, i) => item(`${f.liters.toFixed(1)} L${f.fuelType ? ' ' + f.fuelType : ''}${f.station ? ' · ' + f.station : ''}`, [U.date(f.date), U.odo(f.odometerKm, s), !f.full && 'partial', f.full && fuel[i + 1]?.full && U.economy(f.odometerKm - fuel[i + 1].odometerKm, f.liters, s)].filter(Boolean).join(' · '), U.money(f.totalCost, s), () => editFuel(f))),
     shelf === 'expenses' && exp.map(e => item(cap(e.category) + (e.note ? ' · ' + e.note : ''), U.date(e.date), U.money(e.amount, s), () => editExpense(e))),
     shelf === 'service' && rem.map(r => h('div.item', {}, h('input.switch', { type: 'checkbox', checked: r.done, 'aria-label': 'Done: ' + r.title, onchange: e => store.update(d => { d.reminders = d.reminders.map(x => x.id === r.id ? { ...x, done: e.target.checked } : x) }) }), h('button.grow', { type: 'button', onclick: () => editReminder(r) }, h('div.' + (r.done ? 'muted' : 'cut'), {}, r.title), h('div.sub', {}, [r.dueDate && 'by ' + U.date(r.dueDate), r.dueOdometerKm != null && 'at ' + U.odo(r.dueOdometerKm, s)].filter(Boolean).join(' or '))))),
-    !{ fuel, expenses: exp, service: rem }[shelf].length && h('p.sub', { }, { fuel: 'No fill-ups yet', expenses: 'No expenses yet', service: 'No service reminders' }[shelf])].flat().filter(Boolean))
-}
-
-// ------------------------------------------------------------------ stats
-let range = 7
-function statsScreen(root) {
-  const s = data.settings, today = new Date().setHours(0, 0, 0, 0), back = n => { const d = new Date(today); d.setDate(d.getDate() - n); return +d }, real = data.trips.filter(t => !t.imported), list = real.filter(t => !range || t.startedAt >= back(range - 1)), sum = f => list.reduce((a, t) => a + f(t), 0), c = colors()
-  const dist = sum(t => t.distanceM), mv = sum(t => t.movingS), top = Math.max(0, ...list.map(t => t.maxKmh)), al = sum(t => t.violations.length), name = i => data.vehicles.find(v => v.id === i)?.name ?? ''
-  let vals, labels; const between = (a, b) => U.distVal(real.filter(t => t.startedAt >= a && t.startedAt < b).reduce((x, t) => x + t.distanceM, 0), s)
-  if (range) { const ds = Array.from({ length: range }, (_, i) => range - 1 - i); vals = ds.map(d => between(back(d), back(d - 1))); labels = ds.map((d, i) => range === 7 ? new Date(back(d)).toLocaleDateString(undefined, { weekday: 'short' }) : i % 5 === 0 || !d ? String(new Date(back(d)).getDate()) : '') }
-  else { const n = new Date(), ms = [5, 4, 3, 2, 1, 0]; vals = ms.map(m => between(+new Date(n.getFullYear(), n.getMonth() - m, 1), +new Date(n.getFullYear(), n.getMonth() - m + 1, 1))); labels = ms.map(m => new Date(n.getFullYear(), n.getMonth() - m, 1).toLocaleDateString(undefined, { month: 'short' })) }
-  const a = h('canvas.chart'), b = h('canvas.chart'), bin = U.metric(s) ? 20 : 15, hist = histogram(list.map(t => t.points), U.toKmh(bin, s), 7), board = [...real].sort((x, y) => y.maxKmh - x.maxKmh).slice(0, 10), runs = Object.entries(data.sprints.reduce((o, x) => ((o[x.label] ??= []).push(x), o), {})).sort()
-  const alerts = list.flatMap(t => t.violations.map(v => [t, v])).sort((x, y) => y[1].t - x[1].t).slice(0, 20)
-  root.replaceChildren(...[head('Stats', 'Your driving at a glance'), h('div', {}, seg([[7, '7 days'], [30, '30 days'], [0, 'All time']], range, v => { range = v; draw() }, 'Period')),
-    h('div.grid', {}, stat('Trips', list.length), stat('Distance', Math.round(U.distVal(dist, s)), U.distUnit(s)), stat('Drive time', U.durShort(sum(t => t.durationS))), stat('Avg moving', ...U.spd(mv > 0 ? dist / mv * 3.6 : 0, s).split(' ')), stat('Top speed', ...U.spd(top, s).split(' '), c.texts[U.zone(top, s.speedLimitKmh)]), stat('Alerts', al, '', al ? c.red : null)),
-    h('h2', {}, `Distance by ${range ? 'day' : 'month'} (${U.distUnit(s)})`), h('div.panel', {}, a), hist.some(Boolean) && [h('h2', {}, `Minutes at each speed (${U.speedUnit(s)})`), h('div.panel', {}, b)],
-    h('h2', {}, 'Top speeds, all time'), h('div.panel', {}, board.length ? board.map((t, i) => h('button.line', { type: 'button', onclick: () => go('trips', t.id) }, h('b.muted', {}, i + 1), h('span.grow', {}, h('div.cut', {}, t.name), h('div.sub', {}, U.date(t.startedAt) + ' · ' + name(t.vehicleId))), h('span.num', {}, U.spd(t.maxKmh, s)))) : h('p.sub', {}, 'Your fastest moments will show up here.')),
-    h('h2', {}, 'Sprint records'), h('div.panel', {}, runs.length ? runs.map(([l, xs]) => [h('span.label', {}, l), xs.sort((x, y) => x.seconds - y.seconds).slice(0, 3).map(x => h('div.line', {}, h('span.grow', {}, name(x.vehicleId), h('div.sub', {}, U.date(x.at))), h('span.num', {}, x.seconds.toFixed(2) + ' s')))]) : h('p.sub', {}, 'Accelerate from a stop to time 0–60 and 0–100 runs automatically.')),
-    h('h2', {}, 'Alert history'), h('div.panel', {}, alerts.length ? alerts.map(([t, v]) => h('button.line', { type: 'button', onclick: () => go('trips', t.id) }, h('span.grow', {}, h('div.cut', {}, t.name), h('div.sub', {}, U.day(v.t) + ' · ' + U.time(v.t))), h('span.num.red', {}, U.spd(v.peakKmh, s)))) : h('p.sub', {}, 'No speed alerts in this period.'))].flat().filter(Boolean))
-  bars(a, vals, labels, { last: true }); bars(b, hist.map(x => x / 60), hist.map((_, k) => k === 6 ? `${k * bin}+` : `${k * bin}`), { fills: hist.map((_, k) => c.fills[U.zone(U.toKmh((k + .5) * bin, s), s.speedLimitKmh)]) })
+    !{ fuel, expenses: exp, service: rem }[shelf].length && h('p.sub', { }, { fuel: 'No fill-ups yet', expenses: 'No expenses yet', service: 'No service reminders' }[shelf]),
+    h('h2', {}, 'Manage'), h('div.panel', {}, pages.menu('tool', 'Workshops', data.workshops.map(w => w.name).join(', ') || 'Names and phone numbers', () => open('workshops')), pages.menu('mark', 'Saved places', data.places.map(w => w.name).join(', ') || 'Home, work and others', () => open('places')), pages.menu('tag', 'Tags and rules', 'Sort trips by themselves', () => open('tags')))].flat().filter(Boolean))
 }
 
 // ------------------------------------------------------------------ settings
 function settings(root) {
   const s = data.settings, v = activeVehicle(data), mi = !U.metric(s), up = p => { set(p); draw() }
   const slide = (title, val, lo, hi, presets, save) => { const t = h('b', {}, `${title}: ${Math.round(val)} ${U.speedUnit(s)}`); return h('div', {}, t, h('input', { type: 'range', min: lo, max: hi, value: Math.round(val), 'aria-label': title, oninput: e => { t.textContent = `${title}: ${e.target.value} ${U.speedUnit(s)}` }, onchange: e => save(U.toKmh(+e.target.value, s)) }), seg(presets.map(p => [p, String(p)]), Math.round(val), p => save(U.toKmh(p, s)), title)) }
-  const faces = h('div.faces', { role: 'radiogroup', 'aria-label': 'Speedometer' }, FACES.map(([k, n]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === s.gaugeStyle), onclick: () => up({ gaugeStyle: k }) }, h('canvas', { 'data-face': k }), n)))
   const opt = (l, o, k) => h('div', {}, h('span.label', {}, l), seg(o, s[k], x => up({ [k]: x }), l)), above = startAbove(s, v?.type)
-  root.replaceChildren(...[head('Settings', 'Your trips stay on this phone'), apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')),
-    h('h2', {}, 'Account'), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Trips and groups stay on this phone, but you need to log in to see them.', 'Log out', () => { quiet(); account.logOut() })),
-      btn('Delete account', () => confirmBox('Delete your account?', 'Your login is deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { account.remove().then(quiet, e => toast(e.message)) }), 'danger')),
-    h('h2', {}, 'Notifications'), pushPanel(false),
-    h('h2', {}, 'Display'), h('div.panel.stack', {}, opt('Theme', [['system', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']], 'theme'), opt('Units', [['metric', 'km · km/h · L'], ['imperial', 'mi · mph · gal']], 'units'), h('div', {}, h('span.label', {}, 'Speedometer'), faces), opt('Currency', ['₹', '$', '€', '£', '¥'].map(x => [x, x]), 'currency'), opt('Map', [['standard', 'Standard'], ['night', 'Night']], 'mapStyle'), toggle('Keep screen on while recording', 'GPS needs the screen on', s.keepScreenOn, x => { up({ keepScreenOn: x }); keepAwake() })),
-    h('h2', {}, 'Speed alerts'), h('div.panel', {}, toggle('Beep over the limit', 'Turn off silent mode to hear it', s.alertsOn, x => up({ alertsOn: x })), slide('Limit', U.speed(s.speedLimitKmh, s), 10, mi ? 100 : 160, mi ? [20, 30, 45, 55, 65, 75] : [30, 50, 60, 80, 100, 120], k => up({ speedLimitKmh: k }))),
-    h('h2', {}, 'Trip detection'), h('div.panel', {}, toggle('Auto-start trips', 'Starts after about 15 s above the speed you pick, while indieTrip is open', s.autoStart, x => up({ autoStart: x })), s.autoStart && slide('Start above', U.speed(above, s), mi ? 3 : 5, mi ? 25 : 40, mi ? [3, 5, 10, 15, 20] : [5, 10, 15, 20, 30], k => up({ autoStartKmh: k })), s.autoStart && above < 8 && h('p.small.amber', {}, 'This is about walking speed, so a walk can start a trip too.'), toggle('Auto-stop when parked', 'Ends the trip after you stay still, and trims the parked time', s.autoStop, x => up({ autoStop: x })), s.autoStop && opt('Stop after', [2, 3, 5, 10].map(x => [x, x + ' min']), 'autoStopMinutes')),
-    h('h2', {}, 'Your data'), h('div.panel.stack', {}, h('p.sub', {}, `${count(data.trips.length, 'trip')} · ${count(data.fuel.length, 'fill-up')} · ${count(data.expenses.length, 'expense')}. Backups work in the Android app too.`), btn('Back up everything', () => shareFile(`indietrip-backup-${day(Date.now())}.json`, 'application/json', JSON.stringify(data))),
+  if (sub) return pages.settingsPage(root, {
+    awake: toggle('Keep screen on while recording', 'GPS needs the screen on', s.keepScreenOn, x => { up({ keepScreenOn: x }); keepAwake() }),
+    alerts: h('div.panel', {}, toggle('Beep over the limit', 'Turn off silent mode to hear it', s.alertsOn, x => up({ alertsOn: x })), slide('Limit', U.speed(s.speedLimitKmh, s), 10, mi ? 100 : 160, mi ? [20, 30, 45, 55, 65, 75] : [30, 50, 60, 80, 100, 120], k => up({ speedLimitKmh: k }))),
+    driving: h('div.panel', {}, toggle('Auto-start trips', 'Starts after about 15 s above the speed you pick, while indieTrip is open', s.autoStart, x => up({ autoStart: x })), s.autoStart && slide('Start above', U.speed(above, s), mi ? 3 : 5, mi ? 25 : 40, mi ? [3, 5, 10, 15, 20] : [5, 10, 15, 20, 30], k => up({ autoStartKmh: k })), s.autoStart && above < 8 && h('p.small.amber', {}, 'This is about walking speed, so a walk can start a trip too.'), toggle('Auto-stop when parked', 'Ends the trip after you stay still, and trims the parked time', s.autoStop, x => up({ autoStop: x })), s.autoStop && opt('Stop after', [2, 3, 5, 10].map(x => [x, x + ' min']), 'autoStopMinutes')),
+    notify: pushPanel(false),
+    data: h('div.panel.stack', {}, h('p.sub', {}, `${count(data.trips.length, 'trip')} · ${count(data.fuel.length, 'fill-up')} · ${count(data.expenses.length, 'expense')}. Backups work in the Android app too.`), btn('Back up everything', () => shareFile(`indietrip-backup-${day(Date.now())}.json`, 'application/json', JSON.stringify(data))),
       btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.`, 'Replace', () => { data = d; persist().then(ok => ok && toast('Backup restored')); draw() }) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),
-      btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.', 'Erase', () => { data = emptyData(); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')),
-    h('p.sub', { }, 'indieTrip for the web 1.2.1 · no tracking, no ads. Maps © OpenStreetMap contributors.')].filter(Boolean))
-  root.lastChild.style.marginTop = '20px'
-  root.querySelectorAll('[data-face]').forEach(c => drawFace(c, c.dataset.face, s.speedLimitKmh * .7, s, v?.type, true, 1.08))
+      btn('Trip report (print or PDF)', () => pages.report(data.trips.filter(t => !t.imported))), btn('Work out all trip numbers again', () => confirmBox('Refresh all trips?', 'Distance, top speed and climb are worked out again from the GPS points. Trips with pauses may show slightly more distance than before.', 'Refresh', () => { store.update(d => Object.assign(d, refresh(d))); toast('Trips refreshed') }), 'plain'),
+      btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.', 'Erase', () => { data = emptyData(); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')) })
+  pages.settingsMenu(root, [apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Trips and groups stay on this phone, but you need to log in to see them.', 'Log out', () => { quiet(); account.logOut() })),
+      btn('Delete account', () => confirmBox('Delete your account?', 'Your login is deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { account.remove().then(quiet, e => toast(e.message)) }), 'danger'))],
+    h('p.sub.gap', {}, 'indieTrip for the web 1.3.0 · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
 }
 
 // ------------------------------------------------------------------ login
@@ -504,7 +450,7 @@ function pushPanel(onlyIfOff) {
   const b = btn('Turn on', async () => { b.disabled = true; try { if (await Notification.requestPermission() === 'granted') { await startPush(true); toast('Notifications are on') } } catch { toast("Notifications couldn't be turned on. Check your connection and try again.") } draw() }, 'main')
   return h('div.panel.stack', {}, h('b', {}, 'Turn on notifications'), h('p.sub', {}, 'Walkie-talkie calls, joining and sharing, someone who has stopped, and calls for help. They arrive with the app closed too.'), b)
 }
-const mapLink = (p, dir) => apple ? `https://maps.apple.com/?${dir ? 'daddr' : 'q'}=${p.lat},${p.lng}` : dir ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}` : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`
+export const mapLink = (p, dir) => apple ? `https://maps.apple.com/?${dir ? 'daddr' : 'q'}=${p.lat},${p.lng}` : dir ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}` : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`
 const readHelp = async () => { try { help = (await DB.all()).help ?? [] } catch {} if (tab === 'live') liveScreen.list?.() }
 const helpCards = () => help.toSorted((a, b) => b.at - a.at).map(x => h('div.help.row', {}, h('div.grow', {}, h('b', {}, x.name + ' needs help!'), h('div.small', {}, `${x.circle} · ${U.day(x.at)}, ${U.time(x.at)}${x.lat == null ? ' · location not known' : ''}`)),
   x.lat != null && h('a.icon', { href: mapLink(x, true), target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Directions to ' + x.name }, icon('way')), iconBtn('x', 'Dismiss', () => { help = help.filter(o => o !== x); DB.write({ help }).catch(() => {}); liveScreen.list() })))
@@ -532,7 +478,7 @@ function begin(first) {
   if (!account.ready) { if (begun) { rec.pause(); if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; gps = 'off'; document.querySelectorAll('dialog').forEach(d => d.remove()); go('speedo') } else { tabs(); draw() } return }
   if (localStorage.gps) startGps()
   begun = true; way = 'in'; go(first ?? (askJoin ? 'live' : 'speedo')); if (askJoin) { joinForm('join', askJoin); askJoin = null }
-  startPush().catch(() => {}); keepAwake()
+  startPush().catch(() => {}); keepAwake(); nameLater()
 }
 async function main() {
   const hash = location.hash, google = /[#&](state|id_token|error)=/.test(hash)
@@ -540,7 +486,7 @@ async function main() {
   if (hash) history.replaceState(null, '', location.pathname)     // neither a code nor a login should stay in the address bar
   let kv = {}
   try { await DB.open(); kv = await DB.all() } catch { DB.write = () => Promise.reject(); toast("This browser can't save data (private browsing?). Trips are lost when you close it.") }
-  if (kv.data) { const t = Object.keys(kv).filter(k => k.startsWith('trip:')).map(k => kv[k]).sort((a, b) => b.startedAt - a.startedAt); data = { ...emptyData(), ...kv.data, trips: t, settings: { ...DEFAULTS, ...kv.data.settings } }; savedTrips = new Map(t.map(x => [x.id, x])) }
+  if (kv.data) { const t = Object.keys(kv).filter(k => k.startsWith('trip:')).map(k => kv[k]).sort((a, b) => b.startedAt - a.startedAt); data = complete({ ...emptyData(), ...kv.data, trips: t }); savedTrips = new Map(data.trips.map(x => [x.id, x])) }
   help = kv.help ?? []; pushOn = kv.push ?? null
   let was = kv.account?.verified === true
   account = new Account({ key: FIREBASE.key, load: kv.account, save: u => DB.write(u ? { account: u } : {}, u ? [] : ['account']).catch(failed), on: () => { if (account.ready !== was) { was = account.ready; begin() } else if (!was) draw() } })

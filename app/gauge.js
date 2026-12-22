@@ -15,12 +15,16 @@ export function prepare(cv, ratio) {
   const x = cv.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }
 }
 const A0 = 135, SW = 270, rad = d => d * Math.PI / 180
-export const gaugeMax = (s, type) => { const m = { bicycle: 60, truck: 160 }[type] ?? 220; return U.metric(s) ? m : { 60: 40, 160: 100, 220: 140 }[m] }
+/** "auto" follows the speed; the others stay the same until the limit is passed. Dark theme first, then light. */
+export const TINTS = { auto: ['By speed'], blue: ['Blue', '#5aa2ff', '#1f63d6'], violet: ['Violet', '#b08cff', '#6b3fd1'], orange: ['Orange', '#ff9a4d', '#b34e00'], teal: ['Teal', '#45d6c8', '#00766b'], plain: ['Plain', '#edeff0', '#14181b'] }
+export const tint = s => TINTS[s.gaugeColor]?.[document.documentElement.dataset.theme === 'light' ? 2 : 1]
+export const gaugeMax = (s, type) => { if (s.gaugeMaxKmh) return Math.max(20, Math.round(U.speed(s.gaugeMaxKmh, s) / 20) * 20); const m = { bicycle: 60, truck: 160 }[type] ?? 220; return U.metric(s) ? m : { 60: 40, 160: 100, 220: 140 }[m] }
 
 export function drawFace(cv, style, kmh, s, type, live, ratio) {
   const p = prepare(cv, ratio ?? ({ digital: 1.7, tape: 1.7, needle: 1.25, halo: 1.25 }[style] ?? 1.32)); if (!p) return
-  const { x, w, h } = p, c = colors(), v = U.speed(kmh, s), max = gaugeMax(s, type), z = U.zone(kmh, s.speedLimitKmh)
-  const limit = s.alertsOn ? U.speed(s.speedLimitKmh, s) : null, step = max <= 60 ? 10 : 20, frac = Math.min(1, Math.max(0, v / max))
+  const { x, w, h } = p, c = colors(), own = tint(s); if (own) { c.fills = [own, own, own, c.fills[3]]; c.texts = [own, own, own, c.red] }
+  const v = U.speed(kmh, s), max = gaugeMax(s, type), z = U.zone(kmh, s.speedLimitKmh)
+  const limit = s.alertsOn ? U.speed(s.speedLimitKmh, s) : null, step = max <= 60 ? 10 : max <= 240 ? 20 : 40, frac = Math.min(1, Math.max(0, v / max))
   const fill = c.fills[z], num = live ? String(Math.round(v)) : '—', numC = live ? c.text : c.faint, unit = U.speedUnit(s), lim = limit != null && limit < max ? limit : null
   const at = (cx, cy, r, a) => [cx + r * Math.cos(rad(a)), cy + r * Math.sin(rad(a))]
   const text = (t, px, py, size, col, bold) => { x.font = `${bold ? 700 : 500} ${size}px ui-rounded, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(t, px, py) }
@@ -89,6 +93,6 @@ export function bars(cv, vals, labels, { fills = null, last = false, fmt = v => 
   vals.forEach((v, i) => {
     const cx = slot * (i + .5), bh = v > 0 ? Math.max(3, (h - B - T) * v / top) : 2, y = h - B - bh
     x.fillStyle = v <= 0 ? c.border : fills ? fills[i] : last && i === n - 1 ? c.fills[1] : c.faint; x.beginPath(); x.roundRect ? x.roundRect(cx - bw / 2, y, bw, bh, Math.min(4, bh / 2)) : x.rect(cx - bw / 2, y, bw, bh); x.fill()
-    x.fillStyle = c.muted; if (labels[i]) x.fillText(labels[i], cx, h - 5); if (v > 0 && n <= 12) { x.fillStyle = c.text; x.fillText(fmt(v), cx, y - 5) }
+    x.fillStyle = c.muted; if (labels[i]) x.fillText(labels[i], Math.max(cx, x.measureText(labels[i]).width / 2), h - 5); if (v > 0 && n <= 12) { x.fillStyle = c.text; x.fillText(fmt(v), cx, y - 5) }
   })
 }

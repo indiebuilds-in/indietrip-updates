@@ -1,14 +1,26 @@
 // Logic without any screen: units, distances, the trip recorder and live sharing. Same rules as the Android app.
+import { bearing, tagged } from './insights.js'
 export const MI = 1.609344
 export const DEFAULTS = {
   units: 'metric', speedLimitKmh: 80, alertsOn: true, currency: '₹', activeVehicleId: null, gaugeStyle: 'analog',
   autoStart: true, autoStartKmh: null, autoStop: true, autoStopMinutes: 3, backgroundDetect: false,
   keepScreenOn: true, mapStyle: 'standard', theme: 'system',
+  placeNames: true, hideEnds: false, weekStart: 1, currencyAfter: false, currencyDecimals: 0, coordStyle: 'decimal', gaugeMaxKmh: null, gaugeColor: 'auto', showCompass: true, showCoords: false, showG: false,
+}
+/** Fields that came later get their usual value, so older data and backups keep working. */
+const NEW = { trips: { tag: 'personal', auto: false, imported: false, from: null, to: null, note: null, fav: false, skipStats: false }, fuel: { fuelType: null, paidWith: null }, expenses: { paidWith: null, workshopId: null } }
+export const LISTS = ['trips', 'sprints', 'fuel', 'expenses', 'reminders', 'places', 'docs', 'workshops', 'tags', 'rules']
+export function complete(d) {
+  const out = { vehicles: d.vehicles, settings: { ...DEFAULTS, ...d.settings } }
+  for (const k of LISTS) out[k] = (Array.isArray(d[k]) ? d[k] : []).filter(Boolean).map(x => NEW[k] ? { ...NEW[k], ...x } : x)
+  for (const t of out.trips) { t.points ??= []; t.violations ??= []; t.tags ??= [] }
+  for (const r of out.rules) r.days ??= []
+  return out
 }
 export const id = () => crypto.randomUUID().slice(0, 12)
 export function emptyData() {
   const v = { id: id(), name: 'My car', type: 'car', plate: null, odometerKm: 0 }
-  return { vehicles: [v], trips: [], sprints: [], fuel: [], expenses: [], reminders: [], settings: { ...DEFAULTS, activeVehicleId: v.id } }
+  return complete({ vehicles: [v], settings: { activeVehicleId: v.id } })
 }
 
 // ------------------------------------------------------------------ units
@@ -27,7 +39,10 @@ export const U = {
   dur(sec) { const t = Math.max(0, Math.floor(sec)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = String(t % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}` },
   durShort(sec) { const t = Math.max(0, Math.floor(sec)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m} min` },
   economy(km, l, s) { return km <= 0 || l <= 0 ? '—' : s.units === 'metric' ? (l / km * 100).toFixed(1) + ' L/100km' : ((km / MI) / (l / 3.78541)).toFixed(1) + ' MPG' },
-  money: (v, s) => s.currency + n0(v),
+  money(v, s) { const n = v.toLocaleString('en-US', { minimumFractionDigits: s.currencyDecimals, maximumFractionDigits: s.currencyDecimals }); return s.currencyAfter ? `${n} ${s.currency}` : s.currency + n },
+  coords(lat, lng, s) { const one = (v, a, b) => { const t = Math.round(Math.abs(v) * 36000); return `${Math.floor(t / 36000)}°${String(Math.floor(t / 600) % 60).padStart(2, '0')}′${(t % 600 / 10).toFixed(1).padStart(4, '0')}″${v < 0 ? b : a}` }; return s.coordStyle === 'dms' ? one(lat, 'N', 'S') + ' ' + one(lng, 'E', 'W') : `${lat.toFixed(5)}, ${lng.toFixed(5)}` },
+  compass: d => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8],
+  month: t => new Date(t).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
   date: t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }),
   day: t => new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }),
   time: t => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }),
@@ -85,7 +100,7 @@ export const GAP = 60000      // longer than this without GPS: the screen was of
 export class Recorder {
   constructor(store, on, now = () => Date.now()) {
     this.store = store; this.on = on; this.now = now
-    this.live = { kmh: 0, alt: null, acc: null, at: 0 }; this.last = null; this.buffer = []; this.above = null; this.aboveLast = 0
+    this.live = { kmh: 0, alt: null, acc: null, at: 0, lat: null, lng: null, heading: null, g: 0 }; this.headFrom = null; this.last = null; this.buffer = []; this.above = null; this.aboveLast = 0
     this.armed = false; this.sprintT = null; this.sprintPeak = 0; this.sprintNext = 0; this.prevS = null; this.lastSprint = null
     this.over = null; this.overPeak = 0; this.message = null; this.pending = 0; this.parked = 0; this.reset(); this.status = 'idle'
   }
@@ -116,7 +131,8 @@ export class Recorder {
     if (pts.length >= 2 && !(this.auto && st.distanceM < min)) {
       trip = { id: this.tripId, vehicleId: this.vehicleId, name: (this.auto ? 'Drive' : 'Trip') + ' · ' + U.time(this.startedAt), tag: 'personal', startedAt: this.startedAt, endedAt: pts.at(-1).t,
         distanceM: st.distanceM, durationS: trimAfter != null ? st.durationS : this.activeMs / 1000, movingS: st.movingS, maxKmh: st.maxKmh, elevGainM: st.elevGainM, points: pts,
-        violations: this.viol.filter(v => trimAfter == null || v.t <= trimAfter), auto: this.auto, imported: false }
+        violations: this.viol.filter(v => trimAfter == null || v.t <= trimAfter), auto: this.auto, imported: false, from: null, to: null, note: null, fav: false, tags: [], skipStats: false }
+      trip = tagged(this.store.data(), trip)
       this.store.update(d => { d.trips.unshift(trip); const v = d.vehicles.find(x => x.id === trip.vehicleId); if (v) v.odometerKm += st.distanceM / 1000 })
     }
     const gap = this.gapS
@@ -135,6 +151,9 @@ export class Recorder {
     if (kmh < 1.5 || kmh > 400) kmh = 0
     const p = { t: Math.round(t), lat, lng, kmh, alt: alt ?? null }
     this.last = p; this.live.kmh = kmh; if (alt != null) this.live.alt = alt
+    const h = this.headFrom, w = this.buffer.findLast(x => p.t - x.t >= 1900); this.live.lat = lat; this.live.lng = lng
+    if (!h || p.t - h.t > 60000) this.headFrom = p; else if (haversine(h.lat, h.lng, lat, lng) >= 10) { this.live.heading = bearing(h.lat, h.lng, lat, lng); this.headFrom = p }
+    this.live.g = w && p.t - w.t <= 4000 ? (kmh - w.kmh) / 3.6 / ((p.t - w.t) / 1000) / 9.80665 : 0
     this.sprint(p)
     const started = this.autoStart(p)
     if (this.status === 'recording' && !started) this.record(p)
@@ -364,15 +383,13 @@ export function tripFromPoints(raw, name, vehicleId) {
   const pts = raw.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng) && Number.isFinite(p.t)).sort((a, b) => a.t - b.t).filter((p, i, a) => !i || p.t > a[i - 1].t)
   if (pts.length < 2) return null
   pts.forEach((p, i) => { p.kmh = Number.isFinite(p.kmh) ? p.kmh : i ? Math.min(400, haversine(pts[i - 1].lat, pts[i - 1].lng, p.lat, p.lng) / (p.t - pts[i - 1].t) * 3600) : 0; p.alt = Number.isFinite(p.alt) ? p.alt : null })
-  return { id: id(), vehicleId, name: name || 'Imported trip', tag: 'personal', startedAt: pts[0].t, endedAt: pts.at(-1).t, ...stats(pts), points: pts, violations: [], auto: false, imported: true }
+  return { id: id(), vehicleId, name: name || 'Imported trip', tag: 'personal', startedAt: pts[0].t, endedAt: pts.at(-1).t, ...stats(pts), points: pts, violations: [], auto: false, imported: true, from: null, to: null, note: null, fav: false, tags: [], skipStats: false }
 }
 /** A backup from here or from the Android app. Returns null when it isn't one. */
 export function readBackup(text) {
   let d; try { d = JSON.parse(text) } catch { return null }
   if (!d || typeof d !== 'object' || !Array.isArray(d.vehicles) || !Array.isArray(d.trips ?? [])) return null
-  const out = { vehicles: d.vehicles, settings: { ...DEFAULTS, ...d.settings } }
-  for (const k of ['trips', 'sprints', 'fuel', 'expenses', 'reminders']) out[k] = Array.isArray(d[k]) ? d[k] : []
-  out.trips = out.trips.filter(t => t && t.id && Number.isFinite(t.startedAt)).map(t => ({ tag: 'personal', auto: false, imported: false, ...t, points: t.points ?? [], violations: t.violations ?? [] }))
+  const out = complete(d); out.trips = out.trips.filter(t => t.id && Number.isFinite(t.startedAt))
   if (!out.vehicles.length) out.vehicles = emptyData().vehicles
   return out
 }
