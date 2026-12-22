@@ -1,7 +1,7 @@
 {
-  "versionCode": 8,
-  "versionName": "1.2.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.2.0-direct.apk",
-  "sha256": "b01e5834ab9df44709ee1241f9cac41aa8074c18614025f906c12734ca049368",
-  "notes": "Light and dark themes, clearer charts and tidier screens on small phones"
+  "versionCode": 9,
+  "versionName": "1.2.1",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.2.1-direct.apk",
+  "sha256": "66d38baabced9b089988958597ab2751d30e86123dcd788d005afd553942d8df",
+  "notes": "Choose the auto-start speed, from 5 km/h"
 }
