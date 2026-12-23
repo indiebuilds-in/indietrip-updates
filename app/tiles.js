@@ -16,10 +16,11 @@ export function tintAll(d, p) {
   const known = new Map(); let was = -1, c
   for (let i = 0; i < d.length; i += 4) { const k = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; if (k !== was) { was = k; c = known.get(k); if (!c) known.set(k, c = tint(d[i], d[i + 1], d[i + 2], p)) } d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2] }
 }
+/** Drawn at twice the size first: the colours then change in finer steps and the edges of the roads look smooth. */
 export const tintedTiles = p => {
   const Tiles = L.GridLayer.extend({ createTile(at, done) {
-    const c = document.createElement('canvas'), i = new Image(); c.width = c.height = 256; i.crossOrigin = 'anonymous'
-    i.onload = () => { const x = c.getContext('2d', { willReadFrequently: true }); try { x.drawImage(i, 0, 0, 256, 256); const q = x.getImageData(0, 0, 256, 256); tintAll(q.data, p); x.putImageData(q, 0, 0); done(null, c) } catch (e) { x.clearRect(0, 0, 256, 256); done(e, c) } }
+    const c = document.createElement('canvas'), i = new Image(); c.width = c.height = 512; i.crossOrigin = 'anonymous'
+    i.onload = () => { const x = c.getContext('2d', { willReadFrequently: true }); try { x.drawImage(i, 0, 0, 512, 512); const q = x.getImageData(0, 0, 512, 512); tintAll(q.data, p); x.putImageData(q, 0, 0); done(null, c) } catch (e) { x.clearRect(0, 0, 512, 512); done(e, c) } }
     i.onerror = () => done(new Error('tile'), c); i.src = `https://tile.openstreetmap.org/${at.z}/${at.x}/${at.y}.png`; return c
-  } }); return new Tiles({ maxZoom: 19, minZoom: 2, noWrap: true, keepBuffer: 1 })
+  } }); return new Tiles({ maxZoom: 19, minZoom: 2, noWrap: true, keepBuffer: 1, updateWhenIdle: false })
 }

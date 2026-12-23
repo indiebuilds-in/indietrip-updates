@@ -7,8 +7,6 @@ export function places(w, h) {
   const r = Math.min(h * .335, w * .16), x = r + Math.max(15, h * .062)
   return { r, left: [x, h / 2], right: [w - x, h / 2], map: [7, 7, w - 14, h - 14], car: [w / 2, h * .64], round: h * .4, pad: 7 }
 }
-/** The angle next to `was` that shows `to`, so the map turns the short way round. */
-export const turned = (was, to) => was == null ? to : was + ((to - was) % 360 + 540) % 360 - 180
 const rad = d => d * Math.PI / 180, FROM = 135, SWEEP = 270
 
 /** The last two minutes of a value, one point a second. */

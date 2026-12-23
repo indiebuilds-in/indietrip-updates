@@ -1,7 +1,7 @@
 {
-  "versionCode": 26,
-  "versionName": "1.15.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.15.0-direct.apk",
-  "sha256": "f87fc3ab4925621c69c1a960a674a5377a3b271a4018daa635d77185a2d2f52d",
-  "notes": "The map on the dashboard now fills the whole frame and turns with you, so the way you drive is always up. Tap the compass to put north at the top. Roads are much easier to see. New for CNG kits fitted later: with a car adapter you see the mileage in km/kg, right now, on this trip and since the last fill-up. Turn it on under Settings, Car adapter."
+  "versionCode": 27,
+  "versionName": "1.16.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.16.0-direct.apk",
+  "sha256": "c46cdf33eaa5b23ef3f3dfb69590a97d6d3139ea64b0f8651f26bbafbc46a2c6",
+  "notes": "The dashboard map now moves with your fingers: drag it, pinch to zoom, turn it with two fingers, or tap twice to zoom in. Tap Re-centre and it follows you again. It moves and turns smoothly, and road names are much sharper. The Live map has a button that shows your own location."
 }

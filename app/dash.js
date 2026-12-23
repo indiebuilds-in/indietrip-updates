@@ -3,7 +3,8 @@ import { T } from './lang.js'
 import { U, activeVehicle, haversine } from './core.js'
 import * as I from './insights.js'
 import { colors, drawFace, gaugeMax, lineChart, prepare, ratioOf } from './gauge.js'
-import { INK, drawNight, places, turned, Wave } from './mapdash.js'
+import { Camera, fingers, onScreen, place, world } from './camera.js'
+import { INK, drawNight, places, Wave } from './mapdash.js'
 import { LAMPS, LOW, lampsOn, speedoStat, statNames, tankOf } from './cluster.js'
 import { btn, confirmBox, count, data, films, fitButton, gpsState, h, head, icon, iconBtn, makeMap, open, rec, runKm, saveTrip, seg, set, shareFile, sheet, startTrip, stat, tab, toast, toggle, turnOff, zoneRuns, go, guide } from './app.js'
 import { menu, page, put } from './pages.js'
@@ -40,36 +41,48 @@ export const DASHES = [['map', 'Car screen'], ['mine', 'My speedometer'], ['dial
 const change = () => { const i = DASHES.findIndex(d => d[0] === data.settings.dashStyle), b = iconBtn('speedo', 'Change the dashboard', () => { const n = DASHES[(i + 1) % 3]; set({ dashStyle: n[0] }); toast(n[1]) }); b.classList.add('other'); return b }
 const action = () => { if (parts.was !== rec.status) { parts.was = rec.status; parts.act.replaceChildren(rec.status === 'idle' ? btn('Start trip', startTrip, 'main') : rec.status === 'paused' ? btn('Resume', () => rec.resume(), 'main') : btn('Stop & save', saveTrip, 'stop')) } }
 
+/** Shows the map as the camera sees it, picture after picture until nothing moves any more. */
+function film() {
+  if (parts.raf || !parts.L) return
+  const mine = parts, step = t => {
+    mine.raf = 0; if (parts !== mine || !mine.L) return
+    const v = mine.cam.frame(t); if (!v) return
+    const m = mine.L, [x, y] = onScreen(v, v.car), free = !!mine.cam.free, north = data.settings.dashNorth
+    m._move(L.latLng(place(v.c)), v.zoom, { pinch: true, round: false })
+    // Roads and lines outside the picture are only drawn now and then
+    if (mine.cam.still || t - (mine.drawn ?? 0) > 300) { mine.drawn = t; m._moveEnd(true) }
+    mine.map.style.transform = `rotate(${-v.turn}deg)`; mine.car.style.transform = `translate(${mine.spot[0] + x}px, ${mine.spot[1] + y}px)`; mine.car.firstChild.style.transform = `rotate(${v.dir - v.turn}deg)`; mine.north.firstChild.style.transform = `rotate(${-v.turn}deg)`
+    mine.north.classList.toggle('on', !free && north); mine.north.setAttribute('aria-label', T(free ? 'Put north at the top' : north ? 'North is up. Turn the map the way you drive' : 'The way you drive is up. Put north at the top')); mine.centre.classList.toggle('on', free)
+    if (!mine.cam.still) mine.raf = requestAnimationFrame(step)
+  }; mine.raf = requestAnimationFrame(step)
+}
+
 /** The night dashboard: speed, the way so far on a map, and the last two minutes. */
 function night() {
   const s = data.settings, v = activeVehicle(data), on = gpsState() === 'ok', at = rec.live, k = at.kmh, now = Date.now(), tank = tankOf(data, v, odo(v)), lit = lampsOn(data, v, odo(v), { over: rec.over, gps: gpsState(), recording: rec.status === 'recording' })
   const mine = s.dashStyle === 'mine', c = mine && colors(), ink = mine ? { back: c.bg, deep: c.surface, line: c.border, dim: c.muted, text: c.text, blue: c.accent, cyan: c.accent, orange: c.accent, red: c.red, green: c.green, amber: c.amber } : INK
   box.classList.add('night'); box.classList.toggle('mine', mine)
   if (!parts) {
-    parts = { style: s.dashStyle, map: h('div.dmap'), clip: h('div.dclip'), car: h('div.car', { 'aria-hidden': 'true' }), north: h('button.north', { type: 'button', onclick: () => { const n = !data.settings.dashNorth; set({ dashNorth: n }); toast(n ? 'North is up' : 'The way you drive is up') } }),  face: mine && h('canvas.face', { role: 'img' }), turn: h('div.turn'), art: h('canvas', { role: 'img' }), tops: h('div.tops'), lamps: h('div.lit'), clock: h('b.num'), way: h('b.num'), act: h('div'), was: null }
-    box.replaceChildren(h('div.stage', {}, parts.clip, parts.car, parts.art, parts.face, parts.tops, parts.turn, parts.lamps, h('span.osm', { translate: 'no' }, '© OpenStreetMap contributors'), h('div.foot', {}, parts.clock, parts.act, parts.way), parts.north, change(), shut())); parts.clip.append(parts.map)
+    parts = { style: s.dashStyle, map: h('div.dmap'), clip: h('div.dclip'), car: h('div.car', { 'aria-hidden': 'true' }), north: h('button.north', { type: 'button', onclick: () => { if (parts.cam.free) { parts.cam.northUp(); return film() } const n = !data.settings.dashNorth; set({ dashNorth: n }); toast(n ? 'North is up' : 'The way you drive is up'); dashPaint() } }), centre: h('button.centre', { type: 'button', onclick: () => { parts.cam.recentre(); film() } }, icon('aim'), h('span', {}, 'Re-centre')), cam: new Camera(), face: mine && h('canvas.face', { role: 'img' }), turn: h('div.turn'), art: h('canvas', { role: 'img' }), tops: h('div.tops'), lamps: h('div.lit'), clock: h('b.num'), way: h('b.num'), act: h('div'), was: null }
+    box.replaceChildren(h('div.stage', {}, parts.clip, parts.art, parts.face, parts.tops, parts.turn, parts.lamps, h('span.osm', { translate: 'no' }, '© OpenStreetMap contributors'), h('div.foot', {}, parts.clock, parts.act, parts.way), parts.north, parts.centre, change(), shut())); parts.clip.append(parts.map, parts.car); fingers(parts.art, parts.cam, e => { const r = parts.art.getBoundingClientRect(), [x, y] = box.classList.contains('turned') ? [e.clientY - r.top, r.right - e.clientX] : [e.clientX - r.left, e.clientY - r.top], c = places(parts.art.clientWidth, parts.art.clientHeight).car; return [x - c[0], y - c[1]] }, film)
     parts.car.innerHTML = '<svg viewBox="0 0 40 40"><defs><radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="20" cy="20" r="58"><stop offset=".2" stop-color="#35d8ff" stop-opacity=".75"/><stop offset="1" stop-color="#35d8ff" stop-opacity="0"/></radialGradient></defs><path d="M20 20L-6-32A58 58 0 0 1 46-32z" fill="url(#beam)"/><circle cx="20" cy="20" r="19" fill="#35d8ff" opacity=".28"/><path d="M20 5l11 28-11-6-11 6z" fill="#fff" stroke="#0b63c9" stroke-width="2" stroke-linejoin="round"/></svg>'
     parts.north.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5l6 15H14z" fill="#ff5a5a"/><path d="M20 35l6-15H14z" fill="#e8ecf7"/></svg>'
-    parts.clip.style.display = parts.car.style.display = 'none'; parts.drop = () => { parts.L?.remove(); parts.L = null }
+    parts.clip.style.display = parts.north.style.display = 'none'; parts.drop = () => { parts.L?.remove(); parts.L = null }
     if (rec.status !== 'idle') wave.fill(rec.points, now)
   }
   const w = parts.art.clientWidth, H = parts.art.clientHeight, p = prepare(parts.art); if (!p) return
   const last = rec.points.length ? null : data.trips.find(t => t.points.length)?.points.at(-1), here = at.lat != null ? at : rec.points.at(-1) ?? last
-  if (parts.size !== w + 'x' + H) { parts.size = w + 'x' + H; const { map: [x, y, mw, mh], car: [cx, cy], round } = places(w, H), px = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v + 'px'])), side = 2 * Math.ceil(Math.hypot(Math.max(cx - x, x + mw - cx), Math.max(cy - y, y + mh - cy))); Object.assign(parts.clip.style, px({ left: x, top: y, width: mw, height: mh, borderRadius: round })); Object.assign(parts.car.style, px({ left: cx, top: cy })); Object.assign(parts.map.style, px({ left: cx - x - side / 2, top: cy - y - side / 2, width: side, height: side })); parts.L?.invalidateSize({ pan: false }) }
+  if (parts.size !== w + 'x' + H) { parts.size = w + 'x' + H; const { map: [x, y, mw, mh], car: [cx, cy], round } = places(w, H), px = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v + 'px'])), side = 2 * Math.ceil(Math.hypot(Math.max(cx - x, x + mw - cx), Math.max(cy - y, y + mh - cy))); Object.assign(parts.clip.style, px({ left: x, top: y, width: mw, height: mh, borderRadius: round })); parts.spot = [cx - x, cy - y]; Object.assign(parts.map.style, px({ left: cx - x - side / 2, top: cy - y - side / 2, width: side, height: side })); parts.L?.invalidateSize({ pan: false }); film() }
   if (here) {
     if (!parts.L) {
-      parts.clip.style.display = ''; const day = mine && document.documentElement.dataset.theme === 'light', m = parts.L = makeMap(parts.map, day ? null : tintedTiles(mine ? GREY : CAR)); parts.map.classList.remove('night'); m.attributionControl.remove(); for (const x of ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard']) m[x]?.disable()
-      m.setView([here.lat, here.lng], 16, { animate: false }); parts.lines = [[6, .45]].map(([weight, opacity]) => L.polyline([], { color: '#ff9a3d', weight, opacity, interactive: false }).addTo(m)); parts.ahead = [[16, .25], [6, 1]].map(([weight, opacity]) => L.polyline([], { color: mine ? '#2f6fed' : '#35d8ff', weight, opacity, interactive: false }).addTo(m)); parts.goal = L.circleMarker([0, 0], { radius: 8, color: '#fff', weight: 3, fillColor: '#d62839', fillOpacity: 1, interactive: false })
+      parts.clip.style.display = parts.north.style.display = ''; const day = mine && document.documentElement.dataset.theme === 'light', m = parts.L = makeMap(parts.map, day ? L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, updateWhenIdle: false }) : tintedTiles(mine ? GREY : CAR)); parts.map.classList.remove('night'); m.attributionControl.remove(); for (const x of ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard']) m[x]?.disable()
+      m.setView([here.lat, here.lng], 16, { animate: false }); parts.lines = [[6, .85]].map(([weight, opacity]) => L.polyline([], { color: '#ff9a3d', weight, opacity, interactive: false }).addTo(m)); parts.ahead = [[16, .25], [6, 1]].map(([weight, opacity]) => L.polyline([], { color: mine ? '#2f6fed' : '#35d8ff', weight, opacity, interactive: false }).addTo(m)); parts.goal = L.circleMarker([0, 0], { radius: 8, color: '#fff', weight: 3, fillColor: '#d62839', fillOpacity: 1, interactive: false })
     }
     const step = Math.max(1, Math.ceil(rec.points.length / 1500)), line = rec.points.filter((_, i) => i % step === 0).map(q => [q.lat, q.lng]); if (line.length) line.push([here.lat, here.lng])
     parts.lines.forEach(q => q.setLatLngs(line)); parts.car.style.display = last && at.lat == null ? 'none' : ''
-    // Standing still the GPS wanders, so the map only turns while we move
-    const north = s.dashNorth, head = at.heading ?? 0; if (north) parts.turned = turned(parts.turned, 0); else if (parts.turned == null || k >= 4 || parts.north0) parts.turned = turned(parts.turned, head); parts.north0 = north
-    parts.map.style.transform = `rotate(${-parts.turned}deg)`; parts.head = turned(parts.head, north ? head : 0); parts.car.firstChild.style.transform = `rotate(${parts.head}deg)`; parts.north.firstChild.style.transform = `rotate(${-parts.turned}deg)`; parts.north.setAttribute('aria-label', T(north ? 'North is up. Turn the map the way you drive' : 'The way you drive is up. Put north at the top')); parts.north.classList.toggle('on', north)
     const lead = guide.at && guide.arrived !== guide.plan?.at ? guide.at : null, to = guide.plan?.to; parts.ahead.forEach(q => q.setLatLngs(lead ? [[here.lat, here.lng], ...ways(lead.way, lead.along)] : [])); if (to) parts.goal.setLatLng([to.lat, to.lng]).addTo(parts.L); else parts.goal.remove()
     // Closer before a turn
-    const zoom = lead && lead.dist < 250 ? 17 : k > 85 ? 14.5 : k > 45 ? 15.5 : 16.5, m = parts.L, far = m.latLngToContainerPoint([here.lat, here.lng]).distanceTo(m.getSize().divideBy(2))
-    if (m.getZoom() !== zoom || far > 250) m.setView([here.lat, here.lng], zoom, { animate: false }); else if (far >= 1) m.panTo([here.lat, here.lng], { animate: true, duration: .95, easeLinearity: 1 })
+    parts.cam.fix(world(here.lat, here.lng), at.heading, k, s.dashNorth, lead && lead.dist < 250 ? 17 : k > 85 ? 14.5 : k > 45 ? 15.5 : 16.5); film()
   }
   if (on) wave.add(now, k); const l = wave.list.filter(q => q.t > now - 120000), avg = l.reduce((a, q) => a + q.v, 0) / (l.length || 1)
   const ids = [...s.stats.filter(i => !['clock', 'fuel', 'range', 'heading'].includes(i)), 'distance', 'time', 'avg', 'max'].filter((i, n, a) => a.indexOf(i) === n).slice(0, 4)
