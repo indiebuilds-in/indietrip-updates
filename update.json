@@ -1,7 +1,7 @@
 {
-  "versionCode": 27,
-  "versionName": "1.16.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.16.0-direct.apk",
-  "sha256": "c46cdf33eaa5b23ef3f3dfb69590a97d6d3139ea64b0f8651f26bbafbc46a2c6",
-  "notes": "The dashboard map now moves with your fingers: drag it, pinch to zoom, turn it with two fingers, or tap twice to zoom in. Tap Re-centre and it follows you again. It moves and turns smoothly, and road names are much sharper. The Live map has a button that shows your own location."
+  "versionCode": 28,
+  "versionName": "1.17.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.17.0-direct.apk",
+  "sha256": "f5ab1099b5a1031e308c062cd3f963d44cf559bf8439cc48c84b3341a94c48a6",
+  "notes": "The dashboard now fills the whole screen. The outline is gone, the map reaches every edge, and both dials are bigger and evenly placed, also on phones with a camera on one side."
 }
