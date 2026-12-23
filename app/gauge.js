@@ -1,10 +1,11 @@
-// The twelve speedometer faces and the charts, drawn on canvas.
+// The speedometer faces and the charts, drawn on canvas.
 import { U } from './core.js'
-export const FACES = [['analog', 'Dial'], ['digital', 'Digital'], ['needle', 'Needle'], ['led', 'LED'], ['halo', 'Halo'], ['tape', 'Tape'], ['half', 'Half moon'], ['bars', 'Rising bars'], ['column', 'Column'], ['orbit', 'Orbit'], ['seven', 'LCD'], ['grid', 'Grid']]
+export const FACES = [['analog', 'Dial'], ['digital', 'Digital'], ['needle', 'Needle'], ['led', 'LED'], ['halo', 'Halo'], ['tape', 'Tape'], ['half', 'Half moon'], ['bars', 'Rising bars'], ['column', 'Column'], ['orbit', 'Orbit'], ['seven', 'LCD'], ['grid', 'Grid'],
+  ['sport', 'Sport'], ['cockpit', 'Cockpit'], ['lounge', 'Lounge'], ['track', 'Track'], ['classic', 'Classic'], ['volt', 'Volt']]
 const STROKES = ['1110111', '0010010', '1011101', '1011011', '0111010', '1101011', '1101111', '1010010', '1111111', '1111011']
 export function colors() {
   const s = getComputedStyle(document.documentElement), g = n => s.getPropertyValue('--' + n).trim()
-  const c = {}; for (const n of ['bg', 'surface', 'surface2', 'border', 'text', 'muted', 'faint', 'accent', 'red', 'amber', 'green']) c[n] = g(n)
+  const c = {}; for (const n of ['bg', 'surface', 'surface2', 'border', 'text', 'muted', 'faint', 'accent', 'red', 'amber', 'green', 'silver']) c[n] = g(n)
   c.fills = [1, 2, 3, 4].map(i => g('f' + i)); c.texts = [c.green, c.accent, c.amber, c.red]; return c
 }
 /** Sizes the canvas to its box and returns a context in CSS pixels, or null while it is hidden. */
@@ -21,8 +22,9 @@ export const TINTS = { auto: ['By speed'], blue: ['Blue', '#5aa2ff', '#1f63d6'],
 export const tint = s => TINTS[s.gaugeColor]?.[document.documentElement.dataset.theme === 'light' ? 2 : 1]
 export const gaugeMax = (s, type) => { if (s.gaugeMaxKmh) return Math.max(20, Math.round(U.speed(s.gaugeMaxKmh, s) / 20) * 20); const m = { bicycle: 60, truck: 160 }[type] ?? 220; return U.metric(s) ? m : { 60: 40, 160: 100, 220: 140 }[m] }
 
+export const ratioOf = k => ['digital', 'tape', 'half', 'bars', 'seven', 'grid', 'volt'].includes(k) ? 1.6 : 1.08
 export function drawFace(cv, style, kmh, s, type, live, ratio) {
-  const p = prepare(cv, ratio ?? ({ digital: 1.7, tape: 1.7, needle: 1.25, halo: 1.25, half: 1.7, bars: 1.7, seven: 1.7, grid: 1.7, column: 1.32, orbit: 1.25 }[style] ?? 1.32)); if (!p) return
+  const p = prepare(cv, ratio ?? ({ digital: 1.7, tape: 1.7, needle: 1.25, halo: 1.25, half: 1.7, bars: 1.7, seven: 1.7, grid: 1.7, column: 1.32, orbit: 1.25, sport: 1.25, cockpit: 1.25, lounge: 1.25, track: 1.25, classic: 1.25, volt: 1.7 }[style] ?? 1.32)); if (!p) return
   const { x, w, h } = p, c = colors(), own = tint(s); if (own) { c.fills = [own, own, own, c.fills[3]]; c.texts = [own, own, own, c.red] }
   const v = U.speed(kmh, s), max = gaugeMax(s, type), z = U.zone(kmh, s.speedLimitKmh)
   const limit = s.alertsOn ? U.speed(s.speedLimitKmh, s) : null, step = max <= 60 ? 10 : max <= 240 ? 20 : 40, frac = Math.min(1, Math.max(0, v / max))
@@ -36,6 +38,9 @@ export function drawFace(cv, style, kmh, s, type, live, ratio) {
   const block = (a, b, bw, bh, r, col, edge) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, bw, bh, r) : x.rect(a, b, bw, bh); x.fillStyle = col; x.fill(); if (edge) { x.strokeStyle = edge; x.lineWidth = 1.5; x.stroke() } }
   const open = style === 'analog' || style === 'led' // these two leave a gap at the bottom
   const d = open ? Math.min(w - 12, (h - 12) / .88) : Math.min(w, h) - 12, cx = w / 2, cy = h / 2 + (open ? d * .06 : 0), ang = a => A0 + SW * a / max
+  // Polished metal, and a hand that turns around the middle
+  const metal = (a, b) => { if (!x.createConicGradient) return c.silver; const g = x.createConicGradient(0, a, b); [c.silver, c.faint, c.silver, c.border, c.silver, c.faint, c.silver].forEach((k, i) => g.addColorStop(i / 6, k)); return g }
+  const hand = (a, b, deg, r, back, tip, thick, thin, col) => { x.save(); x.translate(a, b); x.rotate(rad(deg)); x.beginPath(); x.moveTo(-r * back, -thick); x.lineTo(r * tip, -thin); x.lineTo(r * tip, thin); x.lineTo(-r * back, thick); x.closePath(); x.fillStyle = col; x.fill(); x.restore() }
   if (style === 'digital') {
     const px = Math.min(w * .5, h * .75); text(num, cx, h * .46, px * K, live ? c.texts[z] : c.faint, true); text(unit, cx, h * .9, px * .14, c.muted)
   } else if (style === 'needle') {
@@ -94,6 +99,50 @@ export function drawFace(cv, style, kmh, s, type, live, ratio) {
     for (let i = 0; i < cols * rows; i++) { const col = Math.floor(i / rows), row = rows - 1 - i % rows; block(col * cell + cell * .12, top + row * cell + cell * .12, cell * .76, cell * .76, cell * .18, lit(i, cols * rows) ? zoneAt((col + .5) / cols) : c.border) }
     if (lim) line([w * lim / max, top - cell * .5], [w * lim / max, top - cell * .1], c.red, w * .009, 'round')
     text(num, cx, h * .24, Math.min(h * .45, w * .32) * K, live ? c.texts[z] : c.faint, true); text(unit, cx, h * .52, h * .08, c.muted)
+  } else if (style === 'sport') {
+    const pts = [[.27, .95], [.05, .66], [.13, .27], [.36, .06], [.64, .06], [.87, .27], [.95, .66], [.73, .95]], ox = cx - d / 2, oy = h / 2 - d / 2, at2 = k => pts.map(([a, b]) => [ox + d * (.5 + (a - .5) * k), oy + d * (.52 + (b - .52) * k)])
+    const legs = l => l.slice(1).map((q, i) => Math.hypot(q[0] - l[i][0], q[1] - l[i][1])), way = at2(.95), len = legs(way).reduce((a, b) => a + b, 0)
+    const run = (l, col, lw, a = 0, b = 1) => { x.beginPath(); l.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.strokeStyle = col; x.lineWidth = lw; x.lineCap = 'butt'; x.lineJoin = 'miter'; if (a > 0 || b < 1) x.setLineDash([0, len * a, len * (b - a), len * 2]); x.stroke(); x.setLineDash([]) }
+    const spotAt = (l, f) => { const g = legs(l); let r = f * g.reduce((a, b) => a + b, 0); for (let i = 0; i < g.length; i++) { if (r <= g[i] || i === g.length - 1) { const k = r / g[i]; return [l[i][0] + (l[i + 1][0] - l[i][0]) * k, l[i][1] + (l[i + 1][1] - l[i][1]) * k] } r -= g[i] } }
+    x.globalAlpha = .5; run(at2(1.03), c.faint, d * .005); x.globalAlpha = 1; run(way, c.border, d * .05)
+    if (lim) { x.globalAlpha = .3; run(way, c.fills[3], d * .05, lim / max); x.globalAlpha = 1 }
+    if (live && frac > .004) { x.globalAlpha = .18; run(way, fill, d * .09, 0, frac); x.globalAlpha = 1; run(way, fill, d * .05, 0, frac); run(way, c.text, d * .085, Math.max(0, frac - .008), Math.min(1, frac + .008)) }
+    const inner = at2(.8); for (let i = 0; i <= max; i += step) text(String(i), ...spotAt(inner, i / max), d * .048, live && i <= v ? c.text : c.muted, true)
+    text(num, cx, oy + d * .47, d * .28 * K, numC, true); text(unit, cx, oy + d * .65, d * .055, c.muted)
+  } else if (style === 'cockpit') {
+    const r = d * .47, y = h / 2 + d * .03, a1 = A0 + SW * frac
+    if (live && frac > 0) { const sw = SW * frac, tr = Math.min(sw, 80), n = 20; for (let i = 0; i < n; i++) { x.globalAlpha = .34 * (i + 1) / n; arc(cx, y, r * .8, a1 - tr + tr * i / n, tr / n + .3, fill, r * .4, 'butt') } x.globalAlpha = 1 }
+    arc(cx, y, r, A0, SW, c.faint, d * .006, 'butt'); if (lim) arc(cx, y, r, ang(lim), SW - SW * lim / max, c.fills[3], d * .02, 'butt')
+    for (let k = 0; k * step / 10 <= max; k++) { const a = ang(k * step / 10), big = k % 10 === 0; line(at(cx, y, r * (big ? .9 : k % 5 ? .955 : .93), a), at(cx, y, r * .985, a), big ? c.text : c.faint, d * (big ? .008 : .0035)); if (big) text(String(k / 10 * step), ...at(cx, y, r * .8, a), d * .052, c.text) }
+    if (live) line(at(cx, y, r * .6, a1), at(cx, y, r, a1), fill, d * .014, 'round')
+    const g = x.createRadialGradient(cx, y, 0, cx, y, r * .58); g.addColorStop(0, c.surface2); g.addColorStop(1, c.surface); dot([cx, y], r * .58, g); arc(cx, y, r * .58, 0, 360, c.border, d * .006)
+    text(num, cx, y - d * .015, d * .23 * K, numC, true); text(unit, cx, y + d * .14, d * .05, c.muted)
+  } else if (style === 'lounge') {
+    const r = d * .48, y = h / 2, a1 = A0 + SW * frac, g = x.createRadialGradient(cx, y, 0, cx, y, r); g.addColorStop(0, c.surface); g.addColorStop(1, c.surface2); dot([cx, y], r, g)
+    arc(cx, y, r * .985, 0, 360, metal(cx, y), d * .018); arc(cx, y, r * .47, 0, 360, metal(cx, y), d * .009); arc(cx, y, r * .89, A0, SW, c.border, d * .014)
+    if (live && frac > 0) { x.globalAlpha = .2; arc(cx, y, r * .89, A0, SW * frac, fill, d * .045); x.globalAlpha = 1; arc(cx, y, r * .89, A0, SW * frac, fill, d * .014) }
+    for (let i = 0; i <= max; i += step) { dot(at(cx, y, r * .8, ang(i)), d * .006, c.text); text(String(i), ...at(cx, y, r * .67, ang(i)), d * .05, c.muted) }
+    if (lim) dot(at(cx, y, r * .89, ang(lim)), d * .012, c.red); line(at(cx, y, r * .5, a1), at(cx, y, r * .86, a1), live ? fill : c.faint, d * .011, 'round')
+    text(num, cx, y - d * .012, d * .18 * K, numC, true); text(unit, cx, y + d * .1, d * .042, c.muted)
+  } else if (style === 'track') {
+    const r = d * .48, y = h / 2, ink = '#101214', plate = live ? fill : c.faint, F = 120, S = 255, turn = a => F + S * a / max
+    dot([cx, y], r, '#1b1f23'); arc(cx, y, r * .985, 0, 360, metal(cx, y), d * .014); dot([cx, y], r * .93, plate)
+    for (let i = 0; i <= max; i += step / 4) { const big = i % step === 0, a = turn(i); line(at(cx, y, r * (big ? .76 : .82), a), at(cx, y, r * .89, a), ink, d * (big ? .016 : .006)); if (big) text(String(i), ...at(cx, y, r * .63, a), d * .06, ink, true) }
+    if (lim) { const q = at(cx, y, r * .915, turn(lim)); dot(q, d * .024, ink); dot(q, d * .018, '#fff'); dot(q, d * .012, '#d5281e') }
+    hand(cx, y, F + S * frac, r, .2, .82, d * .017, d * .004, ink); dot([cx, y], d * .05, ink); dot([cx, y], d * .014, plate)
+    const bw = d * .25, bh = d * .14, bx = cx + r * .16, by = y + r * .42; block(bx, by, bw, bh, d * .02, ink); text(num, bx + bw / 2, by + bh * .42, d * .1 * K, '#fff', true); text(unit, bx + bw / 2, by + bh * .84, d * .03, '#c4cacf')
+  } else if (style === 'classic') {
+    const r = d * .48, y = h / 2, ink = '#2b2620', soft = '#6b6153', g = x.createRadialGradient(cx, y, 0, cx, y, r * .91); g.addColorStop(0, '#fbf5e3'); g.addColorStop(1, '#eadfc2')
+    dot([cx, y], r, metal(cx, y)); dot([cx, y], r * .93, '#39342d'); dot([cx, y], r * .91, g); if (lim) arc(cx, y, r * .865, ang(lim), SW - SW * lim / max, '#b8322a', d * .02, 'butt'); arc(cx, y, r * .83, 0, 360, soft, d * .003)
+    for (let i = 0; i <= max; i += step / 4) { const big = i % step === 0, a = ang(i); line(at(cx, y, r * (big ? .74 : .78), a), at(cx, y, r * .83, a), ink, d * (big ? .012 : .004)); if (big) text(String(i), ...at(cx, y, r * .61, a), d * .057, ink, true) }
+    text(unit, cx, y - r * .27, d * .042, soft); const cw = d * .068, x0 = cx - num.length * cw / 2, y0 = y + r * .42; [...num].forEach((ch, i) => { x.fillStyle = ink; x.fillRect(x0 + i * cw + cw * .04, y0, cw * .92, d * .095); text(ch, x0 + (i + .5) * cw, y0 + d * .0475, d * .08, '#fbf5e3', true) })
+    hand(cx, y, A0 + SW * frac, r, .18, .76, d * .01, d * .002, live ? '#c2281f' : '#9a8f7d'); dot([cx, y], d * .036, metal(cx, y)); dot([cx, y], d * .012, ink)
+  } else if (style === 'volt') {
+    const y = h * .64, base = h * .86, g = x.createLinearGradient(0, y, 0, base), ty = h * .92, x0 = w * .03, tw = w * .94, t = h * .035
+    text(num, cx, h * .3, Math.min(h * .55, w * .38) * K, numC); text(unit, cx, h * .57, h * .08, c.muted)
+    x.save(); x.beginPath(); x.moveTo(cx - w * .06, y); x.lineTo(cx + w * .06, y); x.lineTo(cx + w * .3, base); x.lineTo(cx - w * .3, base); x.closePath(); g.addColorStop(0, 'transparent'); g.addColorStop(1, fill); x.globalAlpha = live ? .12 + .3 * frac : .06; x.fillStyle = g; x.fill(); x.restore()
+    for (const k of [-1, 1]) line([cx + k * w * .06, y], [cx + k * w * .3, base], c.faint, w * .004); line([x0, ty], [x0 + tw, ty], c.border, t, 'round')
+    if (live && frac > 0) { line([x0, ty], [x0 + tw * frac, ty], fill, t, 'round'); dot([x0 + tw * frac, ty], t * .95, c.text) } if (lim) { const q = x0 + tw * lim / max; line([q, ty - t * 1.6], [q, ty + t * 1.6], c.red, w * .007, 'round') }
   } else {
     const lw = d * .05, r = d / 2 - lw * .6; arc(cx, cy, r, A0, SW, c.border, lw); if (live && frac > 0) arc(cx, cy, r, A0, SW * frac, fill, lw)
     for (let i = 0; i <= max; i += step) { const a = ang(i); line(at(cx, cy, r - lw * 1.4, a), at(cx, cy, r - lw * .9, a), c.faint, d * .005); text(String(i), ...at(cx, cy, r - lw * 2.5, a), d * .048, c.muted) }

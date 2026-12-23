@@ -10,6 +10,8 @@ import { drawFace, colors } from './gauge.js'
 import { Sync } from './sync.js'
 import { Totals } from './totals.js'
 import { syncChanged } from './more.js'
+import * as dash from './dash.js'
+import { T, useLanguage } from './lang.js'
 
 const LIVE_URL = 'https://indiebuildstrip-default-rtdb.asia-southeast1.firebasedatabase.app'
 // Which Firebase project this is. Public names, not secrets.
@@ -21,13 +23,14 @@ export const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.
 
 // ------------------------------------------------------------------ small helpers
 export const $ = q => document.querySelector(q)
-/** Builds an element. Text always goes in as text, never as HTML. */
+const SAID = ['aria-label', 'title', 'placeholder', 'alt']
+/** Builds an element. Text always goes in as text, never as HTML, and in the user's language. */
 export function h(tag, props, ...kids) {
   const [name, ...cls] = tag.split('.'), e = document.createElement(name || 'div'); if (cls.length) e.className = cls.join(' ')
-  for (const [k, v] of Object.entries(props ?? {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'bg') e.style.background = v; else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v === true ? '' : v) }
-  e.append(...kids.flat(9).filter(k => k != null && k !== false)); return e
+  for (let [k, v] of Object.entries(props ?? {})) { if (v == null || v === false) continue; if (SAID.includes(k)) v = T(v); if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'bg') e.style.background = v; else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v === true ? '' : v) }
+  e.append(...kids.flat(9).filter(k => k != null && k !== false).map(T)); return e
 }
-const ICONS = { sync: '<path d="M5 11a7 7 0 0 1 12.500-3.500L20 10M20 5v5h-5M19 13a7 7 0 0 1-12.500 3.500L4 14M4 19v-5h5"/>', video: '<rect x="3" y="6" width="12" height="12" rx="2.500"/><path d="M15 11l6-3.500v9L15 13"/>', fuel: '<path d="M5 20V5h9v15M4 20h11M7.500 8h4v3h-4zM14 11h2.500v5.500a1.500 1.500 0 0 0 3 0V9L17 6.500"/>', road: '<path d="M4 18c4 0 4-5 8-5s4-6 8-6"/><circle cx="4" cy="18" r="1.500"/><circle cx="20" cy="7" r="1.500"/>', camera: '<path d="M4 8h4l1.500-2.500h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.200"/>', next: '<path d="M9 5l7 7-7 7"/>', more: '<path d="M12 6h.01M12 12h.01M12 18h.01" stroke-width="3"/>', check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', search: '<circle cx="11" cy="11" r="6"/><path d="M15.500 15.500L20 20"/>', star: '<path d="M12 4l2.400 5.200 5.600.600-4.200 3.800 1.200 5.600-5-2.900-5 2.900 1.200-5.600L4 9.800l5.600-.600z"/>', tag: '<path d="M4 5v6l8.500 8.500 6.500-6.500L10.500 4.500H4.500z"/><path d="M8 8.500h.01" stroke-width="3"/>', compare: '<path d="M4 9h13l-3-3M20 15H7l3 3"/>', bin: '<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/>', open: '<path d="M4 19V6h5l2 2h9v11z"/>', note: '<path d="M6 4h9l4 4v12H6zM9 11h6M9 15h6"/>', cut: '<circle cx="7" cy="7" r="2.500"/><circle cx="7" cy="17" r="2.500"/><path d="M9 8.500L20 17M9 15.500L20 7"/>', picture: '<path d="M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17"/>', mark: '<path d="M7 4h10v16l-5-4-5 4z"/>', city: '<path d="M4 20V10h6V5h6v15M16 11h4v9M3 20h18M7 13h.01M7 16h.01M13 9h.01M13 13h.01"/>', cup: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.500c0 3 1.500 4.500 4 5M16 6h3.500c0 3-1.500 4.500-4 5M12 14v4M8.500 20h7"/>', clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>', trend: '<path d="M4 17l5.500-5.500 3.500 3.500L20 8M15 8h5v5"/>', hill: '<path d="M3 19l6-10 4 6 2.500-3.500L21 19z"/>', fire: '<path d="M12 3c1 4 5.500 5.500 5.500 11a5.500 5.500 0 0 1-11 0c0-2.500 1.500-3.500 2-5.500 1.500.500 2 1.500 2.500 2.500C12 8.500 11 6 12 3z"/>', leaf: '<path d="M5 19c0-9 5-14 14-14 0 9-4 14-11 13M5 19l8-8"/>', sun: '<circle cx="12" cy="12" r="3.500"/><path d="M12 4v1.500M12 18.500V20M4 12h1.500M18.500 12H20M6.500 6.500l1 1M16.500 16.500l1 1M17.500 6.500l-1 1M7.500 16.500l-1 1"/>', day: '<path d="M5 6h14v14H5zM5 10h14M9 4v3M15 4v3"/>', tool: '<path d="M14 7a4 4 0 0 1 5-3l-2.500 2.500 1 1L20 5a4 4 0 0 1-5.500 5.500L7 18.500a1.800 1.800 0 0 1-2.500-2.500L12.500 9"/>', rule: '<path d="M11 4l1.700 5.300L18 11l-5.300 1.700L11 18l-1.700-5.300L4 11l5.300-1.700zM18.500 15v5M16 17.500h5"/>', bell: '<path d="M12 4l9 15H3zM12 10v4M12 16.500h.01"/>', lock: '<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>', box: '<path d="M4 6h16v4H4zM5 10v9h14v-9M10 14h4"/>', ask: '<circle cx="12" cy="12" r="8"/><path d="M9.800 9.700a2.300 2.300 0 1 1 3.200 2.300c-.700.300-1 .800-1 1.500M12 16.500h.01"/>', speedo: '<path d="M5 18a9 9 0 1 1 14 0M12 14l4-5"/>', trips: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>', live: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M16 5.200a3 3 0 0 1 0 5.600M18 14c2 .8 3 2.500 3 5"/>', garage: '<path d="M4 16v-3l2-5.500h12l2 5.500v3zM4 13h16M6 16v2.500M18 16v2.500"/>', stats: '<path d="M6 20v-7M12 20V5M18 20v-10"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', invite: '<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M19 7v6M16 10h6"/>', leave: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>', way: '<path d="M12 3l9 9-9 9-9-9zM9 14v-3h6M13 9l2 2-2 2"/>', fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>', loud: '<path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', share: '<path d="M12 15V4M8 7.500L12 4l4 3.500M5 12v8h14v-8"/>', sos: '<path d="M12 3.500l9.500 16.500h-19zM12 10v4.500M12 17v.500"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', moon: '<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>' }
+const ICONS = { turn: '<rect x="3" y="9" width="18" height="10" rx="2.500"/><path d="M8 5h7a3 3 0 0 1 3 1.500M8 5l2-2M8 5l2 2"/>', nogps: '<path d="M12 21s6-5.500 6-10.500A6 6 0 0 0 8 6.200M6.200 9c-.900 5 5.800 12 5.800 12M4 4l16 16"/>', rec: '<circle cx="12" cy="12" r="6"/>', wide: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', sync: '<path d="M5 11a7 7 0 0 1 12.500-3.500L20 10M20 5v5h-5M19 13a7 7 0 0 1-12.500 3.500L4 14M4 19v-5h5"/>', video: '<rect x="3" y="6" width="12" height="12" rx="2.500"/><path d="M15 11l6-3.500v9L15 13"/>', fuel: '<path d="M5 20V5h9v15M4 20h11M7.500 8h4v3h-4zM14 11h2.500v5.500a1.500 1.500 0 0 0 3 0V9L17 6.500"/>', road: '<path d="M4 18c4 0 4-5 8-5s4-6 8-6"/><circle cx="4" cy="18" r="1.500"/><circle cx="20" cy="7" r="1.500"/>', camera: '<path d="M4 8h4l1.500-2.500h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.200"/>', next: '<path d="M9 5l7 7-7 7"/>', more: '<path d="M12 6h.01M12 12h.01M12 18h.01" stroke-width="3"/>', check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', search: '<circle cx="11" cy="11" r="6"/><path d="M15.500 15.500L20 20"/>', star: '<path d="M12 4l2.400 5.200 5.600.600-4.200 3.800 1.200 5.600-5-2.900-5 2.900 1.200-5.600L4 9.800l5.600-.600z"/>', tag: '<path d="M4 5v6l8.500 8.500 6.500-6.500L10.500 4.500H4.500z"/><path d="M8 8.500h.01" stroke-width="3"/>', compare: '<path d="M4 9h13l-3-3M20 15H7l3 3"/>', bin: '<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/>', open: '<path d="M4 19V6h5l2 2h9v11z"/>', note: '<path d="M6 4h9l4 4v12H6zM9 11h6M9 15h6"/>', cut: '<circle cx="7" cy="7" r="2.500"/><circle cx="7" cy="17" r="2.500"/><path d="M9 8.500L20 17M9 15.500L20 7"/>', picture: '<path d="M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17"/>', mark: '<path d="M7 4h10v16l-5-4-5 4z"/>', city: '<path d="M4 20V10h6V5h6v15M16 11h4v9M3 20h18M7 13h.01M7 16h.01M13 9h.01M13 13h.01"/>', cup: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.500c0 3 1.500 4.500 4 5M16 6h3.500c0 3-1.500 4.500-4 5M12 14v4M8.500 20h7"/>', clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>', trend: '<path d="M4 17l5.500-5.500 3.500 3.500L20 8M15 8h5v5"/>', hill: '<path d="M3 19l6-10 4 6 2.500-3.500L21 19z"/>', fire: '<path d="M12 3c1 4 5.500 5.500 5.500 11a5.500 5.500 0 0 1-11 0c0-2.500 1.500-3.500 2-5.500 1.500.500 2 1.500 2.500 2.500C12 8.500 11 6 12 3z"/>', leaf: '<path d="M5 19c0-9 5-14 14-14 0 9-4 14-11 13M5 19l8-8"/>', sun: '<circle cx="12" cy="12" r="3.500"/><path d="M12 4v1.500M12 18.500V20M4 12h1.500M18.500 12H20M6.500 6.500l1 1M16.500 16.500l1 1M17.500 6.500l-1 1M7.500 16.500l-1 1"/>', day: '<path d="M5 6h14v14H5zM5 10h14M9 4v3M15 4v3"/>', tool: '<path d="M14 7a4 4 0 0 1 5-3l-2.500 2.500 1 1L20 5a4 4 0 0 1-5.500 5.500L7 18.500a1.800 1.800 0 0 1-2.500-2.500L12.500 9"/>', rule: '<path d="M11 4l1.700 5.300L18 11l-5.300 1.700L11 18l-1.700-5.300L4 11l5.300-1.700zM18.500 15v5M16 17.500h5"/>', bell: '<path d="M12 4l9 15H3zM12 10v4M12 16.500h.01"/>', lock: '<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>', box: '<path d="M4 6h16v4H4zM5 10v9h14v-9M10 14h4"/>', ask: '<circle cx="12" cy="12" r="8"/><path d="M9.800 9.700a2.300 2.300 0 1 1 3.200 2.300c-.700.300-1 .800-1 1.500M12 16.500h.01"/>', speedo: '<path d="M5 18a9 9 0 1 1 14 0M12 14l4-5"/>', trips: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>', live: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M16 5.200a3 3 0 0 1 0 5.600M18 14c2 .8 3 2.500 3 5"/>', garage: '<path d="M4 16v-3l2-5.500h12l2 5.500v3zM4 13h16M6 16v2.500M18 16v2.500"/>', stats: '<path d="M6 20v-7M12 20V5M18 20v-10"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', invite: '<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M19 7v6M16 10h6"/>', leave: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>', way: '<path d="M12 3l9 9-9 9-9-9zM9 14v-3h6M13 9l2 2-2 2"/>', fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>', loud: '<path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>', share: '<path d="M12 15V4M8 7.500L12 4l4 3.500M5 12v8h14v-8"/>', sos: '<path d="M12 3.500l9.500 16.500h-19zM12 10v4.500M12 17v.500"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', moon: '<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>' }
 export const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`; return t.content.firstChild }
 export const btn = (label, act, cls = '', ic) => h('button.btn' + (cls ? '.' + cls.replace(/ /g, '.') : ''), { type: 'button', onclick: act }, ic && icon(ic), label)
 export const iconBtn = (n, label, act) => h('button.icon', { type: 'button', 'aria-label': label, title: label, onclick: act }, icon(n))
@@ -36,14 +39,14 @@ export const stat = (l, v, u, col) => { const b = h('b', {}, v, u && h('small', 
 export const toggle = (t, sub, on, set) => h('label.set', {}, h('span.grow', {}, t, sub && h('div.sub', {}, sub)), h('input.switch', { type: 'checkbox', role: 'switch', checked: on, onchange: e => set(e.target.checked) }))
 export const head = (t, sub, back) => h('div.row', {}, back && iconBtn('back', 'Back', back), h('div.grow', {}, h('h1', {}, t), h('p.sub', {}, sub)))
 export const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
-let toastT; export const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 5500) }
+let toastT; export const toast = m => { const t = $('#toast'); t.textContent = T(m); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 5500) }
 $('#toast').onclick = e => e.currentTarget.classList.remove('on')
 export const field = (label, props, get) => { const i = h('input', { autocomplete: 'off', ...props }); get?.push(i); return h('label.field', {}, label, i) }
 
 export function sheet(title, body, { ok = 'Save', cancel = 'Cancel', save, del, delLabel = 'Delete', stop, only } = {}) {
   const close = () => { d.close(); d.remove() }
   const err = h('p.red.small', { hidden: true })
-  const d = h('dialog', { 'aria-label': title }, h('form.stack', { method: 'dialog', onsubmit: e => { e.preventDefault(); const m = save?.(); if (typeof m === 'string') { err.textContent = m; err.hidden = false } else close() } },
+  const d = h('dialog', { 'aria-label': title }, h('form.stack', { method: 'dialog', onsubmit: e => { e.preventDefault(); const m = save?.(); if (typeof m === 'string') { err.textContent = T(m); err.hidden = false } else close() } },
     h('h2', {}, title), body, err,
     h('div.row', {}, !only && btn(cancel, close), save && h('button.btn.' + (stop ? 'stop' : 'main'), { type: 'submit' }, ok)), del && btn(delLabel, () => { del(); close() }, 'danger')))
   d.addEventListener('cancel', e => { e.preventDefault(); close() }); document.body.append(d); d.showModal(); return d
@@ -68,13 +71,21 @@ const DB = {
 }
 export let data = emptyData(); let savedTrips = new Map(), full = false
 const failed = () => { if (!full) { full = true; toast('This phone could not save. Free up some storage, then back up your data.') } }
+let spoken = null
+/** Loads the words when the language was changed, also by a backup. */
+const speak = async () => { if (spoken === data.settings.language) return; spoken = data.settings.language; await useLanguage(spoken); if (begun) { tabs(); draw() } }
 function persist() {
-  nameLater(); syncLater(); const { trips, ...rest } = data, sets = { data: rest }, now = new Map()
+  speak();   nameLater(); syncLater(); const { trips, ...rest } = data, sets = { data: rest }, now = new Map()
   for (const t of trips) { now.set(t.id, t); if (savedTrips.get(t.id) !== t) sets['trip:' + t.id] = t }
   const dels = [...savedTrips.keys()].filter(k => !now.has(k)).map(k => 'trip:' + k); savedTrips = now
   return DB.write(sets, dels).then(() => { full = false; return true }, failed)      // true once it is really stored
 }
 export const store = { data: () => data, update(fn) { fn(data); persist(); if (tab !== 'speedo') draw() } }
+/** Trip videos made on this phone. They lie next to the photos, so "Erase all data" takes them along. */
+export const films = {
+  all: () => new Promise((ok, no) => { const r = DB.db.transaction('kv').objectStore('kv').getAll(IDBKeyRange.bound('photo:video:', 'photo:video;', false, true)); r.onsuccess = () => ok(r.result.sort((a, b) => b.at - a.at)); r.onerror = () => no(r.error) }),
+  keep: f => { const n = id(); return DB.write({ ['photo:video:' + n]: { ...f, id: n, at: Date.now() } }) }, drop: n => DB.write({}, ['photo:video:' + n]),
+}
 /** Smaller copies of the pictures added to trips. They stay on this phone and are not part of backups. */
 export const photos = {
   urls: new Map(),
@@ -112,7 +123,7 @@ export const rec = new Recorder(store, on => {
 export let account = null, live = null, sync = null, totals = null; let walkie = null, alerts = null, help = []
 const rest = new Rest(haversine)
 /** Driven on the trip that is still being recorded: the odometer only gets it at the end. */
-const runKm = v => rec.status !== 'idle' && rec.vehicleId === v ? rec.distance / 1000 : 0
+export const runKm = v => rec.status !== 'idle' && rec.vehicleId === v ? rec.distance / 1000 : 0
 let pumps = null, fillAt = null
 function atPump(at) {
   const text = `You stopped at ${at.name || 'a petrol pump'} at ${U.time(at.at)}`, note = r => r?.getNotifications?.({ tag: 'pump' }).then(l => l.forEach(n => n.close())).catch(() => {})
@@ -190,7 +201,7 @@ function paintTalk(root = document) {
     const mine = a.mine === b.dataset.talk, on = a.hearing === b.dataset.talk; b.className = 'talk' + (mine ? a.ready ? ' mine' : ' wait' : on ? ' on' : '')
     b.replaceChildren(icon(on ? 'loud' : 'mic'), h('span.cut', {}, mine ? a.ready ? `Talk now… ${Math.floor((Date.now() - a.since) / 1000)} s` : 'Wait…' : on ? `${a.who} is talking` : 'Hold to talk' + (b.dataset.name && ' · ' + b.dataset.name)))
   })
-  root.querySelectorAll('[data-note]').forEach(p => { p.textContent = a.problem ?? (audio?.state === 'running' ? '' : 'Tap anywhere once, so your phone lets indieTrip play sound.') })
+  root.querySelectorAll('[data-note]').forEach(p => { p.textContent = T(a.problem ?? (audio?.state === 'running' ? '' : 'Tap anywhere once, so your phone lets indieTrip play sound.')) })
 }
 let redraw = false
 function walkieChanged() {
@@ -224,49 +235,48 @@ addEventListener('online', () => { nameLater(); syncLater(1500); live?.retry(); 
 const wantsLight = matchMedia('(prefers-color-scheme: light)')
 function theme() { const t = data.settings.theme, l = t === 'light' || (t !== 'dark' && wantsLight.matches); document.documentElement.dataset.theme = l ? 'light' : 'dark'; $('meta[name=theme-color]').content = l ? '#f3f4ef' : '#0c0e10' }
 wantsLight.addEventListener('change', () => { theme(); draw() })
-let tab = 'speedo', playing = false
+export let tab = 'speedo', playing = false
 export let tripId = null, sub = null      // sub: the page inside a tab
 export const TABS = [['speedo', 'Speedo'], ['trips', 'Trips'], ['live', 'Live'], ['garage', 'Garage'], ['stats', 'Stats'], ['settings', 'Settings']]
 function tabs() { $('#tabs').hidden = !account?.ready; $('#tabs').replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', 'aria-current': k === tab ? 'page' : null, onclick: () => go(k) }, h('span' + ((k === 'speedo' && rec.status !== 'idle') || (k === 'live' && live?.active) ? '.badge' : ''), {}, icon(k)), t))) }
 let leaveScreen = null
 export const open = page => { sub = page; $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
-export function go(k, trip = null, play = false) { leaveScreen?.(); leaveScreen = null; pages.leave(); tab = k; tripId = trip; sub = null; playing = play; tabs(); $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
-export function draw() { if (!account?.ready) { theme(); return loginScreen($('#view')) } if (walkie?.air.mine) { redraw = true; return } theme(); ({ speedo, trips, live: liveScreen, garage, stats: pages.statsScreen, settings })[tab]($('#view')) }
+export function go(k, trip = null, play = false) { if (k !== 'speedo') dash.dashSync(true); leaveScreen?.(); leaveScreen = null; pages.leave(); tab = k; tripId = trip; sub = null; playing = play; tabs(); $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
+export function draw() { if (!account?.ready) { theme(); return loginScreen($('#view')) } if (walkie?.air.mine) { redraw = true; return } theme(); ({ speedo, trips, live: liveScreen, garage, stats: pages.statsScreen, settings })[tab]($('#view')); dash.dashSync() }
 let sizing; addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(() => account?.ready && tab !== 'live' && !document.querySelector('dialog') && draw(), 150) })
 
 // ------------------------------------------------------------------ speedo
 let paint = () => {}
+export const gpsState = () => gps, startTrip = () => { if (gps === 'off' || gps === 'denied') startGps(); rec.start() }, saveTrip = () => { const t = rec.stop(); if (t) go('trips', t) }
 function speedo(root) {
   const s = data.settings, v = activeVehicle(data), idle = rec.status === 'idle'
-  const chip = h('span.chip'), strip = h('div.row.between'), way = h('button.way', { type: 'button', onclick: () => s.showCoords && rec.live.lat != null && pages.copyText(U.coords(rec.live.lat, rec.live.lng, s)) }), face = h('canvas', { role: 'img' }), info = h('div.grow'), grid = h('div.grid')
+  const chip = h('span.chip'), strip = h('div.row.between'), way = h('button.way', { type: 'button', onclick: () => s.showCoords && rec.live.lat != null && pages.copyText(U.coords(rec.live.lat, rec.live.lng, s)) }), face = h('canvas', { role: 'img' }), info = h('div.grow'), grid = h('div.grid' + (s.statsBig ? '.large' : ''))
   const askGps = () => { startGps(); draw() }
   const trouble = gps === 'denied' ? h('div.panel.stack', {}, h('b', {}, 'Location is blocked'), h('p.sub', {}, apple ? 'Open the iPhone Settings app → Privacy & Security → Location Services → Safari Websites, choose "While Using the App" and turn on Precise Location. Then come back and try again.' : 'Allow location for this site in your browser settings, then try again.'), btn('Try again', askGps, 'main'))
     : gps === 'none' ? h('div.panel', {}, 'This browser has no location service.')
     : gps === 'off' ? h('div.panel.stack', {}, h('b', {}, 'Turn on GPS'), h('p.sub', {}, 'indieTrip needs your location for the speedometer and to record trips. It stays on this phone unless you share it live.'), btn('Allow location', askGps, 'main')) : null
   const hint = apple && !standalone && !localStorage.hint && installHint()
-  const start = () => { if (gps === 'off' || gps === 'denied') startGps(); rec.start() }
   root.replaceChildren(...[
-    h('div.row', {}, h('h1.grow', {}, 'indieTrip'), chip, h('button.chip', { type: 'button', onclick: pickVehicle }, h('span.cut', {}, v?.name ?? 'No vehicle'))),
+    h('div.row', {}, h('h1.grow', {}, 'indieTrip'), iconBtn('turn', 'Landscape dashboard', dash.openDash), chip, h('button.chip', { type: 'button', onclick: pickVehicle }, h('span.cut', {}, v?.name ?? 'No vehicle'))),
     gps !== 'ok' && hint, trouble, strip, face, way,
     h('div.row', {}, h('button.sign' + (s.alertsOn ? '' : '.off'), { type: 'button', 'aria-label': 'Speed alerts ' + (s.alertsOn ? 'on' : 'off'), onclick: () => { set({ alertsOn: !s.alertsOn }); draw() } }, Math.round(U.speed(s.speedLimitKmh, s))), info),
-    h('div.row', {}, idle ? btn('Start trip', start, 'main big') : [rec.status === 'recording' ? btn('Pause', () => rec.pause(), 'big', 'pause') : btn('Resume', () => rec.resume(), 'main big', 'play'), btn('Stop & save', () => { const t = rec.stop(); if (t) go('trips', t) }, 'stop big')]), live?.circles.filter(c => c.talk).map(c => talkButton(c, true)), grid,
+    h('div.row', {}, idle ? btn('Start trip', startTrip, 'main big') : [rec.status === 'recording' ? btn('Pause', () => rec.pause(), 'big', 'pause') : btn('Resume', () => rec.resume(), 'main big', 'play'), btn('Stop & save', saveTrip, 'stop big')]), live?.circles.filter(c => c.talk).map(c => talkButton(c, true)), grid,
     h('p.sub', {}, 'Keep indieTrip open with the screen on. GPS stops when the phone is locked or you use another app.'), gps === 'ok' && hint,
   ].flat().filter(Boolean))
   root.querySelectorAll('.btn.big').forEach(b => { b.parentNode.style.marginTop = '14px' }); grid.nextSibling.style.marginTop = '12px'
   paint = () => {
     const s = data.settings, c = colors(), on = gps === 'ok', k = rec.live.kmh
-    chip.replaceChildren(h('i.dot.' + ({ ok: 'ok', wait: 'wait', denied: 'bad', none: 'bad' }[gps] ?? 'x')), on ? `±${Math.round(rec.live.acc ?? 0)} m` : { wait: 'Searching', denied: 'Blocked' }[gps] ?? 'GPS off')
+    chip.replaceChildren(h('i.dot.' + ({ ok: 'ok', wait: 'wait', denied: 'bad', none: 'bad' }[gps] ?? 'x')), on ? `±${Math.round(rec.live.acc ?? 0)} m` : T({ wait: 'Searching', denied: 'Blocked' }[gps] ?? 'GPS off'))
     const st = rec.status === 'recording' ? [h('b.red.small', {}, '● REC'), h('span.num.small', {}, U.dur(rec.elapsed())), rec.auto && h('span.tag.accent', {}, 'AUTO'), rec.parked >= 20 && h('span.small.amber', {}, `Parked ${U.dur(rec.parked)} / ${s.autoStopMinutes}:00`)]
       : rec.status === 'paused' ? [h('b.amber.small', {}, rec.restored ? 'Unfinished trip recovered' : 'Paused'), h('span.num.small', {}, U.dur(rec.elapsed()))]
       : [h('span.sub', {}, !s.autoStart ? 'Ready' : rec.pending > 0 ? `Drive detected… starting in ${Math.max(0, Math.round(15 - rec.pending))} s` : 'Auto-start above ' + U.spd(startAbove(s, v?.type), s))]
     strip.replaceChildren(h('div.row', {}, st.filter(Boolean)), h('span'))
     strip.style.minHeight = '40px'
-    drawFace(face, s.gaugeStyle, k, s, v?.type, on); face.setAttribute('aria-label', on ? U.spd(k, s) : 'No speed yet')
+    drawFace(face, s.gaugeStyle, k, s, v?.type, on); face.setAttribute('aria-label', T(on ? U.spd(k, s) : 'No speed yet'))
     const L = rec.live, facts = [s.showCompass && L.heading != null && `${U.compass(L.heading)} ${Math.round(L.heading) % 360}°`, s.showG && on && `${L.g < 0 ? '−' : '+'}${Math.abs(L.g ?? 0).toFixed(2)} g`, s.showCoords && L.lat != null && U.coords(L.lat, L.lng, s)].filter(Boolean); way.textContent = facts.join('  ·  '); way.hidden = !facts.length
     info.replaceChildren(...[rec.over ? h('b.red', {}, 'Over the limit') : h('div.sub', {}, s.alertsOn ? 'Alert above ' + U.spd(s.speedLimitKmh, s) : 'Speed alerts off. Tap the sign.'),
       rec.sprintT != null ? h('div.small.num.accent', {}, `Timing sprint… ${((rec.last.t - rec.sprintT) / 1000).toFixed(1)} s`) : rec.lastSprint && h('div.small.num', {}, `Last sprint ${rec.lastSprint.label}: ${rec.lastSprint.seconds.toFixed(2)} s`)].filter(Boolean))
-    grid.replaceChildren(stat('Distance', U.distVal(rec.distance, s).toFixed(2), U.distUnit(s)), stat('Time', U.dur(rec.elapsed())), stat('Avg', Math.round(U.speed(rec.moving > 0 ? rec.distance / rec.moving * 3.6 : 0, s)), U.speedUnit(s)),
-      stat('Max', Math.round(U.speed(rec.max, s)), U.speedUnit(s), c.texts[U.zone(rec.max, s.speedLimitKmh)]), stat('Altitude', ...(rec.live.alt == null ? ['—'] : U.alt(rec.live.alt, s).split(' '))), stat('Alerts', rec.viol.length, '', rec.viol.length ? c.red : null))
+    grid.replaceChildren(...dash.numbers(s.stats)); dash.dashPaint()
   }
   paint()
 }
@@ -327,10 +337,11 @@ function joinForm(mode, code = '') {
 function liveScreen(root) {
   if (!$('#livemap')) {
     const box = h('div.map', { id: 'livemap' }), list = h('div'); root.replaceChildren(head('Live', 'See each other on the map'), box, list)
-    const map = makeMap(box), marks = new Map(); let known = '', key = ''
+    const map = makeMap(box), marks = new Map(); let known = '', path = []
     const everyone = () => { const seen = new Map(); live.circles.forEach(c => (live.people[c.code] ?? []).forEach(p => p.lat != null && seen.set(p.id, p))); return [...seen.values()] }
-    const fit = () => { const pts = [...everyone().map(p => [p.lat, p.lng]), ...(live.here ? [[live.here.lat, live.here.lng]] : [])]; if (pts.length === 1) map.setView(pts[0], 15, { animate: false }); else if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(.25), { animate: false, maxZoom: 16 }) }
+    const fit = () => { const pts = [...everyone().map(p => [p.lat, p.lng]), ...(live.here ? [[live.here.lat, live.here.lng]] : []), ...path]; if (pts.length === 1) map.setView(pts[0], 15, { animate: false }); else if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(.25), { animate: false, maxZoom: 16 }) }
     box.append(fitButton(fit))
+    let way = null; liveScreen.route = () => { way?.remove(); way = null; path = []; const t = data.trips.find(x => x.id === dash.old.id); if (!t || t.points.length < 2) { dash.old.id = null; return } const ll = path = t.points.map(p => [p.lat, p.lng]), pin = (at, col) => L.circleMarker(at, { radius: 7, color: '#fff', weight: 2, fillColor: col, fillOpacity: 1 }); way = L.layerGroup([L.polyline(ll, { color: '#fff', weight: 8, opacity: .9 }), L.polyline(ll, { color: '#2f6fed', weight: 5 }), pin(ll[0], '#2bb673'), pin(ll.at(-1), '#0c0e10')]).addTo(map) }
     liveScreen.places = () => {
       const want = new Map(everyone().map(p => [p.id, [p.name, whoColor(p.id), p.lat, p.lng, Date.now() - p.at > STALE]])); if (live.here) want.set('me', ['You', '#0c0e10', live.here.lat, live.here.lng, false])
       for (const [k, m] of marks) if (!want.has(k)) { m.remove(); marks.delete(k) }
@@ -340,9 +351,9 @@ function liveScreen(root) {
     liveScreen.focus = p => { map.setView([p.lat, p.lng], 16); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }
     liveScreen.list = () => {
       if (walkie.air.mine) { redraw = true; return }
-      box.hidden = !live.circles.length; if (!box.hidden && box.dataset.was !== '1') { box.dataset.was = '1'; map.invalidateSize(); known = '' } liveScreen.places()
+      const shown = data.trips.find(t => t.id === dash.old.id); box.hidden = !live.circles.length && !shown; if (box.dataset.route !== (shown?.id ?? '')) { box.dataset.route = shown?.id ?? ''; map.invalidateSize(); liveScreen.route(); known = null } if (!box.hidden && box.dataset.was !== '1') { box.dataset.was = '1'; map.invalidateSize(); known = '' } liveScreen.places()
       const s = data.settings, now = Date.now()
-      list.replaceChildren(...[help.length > 0 && helpCards(), live.circles.length > 0 && !document.querySelector('dialog') && pushPanel(true), live.circles.length > 0 && h('div.row.gap', {}, btn('I need help', sosSheet, 'stop big', 'sos')), live.problem && h('div.note.warn', {}, live.problem), live.active && gps === 'denied' && h('div.note.warn', {}, 'Location is blocked, so others can\'t see you. Allow it on the Speedo tab.'),
+      list.replaceChildren(...[shown && h('div.row', {}, icon('road'), h('span.grow.cut', {}, pages.nameOf(shown)), h('button.accent', { type: 'button', onclick: () => { dash.old.id = null; liveScreen.list() } }, h('b', {}, 'Hide route'))), help.length > 0 && helpCards(), live.circles.length > 0 && !document.querySelector('dialog') && pushPanel(true), live.circles.length > 0 && h('div.row.gap', {}, btn('I need help', sosSheet, 'stop big', 'sos')), live.problem && h('div.note.warn', {}, live.problem), live.active && gps === 'denied' && h('div.note.warn', {}, 'Location is blocked, so others can\'t see you. Allow it on the Speedo tab.'),
         live.active && h('div.note', {}, 'Others see you move only while this app is open with the screen on. If you lock the phone, they see your last place until you come back.'),
         !live.circles.length && h('div.panel.stack', {}, h('b', {}, 'Travelling together?'), h('p.muted', {}, 'Start a group for one trip, or add friends you travel with often. You choose when they can see you. Works with Android and iPhone.')),
         live.circles.map(c => {
@@ -358,7 +369,7 @@ function liveScreen(root) {
             h('div', {}, h('span.label', {}, 'Share my location'), seg([[0, 'Off'], [1, '1 h'], [4, '4 h'], [8, '8 h'], [-1, 'On']], on ? c.hours : 0, v => { if (v) startGps(); live.share(c.code, v); keepAwake() }, 'Share my location'),
               h('p.small.' + (on ? 'accent' : 'muted'), {}, !on ? "They can't see you" : c.until >= FOREVER ? 'They can see you until you turn it off' : 'They can see you until ' + U.time(c.until)), on && !live.here && h('p.small.amber', {}, 'Waiting for GPS…')))
         }),
-        h('div.stack', {}, h('span'), btn('Start a group trip', () => joinForm('trip'), 'main', 'live'), h('div.row', {}, btn('Add a friend', () => joinForm('friend')), btn('Join with a code', () => joinForm('join')))),
+        h('div.stack', {}, h('span'), btn('Start a group trip', () => joinForm('trip'), 'main', 'live'), h('div.row', {}, btn('Add a friend', () => joinForm('friend')), btn('Join with a code', () => joinForm('join'))), !shown && data.trips.some(t => t.points.length > 1) && btn('Show the route of an old trip', () => dash.pickRoute(() => liveScreen.list()), 'plain', 'road')),
         h('div', {}, h('p.sub', {}, "Locations and speech are encrypted on your phone. The server that passes them on can't read them. Anyone who has the code can, so only send it to people you trust."))].flat().filter(Boolean))
       list.lastChild.style.marginTop = '14px'
     }
@@ -375,9 +386,10 @@ export const number = i => { const v = parseFloat(i.value.replace(',', '.')); re
 const NUM = { inputMode: 'decimal' }
 function garage(root) {
   const s = data.settings, v = activeVehicle(data), mine = k => data[k].filter(x => x.vehicleId === v?.id), km = x => U.metric(s) ? x : x * MI_, shown = x => Math.round(U.metric(s) ? x : x / MI_), MI_ = 1.609344
-  const editVehicle = o => { const nu = !o; o ??= { id: id(), name: '', type: 'car', plate: null, odometerKm: 0 }; const f = [], type = h('select', {}, [['car', 'Car'], ['motorcycle', 'Motorcycle'], ['bicycle', 'Bicycle'], ['truck', 'Truck']].map(([a, b]) => h('option', { value: a, selected: a === o.type }, b)))
-    sheet(nu ? 'Add vehicle' : 'Edit vehicle', h('div.stack', {}, field('Name', { value: o.name, maxLength: 40 }, f), h('label.field', {}, 'Type', type), field('Plate (optional)', { value: o.plate ?? '', maxLength: 20 }, f), field(`Odometer (${U.distUnit(s)})`, { ...NUM, value: o.odometerKm ? shown(o.odometerKm) : '' }, f)), {
-      save: () => store.update(d => { const odo = number(f[2]), n = { ...o, name: f[0].value.trim() || 'My vehicle', type: type.value, plate: f[1].value.trim() || null, odometerKm: odo == null ? 0 : odo === shown(o.odometerKm) ? o.odometerKm : km(odo) }; if (nu) { d.vehicles.push(n); d.settings.activeVehicleId = n.id } else d.vehicles = d.vehicles.map(x => x.id === o.id ? n : x) }),
+  const editVehicle = o => { const nu = !o; o ??= { id: id(), name: '', type: 'car', plate: null, odometerKm: 0, tankL: null, tankKg: null }; const gal = U.metric(s) ? 1 : 3.78541, tank = (i, was, per) => { const x = number(i); return !x ? null : was && Math.abs(x - +(was / per).toFixed(1)) < .001 ? was : x * per }, small = x => x ? String(+x.toFixed(1)) : ''; const f = [], type = h('select', {}, [['car', 'Car'], ['motorcycle', 'Motorcycle'], ['bicycle', 'Bicycle'], ['truck', 'Truck']].map(([a, b]) => h('option', { value: a, selected: a === o.type }, b)))
+    sheet(nu ? 'Add vehicle' : 'Edit vehicle', h('div.stack', {}, field('Name', { value: o.name, maxLength: 40 }, f), h('label.field', {}, 'Type', type), field('Plate (optional)', { value: o.plate ?? '', maxLength: 20 }, f), field(`Odometer (${U.distUnit(s)})`, { ...NUM, value: o.odometerKm ? shown(o.odometerKm) : '' }, f),
+      h('div.row.top', {}, field(`Fuel tank (${U.metric(s) ? 'L' : 'gal'})`, { ...NUM, value: small(o.tankL / gal) }, f), field('CNG cylinder (kg)', { ...NUM, value: small(o.tankKg) }, f)), h('p.sub', {}, 'Optional. With the tank size, indieTrip can work out how much fuel is left after a full fill-up.')), {
+      save: () => store.update(d => { const odo = number(f[2]), n = { ...o, name: f[0].value.trim() || 'My vehicle', type: type.value, plate: f[1].value.trim() || null, odometerKm: odo == null ? 0 : odo === shown(o.odometerKm) ? o.odometerKm : km(odo), tankL: tank(f[3], o.tankL, gal), tankKg: tank(f[4], o.tankKg, 1) }; if (nu) { d.vehicles.push(n); d.settings.activeVehicleId = n.id } else d.vehicles = d.vehicles.map(x => x.id === o.id ? n : x) }),
       del: !nu && data.vehicles.length > 1 ? () => confirmBox(`Delete ${o.name}?`, 'Its trips stay in your list.', 'Delete', () => store.update(d => { d.vehicles = d.vehicles.filter(x => x.id !== o.id); d.docs = d.docs.filter(x => x.vehicleId !== o.id); d.settings.activeVehicleId = d.vehicles[0].id })) : null }) }
   const put = (k, nu, n) => d => { d[k] = nu ? [...d[k], n] : d[k].map(x => x.id === n.id ? n : x) }, drop = (k, o) => () => store.update(d => { d[k] = d[k].filter(x => x.id !== o.id) })
   /** `at`: a stop at a petrol pump. */
@@ -386,7 +398,7 @@ function garage(root) {
     o ??= { id: id(), vehicleId: v.id, date: at?.at ?? Date.now(), odometerKm: v.odometerKm + run, liters: 0, totalCost: 0, full: true, station: at?.name || null, fuelType: at?.cng ? 'CNG' : before?.fuelType ?? null, paidWith: before?.paidWith ?? null }
     let fullTank = o.full
     const parts = [field('Date', { type: 'date', value: day(o.date) }, f), field(`Odometer (${U.distUnit(s)})`, { ...NUM, value: shown(o.odometerKm) }, f), field('Litres', { ...NUM, value: o.liters || '' }, f), field(`Total (${s.currency})`, { ...NUM, value: o.totalCost || '' }, f), pages.suggest('Station (optional)', o.station, [...mine('fuel').sort((a, b) => b.date - a.date).map(x => x.station), ...pages.usual('station')], f, { maxLength: 40 }), pages.suggest('Fuel (optional)', o.fuelType, pages.usual('fuel'), f), pages.suggest('Paid with (optional)', o.paidWith, pages.usual('pay'), f)]
-    const each = h('p.sub', { hidden: true }), words = () => { const kg = isKg(f[5].value), l = number(f[2]), c = number(f[3]); parts[2].firstChild.textContent = kg ? 'Kilograms' : 'Litres'; each.hidden = !(l > 0 && c > 0); each.textContent = each.hidden ? '' : `${U.money(c / l, { ...s, currencyDecimals: 2 })} per ${kg ? 'kg' : 'litre'}` }
+    const each = h('p.sub', { hidden: true }), words = () => { const kg = isKg(f[5].value), l = number(f[2]), c = number(f[3]); parts[2].firstChild.textContent = T(kg ? 'Kilograms' : 'Litres'); each.hidden = !(l > 0 && c > 0); each.textContent = each.hidden ? '' : `${U.money(c / l, { ...s, currencyDecimals: 2 })} per ${kg ? 'kg' : 'litre'}` }
     const [date, odo, litres, total, station, fuelType, paid] = parts, body = h('div.stack', { oninput: words, onclick: () => setTimeout(words) }, date, odo, fuelType, litres, total, each, station, paid, toggle('Filled to full', 'Needed for accurate mileage', fullTank, x => { fullTank = x })); words()
     sheet(nu ? 'Log fill-up' : 'Edit fill-up', body, {
       save: () => { const l = number(f[2]), odo = number(f[1]); if (!l) return isKg(f[5].value) ? 'Enter how many kilograms you filled.' : 'Enter how many litres you filled.'; if (odo == null) return 'Enter the odometer reading.'; store.update(d => { const k = odo === shown(o.odometerKm) ? o.odometerKm : km(odo); put('fuel', nu, { ...o, date: fromDay(f[0].value, o.date), odometerKm: k, liters: l, totalCost: number(f[3]) ?? 0, full: fullTank, station: f[4].value.trim() || null, fuelType: f[5].value.trim() || null, paidWith: f[6].value.trim() || null })(d); const c = d.vehicles.find(x => x.id === v.id); if (k - run > c.odometerKm) c.odometerKm = k - run }) }, del: nu ? null : drop('fuel', o) })
@@ -419,7 +431,7 @@ function garage(root) {
 // ------------------------------------------------------------------ settings
 function settings(root) {
   const s = data.settings, v = activeVehicle(data), mi = !U.metric(s), up = p => { set(p); draw() }
-  const slide = (title, val, lo, hi, presets, save) => { const t = h('b', {}, `${title}: ${Math.round(val)} ${U.speedUnit(s)}`); return h('div', {}, t, h('input', { type: 'range', min: lo, max: hi, value: Math.round(val), 'aria-label': title, oninput: e => { t.textContent = `${title}: ${e.target.value} ${U.speedUnit(s)}` }, onchange: e => save(U.toKmh(+e.target.value, s)) }), seg(presets.map(p => [p, String(p)]), Math.round(val), p => save(U.toKmh(p, s)), title)) }
+  const slide = (title, val, lo, hi, presets, save) => { const t = h('b', {}, `${title}: ${Math.round(val)} ${U.speedUnit(s)}`); return h('div', {}, t, h('input', { type: 'range', min: lo, max: hi, value: Math.round(val), 'aria-label': title, oninput: e => { t.textContent = T(`${title}: ${e.target.value} ${U.speedUnit(s)}`) }, onchange: e => save(U.toKmh(+e.target.value, s)) }), seg(presets.map(p => [p, String(p)]), Math.round(val), p => save(U.toKmh(p, s)), title)) }
   const opt = (l, o, k) => h('div', {}, h('span.label', {}, l), seg(o, s[k], x => up({ [k]: x }), l)), above = startAbove(s, v?.type)
   if (sub) return pages.settingsPage(root, {
     awake: toggle('Keep screen on while recording', 'GPS needs the screen on', s.keepScreenOn, x => { up({ keepScreenOn: x }); keepAwake() }),
@@ -432,7 +444,7 @@ function settings(root) {
       btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.' + (sync.code ? ' Sync is turned off here, but the cloud copy and your other phones keep everything.' : ''), 'Erase', () => { sync.stop(); data = emptyData(); photos.clear(); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')) })
   pages.settingsMenu(root, [apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Trips and groups stay on this phone, but you need to log in to see them.', 'Log out', () => { quiet(); account.logOut() })),
       btn('Delete account', () => confirmBox('Delete your account?', 'Your login is deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { account.remove().then(quiet, e => toast(e.message)) }), 'danger'))],
-    h('p.sub.gap', {}, 'indieTrip for the web 1.7.0 · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
+    h('p.sub.gap', {}, 'indieTrip for the web 1.8.0 · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
 }
 
 // ------------------------------------------------------------------ login
@@ -440,7 +452,7 @@ let way = 'in', typed = { name: '', email: '' }, said = null, askJoin = null
 const APP_URL = location.href.split(/[?#]/)[0]
 /** Shown before everything else until someone is logged in with a confirmed email address. */
 function loginScreen(root) {
-  const u = account.user, f = [], note = h('p.small', { role: 'alert' }), tell = (t, ok) => { note.textContent = t ?? ''; note.className = 'small ' + (ok ? 'accent' : 'red') }
+  const u = account.user, f = [], note = h('p.small', { role: 'alert' }), tell = (t, ok) => { note.textContent = T(t ?? ''); note.className = 'small ' + (ok ? 'accent' : 'red') }
   const pass = () => root.querySelector('input[type=password]')?.value ?? ''
   const act = fn => async () => {
     if (root.dataset.busy) return
@@ -533,7 +545,7 @@ async function main() {
   let kv = {}
   try { await DB.open(); kv = await DB.all() } catch { DB.write = () => Promise.reject(); toast("This browser can't save data (private browsing?). Trips are lost when you close it.") }
   if (kv.data) { const t = Object.keys(kv).filter(k => k.startsWith('trip:')).map(k => kv[k]).sort((a, b) => b.startedAt - a.startedAt); data = complete({ ...emptyData(), ...kv.data, trips: t }); savedTrips = new Map(data.trips.map(x => [x.id, x])) }
-  help = kv.help ?? []; pushOn = kv.push ?? null
+  await speak(); help = kv.help ?? []; pushOn = kv.push ?? null
   let was = kv.account?.verified === true
   account = new Account({ key: FIREBASE.key, load: kv.account, save: u => DB.write(u ? { account: u } : {}, u ? [] : ['account']).catch(failed), on: () => { if (account.ready !== was) { was = account.ready; begin() } else if (!was) draw() } })
   live = new Live({ url: LIVE_URL, load: kv.live, save: v => DB.write({ live: JSON.parse(JSON.stringify(v)) }).catch(failed), on: () => { tabs(); if (tab === 'live' && account.ready && !document.querySelector('dialog')) liveScreen.list?.() } })

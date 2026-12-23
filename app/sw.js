@@ -1,5 +1,6 @@
-const CACHE = 'indietrip-9'
-const FILES = ['./', 'app.js', 'core.js', 'insights.js', 'pages.js', 'names.js', 'fuel.js', 'account.js', 'push.js', 'walkie.js', 'mic.js', 'gauge.js', 'sync.js', 'totals.js', 'film.js', 'more.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/leaflet.js', 'vendor/leaflet.css']
+importScripts('lang/translate.js')
+const CACHE = 'indietrip-10'
+const FILES = ['./', 'app.js', 'core.js', 'insights.js', 'pages.js', 'names.js', 'fuel.js', 'account.js', 'push.js', 'walkie.js', 'mic.js', 'gauge.js', 'cluster.js', 'lang.js', 'lang/translate.js', 'lang/hi.txt', 'dash.js', 'sync.js', 'totals.js', 'film.js', 'more.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/leaflet.js', 'vendor/leaflet.css']
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('indietrip-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())))
 self.addEventListener('fetch', e => {
@@ -31,7 +32,7 @@ async function received(msg) {
   switch (n.k) {
     case 'talk': return make(`${who} is talking`, `${c.name} · Open indieTrip to listen`, { passing: true })
     case 'join': return make(`${who} joined`, c.name)
-    case 'leave': return make(`${who} left`, c.name)
+    case 'leave': return make(`${who} left the group`, c.name)
     case 'share': return make(`${who} is sharing their location`, c.name)
     case 'rest': return make(`${who} has stopped`, `${c.name} · Not moved for 15 minutes`)
     case 'sos': {
@@ -41,12 +42,16 @@ async function received(msg) {
     }
   }
 }
+/** The words for notifications, in the language the app shows. */
+async function tongue() {
+  try { const l = languageOf((await ask(await db(), 'readonly', s => s.get('data')))?.settings?.language, navigator.language); return l === 'en' ? s => s : translator(await (await caches.match(`lang/${l}.txt`) ?? await fetch(`lang/${l}.txt`)).text()) } catch { return s => s }
+}
 self.addEventListener('push', e => e.waitUntil((async () => {
   let n = null; try { n = await received(e.data.json().data) } catch {}
   // Something must always be shown: an iPhone stops delivering to apps that stay silent.
   const { title, body, passing, sos, ...rest } = n ?? { title: 'indieTrip', body: 'There is news in one of your groups', tag: 'news' }
   const seen = (await self.clients.matchAll({ type: 'window' })).filter(c => c.visibilityState === 'visible')
-  await self.registration.showNotification(title, { body, icon: 'icon-180.png', silent: !!passing && seen.length > 0, ...rest })
+  const t = await tongue(); await self.registration.showNotification(t(title), { body: t(body), icon: 'icon-180.png', silent: !!passing && seen.length > 0, ...rest })
   if (sos) seen.forEach(c => c.postMessage({ help: title }))
   if (passing && seen.length) { await new Promise(r => setTimeout(r, 1500)); (await self.registration.getNotifications({ tag: rest.tag })).forEach(x => x.close()) }      // they hear it anyway
 })()))

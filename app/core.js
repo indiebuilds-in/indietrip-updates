@@ -1,4 +1,5 @@
 // Logic without any screen: units, distances, the trip recorder and live sharing. Same rules as the Android app.
+import { locale } from './lang.js'
 import { bearing, tagged } from './insights.js'
 export const MI = 1.609344
 export const DEFAULTS = {
@@ -7,6 +8,7 @@ export const DEFAULTS = {
   keepScreenOn: true, mapStyle: 'standard', theme: 'system',
   placeNames: true, hideEnds: false, weekStart: 1, currencyAfter: false, currencyDecimals: 0, coordStyle: 'decimal', gaugeMaxKmh: null, gaugeColor: 'auto', showCompass: true, showCoords: false, showG: false,
   speedDecimals: false, startTab: 'speedo', pip: true, pumpCheck: true, economy: 'perUnit', brand: true,
+  stats: ['distance', 'time', 'avg', 'max', 'alt', 'alerts'], statsBig: false, dashTurn: true, language: 'auto',
 }
 /** Fields that came later get their usual value, so older data and backups keep working. */
 const NEW = { trips: { tag: 'personal', auto: false, imported: false, from: null, to: null, note: null, fav: false, skipStats: false, engine: null }, fuel: { fuelType: null, paidWith: null }, expenses: { paidWith: null, workshopId: null } }
@@ -14,7 +16,7 @@ export const LISTS = ['trips', 'sprints', 'fuel', 'expenses', 'reminders', 'plac
 /** The user's own names. null: the usual ones, see names() in insights.js. */
 export const NAMES = ['fuelTypes', 'payTypes', 'stations']
 export function complete(d) {
-  const out = { vehicles: d.vehicles, settings: { ...DEFAULTS, ...d.settings } }
+  const out = { vehicles: d.vehicles.map(v => ({ tankL: null, tankKg: null, ...v })), settings: { ...DEFAULTS, ...d.settings } }
   for (const k of LISTS) out[k] = (Array.isArray(d[k]) ? d[k] : []).filter(Boolean).map(x => NEW[k] ? { ...NEW[k], ...x } : x)
   for (const t of out.trips) { t.points ??= []; t.violations ??= []; t.tags ??= []; t.photos ??= []; t.engine ??= null }
   for (const k of NAMES) out[k] = Array.isArray(d[k]) ? d[k].filter(x => typeof x === 'string' && x) : null
@@ -23,7 +25,7 @@ export function complete(d) {
 }
 export const id = () => crypto.randomUUID().slice(0, 12)
 export function emptyData() {
-  const v = { id: id(), name: 'My car', type: 'car', plate: null, odometerKm: 0 }
+  const v = { id: id(), name: 'My car', type: 'car', plate: null, odometerKm: 0, tankL: null, tankKg: null }
   return complete({ vehicles: [v], settings: { activeVehicleId: v.id } })
 }
 
@@ -48,10 +50,10 @@ export const U = {
   money(v, s) { const n = v.toLocaleString('en-US', { minimumFractionDigits: s.currencyDecimals, maximumFractionDigits: s.currencyDecimals }); return s.currencyAfter ? `${n} ${s.currency}` : s.currency + n },
   coords(lat, lng, s) { const one = (v, a, b) => { const t = Math.round(Math.abs(v) * 36000); return `${Math.floor(t / 36000)}°${String(Math.floor(t / 600) % 60).padStart(2, '0')}′${(t % 600 / 10).toFixed(1).padStart(4, '0')}″${v < 0 ? b : a}` }; return s.coordStyle === 'dms' ? one(lat, 'N', 'S') + ' ' + one(lng, 'E', 'W') : `${lat.toFixed(5)}, ${lng.toFixed(5)}` },
   compass: d => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8],
-  month: t => new Date(t).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
-  date: t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }),
-  day: t => new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }),
-  time: t => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }),
+  month: t => new Date(t).toLocaleDateString(locale(), { month: 'long', year: 'numeric' }),
+  date: t => new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }),
+  day: t => new Date(t).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }),
+  time: t => new Date(t).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' }),
   zone: (k, lim) => k > lim ? 3 : k > lim * .85 ? 2 : k > lim * .45 ? 1 : 0,
 }
 export const startAbove = (s, type) => s.autoStartKmh ?? (type === 'bicycle' ? 12 : 20)

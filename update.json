@@ -1,7 +1,7 @@
 {
-  "versionCode": 22,
-  "versionName": "1.11.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.11.0-direct.apk",
-  "sha256": "1ad4fec7969f4385e2103988033a92ce4fa1b1f6833c323a91a9053e3034c1b9",
-  "notes": "CNG: fill-ups in kilograms and mileage in km/kg, also for cars that run on CNG and petrol. When you stop at a petrol pump, a notification and a popup offer to log the fuel. Mileage is now shown in km/L (change it in Settings, Units and format)."
+  "versionCode": 23,
+  "versionName": "1.12.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.12.0-direct.apk",
+  "sha256": "536ce002817ee8df17b8552e146d15b44d96abcdf9e1cc739f0d17565a064e2b",
+  "notes": "New dashboard when you turn the phone sideways: speed, revs, fuel left and warning lamps. Six car-style speedometers. Hindi. Choose the numbers on the Speedo tab and the app icon. Full-screen replay, a page of your trip videos, an old route on the live map. Car adapter: choose readings and add your own sensors."
 }

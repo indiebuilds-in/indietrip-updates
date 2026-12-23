@@ -1,0 +1,1453 @@
+, until| तक
+, until you stop|, जब तक आप बंद न करें
+A code says which part noticed a problem, not always which part is broken. A workshop can tell you more.|कोड बताता है कि किस पुर्ज़े ने गड़बड़ी पकड़ी, यह नहीं कि वही खराब है। वर्कशॉप आपको ठीक से बता सकती है।
+A document runs out|कोई कागज़ खत्म होने वाला है
+A new name also changes the {} that use it. If you delete it, those stay but lose this detail.|नया नाम उन {} में भी बदल जाएगा जो इसे इस्तेमाल करते हैं। हटाने पर वे रहेंगे, बस यह जानकारी हट जाएगी।
+A rule tags trips by itself, for example Work on weekdays from 8:00 to 10:00.|नियम ट्रिप पर अपने-आप टैग लगाता है, जैसे सोमवार से शुक्रवार 8:00 से 10:00 तक "काम"।
+A run counts from standing still, without letting go in between. GPS gives one speed a second, so expect a few tenths either way. Only try this where it's safe and allowed.|गिनती रुकी हुई गाड़ी से शुरू होती है, बीच में एक्सेलरेटर छोड़े बिना। GPS हर सेकंड एक बार स्पीड देता है, इसलिए थोड़ा फ़र्क आ सकता है। इसे वहीं आज़माएँ जहाँ यह सुरक्षित हो और इसकी अनुमति हो।
+A segment is a stretch of road you drive often, such as the last part of your way to work. Open a trip, tap the three dots and choose "Save a segment". indieTrip then finds every trip that went that way.|सेगमेंट सड़क का वह हिस्सा है जिस पर आप अक्सर चलते हैं, जैसे दफ़्तर के रास्ते का आखिरी हिस्सा। कोई ट्रिप खोलें, तीन बिंदुओं पर टैप करें और "सेगमेंट सेव करें" चुनें। फिर indieTrip उस रास्ते की हर ट्रिप ढूँढ लेता है।
+A segment misses a trip|सेगमेंट में कोई ट्रिप नहीं दिख रही
+A sent alert can still go unseen. If nobody answers, call.|भेजा गया अलर्ट अनदेखा रह सकता है। कोई जवाब न दे तो फ़ोन करें।
+A small "indieTrip" on what you share|शेयर की गई चीज़ों पर छोटा सा "indieTrip"
+A trip counts when it passes the start, the middle and the end of the segment in that order, over about the same distance. Detours and gaps in the GPS track are left out.|ट्रिप तब गिनी जाती है जब वह सेगमेंट की शुरुआत, बीच और अंत से इसी क्रम में, लगभग उतनी ही दूरी में गुज़रे। घूमकर जाने वाले रास्ते और GPS में खाली जगह वाली ट्रिप नहीं गिनी जातीं।
+A trip has no place names|ट्रिप में जगहों के नाम नहीं हैं
+A trip is being recorded — it will be saved as a draft and recovered after the update.|ट्रिप रिकॉर्ड हो रही है। यह ड्राफ़्ट के रूप में सेव होगी और अपडेट के बाद वापस मिल जाएगी।
+A trip starts when you drive above {}|{} से ऊपर चलाने पर ट्रिप शुरू होती है
+Above {}|{} से ऊपर
+Accelerate from a stop to time 0–60 and 0–100 runs automatically.|रुकी गाड़ी से तेज़ी लें, 0–60 और 0–100 का समय अपने-आप नापा जाएगा।
+Acceleration|एक्सेलरेशन
+Accept|जुड़ें
+Adapter|एडाप्टर
+Adapter found. Turn the ignition on|एडाप्टर मिल गया। इग्निशन चालू करें
+Add|जोड़ें
+Add a document|कागज़ जोड़ें
+Add a friend|दोस्त जोड़ें
+Add a fuel type|ईंधन का प्रकार जोड़ें
+Add a name|नाम जोड़ें
+Add a place|जगह जोड़ें
+Add a rule|नियम जोड़ें
+Add a sensor|सेंसर जोड़ें
+Add a station|पंप जोड़ें
+Add a tag|टैग जोड़ें
+Add a vehicle to log fuel and costs.|ईंधन और खर्च लिखने के लिए गाड़ी जोड़ें।
+Add a way to pay|भुगतान का तरीका जोड़ें
+Add a workshop|वर्कशॉप जोड़ें
+Add expense|खर्च जोड़ें
+Add photos|फ़ोटो जोड़ें
+Add pictures from this trip. You can share one with the route and the numbers on it. They stay on this phone and aren't in backups.|इस ट्रिप की फ़ोटो जोड़ें। आप रास्ते और आँकड़ों के साथ फ़ोटो शेयर कर सकते हैं। फ़ोटो इसी फ़ोन में रहती हैं और बैकअप में नहीं जातीं।
+Add reminder|रिमाइंडर जोड़ें
+Add vehicle|गाड़ी जोड़ें
+Add your own sensor|अपना सेंसर जोड़ें
+Add, rename or remove names|नाम जोड़ें, बदलें या हटाएँ
+Adding…|जोड़ा जा रहा है…
+Address and port|पता और पोर्ट
+Address or note (optional)|पता या नोट (वैकल्पिक)
+After a minute's stop at a pump on the map, offers to log the fill-up. Works while a trip is recorded or indieTrip is open|मैप पर दिख रहे पंप पर एक मिनट रुकने के बाद ईंधन लिखने को पूछता है। ट्रिप रिकॉर्ड होते समय या indieTrip खुला होने पर काम करता है
+After a minute's stop at a pump on the map, offers to log the fill-up. indieTrip has to be open|मैप पर दिख रहे पंप पर एक मिनट रुकने के बाद ईंधन लिखने को पूछता है। indieTrip खुला होना चाहिए
+After it|बाद में
+Alert above {}|{} से ऊपर अलर्ट
+Alerts|अलर्ट
+All|सभी
+All levels reached|सभी स्तर पूरे
+All routes|सभी रास्ते
+All time|अब तक
+All trips, costs and settings on this phone are deleted. Live groups stay.{}|इस फ़ोन की सभी ट्रिप, खर्च और सेटिंग मिट जाएँगी। लाइव ग्रुप रहेंगे।{}
+All vehicles|सभी गाड़ियाँ
+Allow|अनुमति दें
+Allow Bluetooth|ब्लूटूथ की अनुमति दें
+Allow indieTrip to install updates, then tap Update again|indieTrip को अपडेट इंस्टॉल करने की अनुमति दें, फिर दोबारा अपडेट पर टैप करें
+Allow indieTrip to install updates, then tap again|indieTrip को अपडेट इंस्टॉल करने की अनुमति दें, फिर दोबारा टैप करें
+Allow location|लोकेशन की अनुमति दें
+Allow location for this site in your browser settings, then try again.|ब्राउज़र की सेटिंग में इस साइट को लोकेशन की अनुमति दें, फिर दोबारा कोशिश करें।
+Allow the microphone for indieTrip in Android settings to talk. You can still listen.|बोलने के लिए Android सेटिंग में indieTrip को माइक्रोफ़ोन की अनुमति दें। सुन आप फिर भी सकते हैं।
+Allow the microphone for this site to talk. You can still listen.|बोलने के लिए इस साइट को माइक्रोफ़ोन की अनुमति दें। सुन आप फिर भी सकते हैं।
+Allow them for this site in your browser settings.|ब्राउज़र की सेटिंग में इस साइट के लिए इनकी अनुमति दें।
+Altitude|ऊँचाई
+Amount|रकम
+Amount ({})|रकम ({})
+An encrypted copy of your {}, vehicles, costs and places is stored on our server. You can delete it at any time.|आपकी {}, गाड़ियों, खर्च और जगहों की एन्क्रिप्टेड कॉपी हमारे सर्वर पर रखी जाती है। आप इसे कभी भी मिटा सकते हैं।
+Android asks you to confirm. If you don't see its window, tap Install.|Android आपसे पुष्टि माँगेगा। अगर उसकी विंडो न दिखे तो इंस्टॉल पर टैप करें।
+Android's installer didn't answer. Try again.|Android के इंस्टॉलर ने जवाब नहीं दिया। दोबारा कोशिश करें।
+Another currency, such as AED|कोई और मुद्रा, जैसे AED
+Any|कोई भी
+Any vehicle|कोई भी गाड़ी
+Anything worth remembering|याद रखने लायक कोई बात
+Anywhere|कहीं भी
+App|ऐप
+App icon|ऐप का आइकन
+Around {}|{} के आसपास
+As many as the {} before|पिछले {} जितनी ही
+Ask at petrol pumps|पेट्रोल पंप पर पूछें
+Ask by message|मैसेज से मदद माँगें
+Ask by message too|मैसेज से भी मदद माँगें
+Ask for help|मदद माँगें
+Ask for help?|मदद माँगें?
+Ask the car|गाड़ी से पूछें
+Asking for help|मदद माँगना
+Asking the car…|गाड़ी से पूछा जा रहा है…
+Auto|ऑटो
+AUTO|ऑटो
+Auto-start above {}|{} से ऊपर अपने-आप शुरू
+Auto-start is off. Start trips by hand, or turn it on in Settings.|ऑटो-स्टार्ट बंद है। ट्रिप खुद शुरू करें या सेटिंग में इसे चालू करें।
+Auto-start is on: trips begin by themselves once you drive.|ऑटो-स्टार्ट चालू है: गाड़ी चलते ही ट्रिप अपने-आप शुरू होगी।
+Auto-start trips|ट्रिप अपने-आप शुरू करें
+Auto-stop when parked|पार्क करने पर अपने-आप बंद करें
+Automatic trips|अपने-आप शुरू हुई ट्रिप
+Average|औसत
+Average moving|चलते समय औसत
+Average moving speed|चलते समय औसत स्पीड
+Avg|औसत
+Avg moving|चलते औसत
+Avg overall|कुल औसत
+Back|वापस
+Back to log in|लॉग इन पर वापस
+Back up everything|सबका बैकअप लें
+Back up everything (JSON)|सबका बैकअप लें (JSON)
+Back up, export, restore, erase|बैकअप, एक्सपोर्ट, रीस्टोर, मिटाना
+Background detection needs one more step: open Settings → Driving and allow location all the time.|बैकग्राउंड में पहचान के लिए एक कदम बाकी है: सेटिंग → ड्राइविंग खोलें और लोकेशन की हर समय अनुमति दें।
+Backup restored|बैकअप वापस आ गया
+Badges|बैज
+Battery|बैटरी
+Battery is weak or not charging|बैटरी कमज़ोर है या चार्ज नहीं हो रही
+Battery saver is stopping GPS|बैटरी सेवर GPS रोक रहा है
+Battery: Unrestricted|बैटरी: बिना रोक (Unrestricted)
+Beep and vibrate over the limit|लिमिट से ऊपर बीप और वाइब्रेशन
+Beep over the limit|लिमिट से ऊपर बीप
+Before hour|इस घंटे से पहले
+Before the number|संख्या से पहले
+Behind the wheel|गाड़ी चलाने का समय
+Best streak|सबसे लंबा सिलसिला
+Bicycle|साइकिल
+Biggest driving days|सबसे ज़्यादा ड्राइविंग वाले दिन
+Biggest first|सबसे बड़ा पहले
+Blocked|ब्लॉक है
+Blue|नीला
+Bluetooth|ब्लूटूथ
+Bluetooth is off.|ब्लूटूथ बंद है।
+Bluetooth isn't allowed for indieTrip.|indieTrip को ब्लूटूथ की अनुमति नहीं है।
+Body: doors, lights, airbags and so on|बॉडी: दरवाज़े, लाइट, एयरबैग वगैरह
+Brakes, steering or suspension|ब्रेक, स्टीयरिंग या सस्पेंशन
+Bronze|कांस्य
+Busiest: {}s from {}:00 to {}:00|सबसे व्यस्त: {}, {}:00 से {}:00
+By distance|दूरी से
+By month, year and kind|महीने, साल और प्रकार से
+By speed|स्पीड से
+By time|समय से
+CNG cylinder|CNG सिलेंडर
+CNG cylinder (kg)|CNG सिलेंडर (kg)
+Call 112|112 पर कॉल करें
+Call {}|{} पर कॉल करें
+Calls, joining, calls for help|कॉल, जुड़ना, मदद की पुकार
+Calm driver|शांत ड्राइवर
+Can it read data from my car (OBD-II)?|क्या यह मेरी गाड़ी से डेटा पढ़ सकता है (OBD-II)?
+Can't reach the adapter. Connect the phone to its Wi-Fi first.|एडाप्टर से संपर्क नहीं हुआ। पहले फ़ोन को उसके Wi-Fi से जोड़ें।
+Can't reach the adapter. Is it plugged in?|एडाप्टर से संपर्क नहीं हुआ। क्या वह लगा है?
+Can't update from this file|इस फ़ाइल से अपडेट नहीं हो सकता
+Cancel|रद्द करें
+Car|कार
+Car adapter|कार एडाप्टर
+Car adapter (OBD-II)|कार एडाप्टर (OBD-II)
+Car's speed|गाड़ी की स्पीड
+Car: {}|गाड़ी: {}
+Card|कार्ड
+Careful|सावधान
+Cars show a few percent more than the real speed, by law. GPS is usually closer to the truth, but it lags about a second and is weak in tunnels.|नियम के अनुसार गाड़ियाँ असली स्पीड से कुछ प्रतिशत ज़्यादा दिखाती हैं। GPS आम तौर पर ज़्यादा सही होता है, पर वह लगभग एक सेकंड पीछे रहता है और सुरंग में कमज़ोर होता है।
+Cash|नकद
+Category|श्रेणी
+Check for updates|अपडेट देखें
+Check your email|अपना ईमेल देखें
+Checking file…|फ़ाइल जाँची जा रही है…
+Checking…|जाँच हो रही है…
+Choose "Allow all the time". Without it, detection can't come back after a restart or an update.|"हर समय अनुमति दें" चुनें। इसके बिना फ़ोन रीस्टार्ट या अपडेट के बाद पहचान वापस शुरू नहीं हो सकती।
+Choose a longer password: at least 8 characters.|लंबा पासवर्ड चुनें: कम से कम 8 अक्षर।
+Choose a password with at least 8 characters.|कम से कम 8 अक्षरों का पासवर्ड चुनें।
+Choose at least 200 m.|कम से कम 200 m चुनें।
+Choose which ones|चुनें कि कौन से
+Classic|क्लासिक
+Clear|मिटाएँ
+Clear the codes|कोड मिटाएँ
+Clear the codes?|कोड मिटाएँ?
+Climb|चढ़ाई
+Climber|पहाड़ चढ़ने वाला
+Climbing|चढ़ाई
+Clock|घड़ी
+Close|बंद करें
+Close the dashboard|डैशबोर्ड बंद करें
+Cockpit|कॉकपिट
+Code copied|कोड कॉपी हो गया
+Code or invite message|कोड या न्योते का मैसेज
+Colour|रंग
+Column|कॉलम
+Command (hex)|कमांड (hex)
+Command and formula are listed for many cars on the internet as "PIDs". A is the first byte of the answer, B the second. Only questions that read a value are allowed.|कई गाड़ियों के कमांड और फ़ॉर्मूले इंटरनेट पर "PID" नाम से मिलते हैं। A जवाब का पहला बाइट है, B दूसरा। केवल पढ़ने वाले सवालों की अनुमति है।
+Common questions|आम सवाल
+Compare|तुलना
+Compare how far you and your friends drove this week or month. You need a group first: start a group trip or add a friend on the Live tab.|देखें कि इस हफ़्ते या महीने आप और आपके दोस्त कितना चले। पहले एक ग्रुप चाहिए: लाइव टैब पर ग्रुप ट्रिप शुरू करें या दोस्त जोड़ें।
+Compare how far you and your friends drove this week or month. You need a group first: tap Live on the Speedo tab, then start a group trip or add a friend.|देखें कि इस हफ़्ते या महीने आप और आपके दोस्त कितना चले। पहले एक ग्रुप चाहिए: स्पीडो टैब पर लाइव पर टैप करें, फिर ग्रुप ट्रिप शुरू करें या दोस्त जोड़ें।
+Compare the same road over many trips|एक ही सड़क की कई ट्रिप की तुलना
+Connect|जोड़ें
+Connect a car adapter to see the engine here|इंजन की जानकारी के लिए कार एडाप्टर जोड़ें
+Connected|जुड़ा है
+Connecting…|जुड़ रहा है…
+Continue with Google|Google से जारी रखें
+Coolant|कूलेंट
+Coordinates|निर्देशांक
+Coordinates copied|निर्देशांक कॉपी हो गए
+Copied|कॉपी हो गया
+Copy a newer indieTrip APK to a USB drive and connect it with an OTG adapter (an SD card or Downloads works too). Your trips are kept.|नई indieTrip APK को USB ड्राइव में कॉपी करें और OTG एडाप्टर से जोड़ें (SD कार्ड या डाउनलोड भी चलेगा)। आपकी ट्रिप बनी रहेंगी।
+Copy coordinates|निर्देशांक कॉपी करें
+Costs|खर्च
+Couldn't check Google Play for updates|Google Play पर अपडेट नहीं देखा जा सका
+Couldn't reach the update server. Check your internet.|अपडेट सर्वर से संपर्क नहीं हुआ। इंटरनेट देखें।
+Couldn't read that file. If it's on a USB drive, check it's still plugged in.|फ़ाइल नहीं पढ़ी जा सकी। USB ड्राइव पर है तो देखें कि वह लगी हुई है।
+Couldn't read that file: {}|फ़ाइल नहीं पढ़ी जा सकी: {}
+Count in stats|आँकड़ों में गिनें
+Create account|खाता बनाएँ
+Create an account|खाता बनाएँ
+Cruising|सामान्य
+Currency|मुद्रा
+Custom|अपनी पसंद
+Dark|गहरा
+Dark theme|गहरी थीम
+Dashboard|डैशबोर्ड
+Dashboard when turned|फ़ोन घुमाने पर डैशबोर्ड
+Date|तारीख
+Date (YYYY-MM-DD)|तारीख (YYYY-MM-DD)
+Day|दिन
+Decimals|दशमलव
+Delete|हटाएँ
+Delete account|खाता हटाएँ
+Delete the cloud copy|क्लाउड कॉपी हटाएँ
+Delete the cloud copy?|क्लाउड कॉपी हटाएँ?
+Delete this trip?|यह ट्रिप हटाएँ?
+Delete this video?|यह वीडियो हटाएँ?
+Delete your account?|अपना खाता हटाएँ?
+Delete {} trips?|{} ट्रिप हटाएँ?
+Delete {}?|{} हटाएँ?
+Deleted trip|हटाई गई ट्रिप
+Deleting a segment doesn't change any trip.|सेगमेंट हटाने से कोई ट्रिप नहीं बदलती।
+Demo drive (simulated GPS)|डेमो ड्राइव (नकली GPS)
+Descending|उतराई
+Detect drives in the background|बैकग्राउंड में ड्राइव पहचानें
+Detection is not running.|पहचान नहीं चल रही है।
+Detection is running.|पहचान चल रही है।
+Dial|डायल
+Diamond|हीरा
+Diesel|डीज़ल
+Digital|डिजिटल
+Direction|दिशा
+Directions|रास्ता
+Directions to {}|{} तक का रास्ता
+Dismiss|हटाएँ
+Display|डिस्प्ले
+Distance|दूरी
+Distance by day|दिन के हिसाब से दूरी
+Distance by hour|घंटे के हिसाब से दूरी
+Distance by month|महीने के हिसाब से दूरी
+Distance by {}|{} के हिसाब से दूरी
+Distance, top speed and climb are worked out again from the GPS points. Trips with pauses may show slightly more distance than before.|दूरी, टॉप स्पीड और चढ़ाई GPS से दोबारा निकाली जाएगी। जिन ट्रिप में विराम था उनकी दूरी थोड़ी ज़्यादा दिख सकती है।
+Distance, top speed and climb, from each trip's GPS points. Useful when something looks wrong.|हर ट्रिप के GPS से दूरी, टॉप स्पीड और चढ़ाई। जब कुछ गलत लगे तब काम आता है।
+Document|कागज़
+Documents|कागज़ात
+Done|हो गया
+Done: {}|हो गया: {}
+Download failed. Check your internet and try again.|डाउनलोड नहीं हुआ। इंटरनेट देखें और दोबारा कोशिश करें।
+Downloading update…|अपडेट डाउनलोड हो रहा है…
+Drive|ड्राइव
+Drive detected — recording started|ड्राइव पहचानी गई, रिकॉर्डिंग शुरू
+Drive detected… starting in {} s|ड्राइव पहचानी गई… {} सेकंड में शुरू
+Drive detection also runs in the background.|ड्राइव की पहचान बैकग्राउंड में भी चलती है।
+Drive detection problems|ड्राइव पहचानने में दिक्कत
+Drive detection stopped|ड्राइव की पहचान बंद हो गई
+Driven|चले
+Driving|ड्राइविंग
+Driving by weekday and hour|दिन और घंटे के हिसाब से ड्राइविंग
+Driving fast earns nothing here.|तेज़ चलाने से यहाँ कुछ नहीं मिलता।
+Due at odometer (optional)|इस ओडोमीटर पर (वैकल्पिक)
+Due at odometer ({}, optional)|इस ओडोमीटर पर ({}, वैकल्पिक)
+Due date (YYYY-MM-DD, optional)|तारीख (YYYY-MM-DD, वैकल्पिक)
+Due date (optional)|तारीख (वैकल्पिक)
+Due soon:|जल्द करना है:
+Due soon: {}|जल्द करना है: {}
+Duration|अवधि
+Each line is 1,000 rpm. Read from the car. Fuel is an estimate.|हर रेखा 1,000 rpm है। गाड़ी से पढ़ा गया। ईंधन अनुमान है।
+Each time|हर बार
+Each time over is logged on the trip|हर बार लिमिट पार करना ट्रिप में लिखा जाता है
+Earlier|पहले
+Early start|जल्दी शुरुआत
+Easiest: Settings → Sync between phones. Start it here, then enter the code on the new phone. Or: Settings → Your data → Back up everything, send the file to the new phone, and restore it there. Backups work on Android too. Trip photos are not in the file.|सबसे आसान: सेटिंग → फ़ोनों के बीच सिंक। यहाँ शुरू करें, फिर नए फ़ोन पर कोड डालें। या: सेटिंग → आपका डेटा → सबका बैकअप लें, फ़ाइल नए फ़ोन पर भेजें और वहाँ रीस्टोर करें। बैकअप Android पर भी चलता है। ट्रिप की फ़ोटो फ़ाइल में नहीं होतीं।
+Easiest: Settings → Sync between phones. Start it here, then enter the code on the new phone. Or: Settings → Your data → Back up everything, send the file to the new phone, and restore it there. Backups work on iPhone too. Trip photos are not in the file.|सबसे आसान: सेटिंग → फ़ोनों के बीच सिंक। यहाँ शुरू करें, फिर नए फ़ोन पर कोड डालें। या: सेटिंग → आपका डेटा → सबका बैकअप लें, फ़ाइल नए फ़ोन पर भेजें और वहाँ रीस्टोर करें। बैकअप iPhone पर भी चलता है। ट्रिप की फ़ोटो फ़ाइल में नहीं होतीं।
+Edit|बदलें
+Edit document|कागज़ बदलें
+Edit expense|खर्च बदलें
+Edit fill-up|ईंधन की एंट्री बदलें
+Edit name|नाम बदलें
+Edit place|जगह बदलें
+Edit reminder|रिमाइंडर बदलें
+Edit rule|नियम बदलें
+Edit segment|सेगमेंट बदलें
+Edit sensor|सेंसर बदलें
+Edit tag|टैग बदलें
+Edit vehicle|गाड़ी बदलें
+Edit workshop|वर्कशॉप बदलें
+Elevation|ऊँचाई
+Elevation ({})|ऊँचाई ({})
+Email|ईमेल
+End|अंत
+Ends the trip after you stay still, and trims the parked time|रुके रहने पर ट्रिप खत्म करता है और खड़े रहने का समय हटा देता है
+Ends the trip after you stay still, and trims the parked time off the end|रुके रहने पर ट्रिप खत्म करता है और अंत से खड़े रहने का समय हटा देता है
+Engine|इंजन
+Engine computer|इंजन का कंप्यूटर
+Engine data and fault codes|इंजन का डेटा और फ़ॉल्ट कोड
+Engine is very hot|इंजन बहुत गर्म है
+Engine or gearbox|इंजन या गियरबॉक्स
+Engine size|इंजन का साइज़
+Engine speed|इंजन की गति
+Engine speed (rpm)|इंजन की गति (rpm)
+Engine too hot|इंजन ज़्यादा गर्म
+Engine warning light|इंजन की चेतावनी लाइट
+Engine warning light is on · {} {}|इंजन की चेतावनी लाइट जल रही है · {} {}
+Enter a name.|नाम लिखें।
+Enter coordinates such as 12.9716, 77.5946.|निर्देशांक लिखें, जैसे 12.9716, 77.5946।
+Enter how many kilograms you filled.|लिखें कि कितने किलोग्राम भरवाया।
+Enter how many litres you filled.|लिखें कि कितने लीटर भरवाया।
+Enter the amount.|रकम लिखें।
+Enter the odometer reading.|ओडोमीटर की रीडिंग लिखें।
+Enter your email address.|अपना ईमेल लिखें।
+Enter your engine's size below to see fuel use.|ईंधन की खपत देखने के लिए नीचे इंजन का साइज़ लिखें।
+Enter your name so others know who you are.|अपना नाम लिखें ताकि दूसरे आपको पहचानें।
+Enter your name.|अपना नाम लिखें।
+Enter your password.|अपना पासवर्ड लिखें।
+Enter your sync code|अपना सिंक कोड डालें
+Erase|मिटाएँ
+Erase all data|सारा डेटा मिटाएँ
+Erase everything?|सब कुछ मिटाएँ?
+Erasing can't be undone. Make a backup first.|मिटाने के बाद वापस नहीं आ सकता। पहले बैकअप लें।
+Everyone in {} gets an alert with your location.|{} में सबको आपकी लोकेशन के साथ अलर्ट मिलेगा।
+Everything from both is kept, on all your phones.|दोनों का सब कुछ आपके सभी फ़ोन पर रहेगा।
+Everything from both is kept, on all your phones. That includes sample trips.|दोनों का सब कुछ आपके सभी फ़ोन पर रहेगा, नमूने वाली ट्रिप भी।
+Everything is encrypted on your phone with your sync code. The server can't read it, and neither can we. That also means nobody can help if you lose the code and all your phones.|सब कुछ आपके फ़ोन पर आपके सिंक कोड से एन्क्रिप्ट होता है। न सर्वर इसे पढ़ सकता है, न हम। इसका मतलब यह भी है कि कोड और सारे फ़ोन खो जाएँ तो कोई मदद नहीं कर सकता।
+Everything is erased|सब कुछ मिट गया
+Everything is kept on this phone|सब कुछ इसी फ़ोन पर है
+Everything stays on this phone and in the cloud. You need the code to start again.|सब कुछ इस फ़ोन पर और क्लाउड में रहेगा। दोबारा शुरू करने के लिए कोड चाहिए होगा।
+Exhaust cleaning|धुएँ की सफ़ाई
+Expenses|खर्च
+Explorer|खोजी
+Export & share|एक्सपोर्ट और शेयर
+Export this list (CSV)|यह सूची एक्सपोर्ट करें (CSV)
+Export trips (CSV)|ट्रिप एक्सपोर्ट करें (CSV)
+Export {}|{} एक्सपोर्ट करें
+Fault codes|फ़ॉल्ट कोड
+Favourite|पसंदीदा
+Favourites|पसंदीदा
+Fill in details|जानकारी भरें
+Fill up once to see it|देखने के लिए एक बार टंकी भरवाएँ
+Filled to full|टंकी फ़ुल की
+Filling up?|ईंधन भरवा रहे हैं?
+Find a Bluetooth adapter|ब्लूटूथ एडाप्टर ढूँढें
+Finding an adapter needs this permission.|एडाप्टर ढूँढने के लिए यह अनुमति चाहिए।
+Finding your location and alerting everyone.|आपकी लोकेशन ढूँढकर सबको अलर्ट भेजा जा रहा है।
+Finish the update|अपडेट पूरा करें
+Finished videos are kept under Stats → Trip videos.|तैयार वीडियो आँकड़े → ट्रिप वीडियो में रहते हैं।
+First join the adapter's Wi-Fi in your phone's settings. If the phone says there is no internet, stay connected. This address suits most adapters:|पहले फ़ोन की सेटिंग में एडाप्टर के Wi-Fi से जुड़ें। फ़ोन कहे कि इंटरनेट नहीं है तो भी जुड़े रहें। यह पता ज़्यादातर एडाप्टर पर चलता है:
+First time: Android will ask you to allow installs from indieTrip.|पहली बार: Android आपसे indieTrip से इंस्टॉल की अनुमति माँगेगा।
+Fit map|मैप फ़िट करें
+Fit route|रास्ता फ़िट करें
+Flat|समतल
+Floating speedometer|तैरता स्पीडोमीटर
+For example School, Client, Holiday.|जैसे स्कूल, क्लाइंट, छुट्टी।
+For finding out why a drive wasn't detected. It has times, speeds and phone settings, but no places.|यह जानने के लिए कि ड्राइव क्यों नहीं पहचानी गई। इसमें समय, स्पीड और फ़ोन की सेटिंग हैं, पर कोई जगह नहीं।
+For your safety, log out, log in again, and then delete the account.|आपकी सुरक्षा के लिए: लॉग आउट करें, फिर लॉग इन करें, और तब खाता हटाएँ।
+Forgot password|पासवर्ड भूल गए
+Formula|फ़ॉर्मूला
+Found nearby|पास में मिले
+Friend|दोस्त
+Friends' totals|दोस्तों का कुल
+From|से
+From hour|इस घंटे से
+Fuel|ईंधन
+Fuel (optional)|ईंधन (वैकल्पिक)
+Fuel and air|ईंधन और हवा
+Fuel card|फ़्यूल कार्ड
+Fuel left|बचा ईंधन
+Fuel tank|ईंधन टंकी
+Fuel tank ({})|ईंधन टंकी ({})
+Fuel types|ईंधन के प्रकार
+Fuel use|ईंधन की खपत
+Fuel use is an estimate. Your fill-ups in the Garage are more exact.|ईंधन की खपत अनुमान है। गैराज में लिखी एंट्री ज़्यादा सही हैं।
+Fuel used|खर्च ईंधन
+Fuel, costs and service|ईंधन, खर्च और सर्विस
+Fuel, payment, stations|ईंधन, भुगतान, पंप
+Fuel, service and everything else|ईंधन, सर्विस और बाकी सब
+GPS gives one speed a second, so expect a few tenths either way. Only try this where it's safe and allowed.|GPS हर सेकंड एक बार स्पीड देता है, इसलिए थोड़ा फ़र्क आ सकता है। इसे वहीं आज़माएँ जहाँ यह सुरक्षित हो और इसकी अनुमति हो।
+GPS needs the screen on|GPS के लिए स्क्रीन चालू रहनी चाहिए
+GPS off|GPS बंद
+GPS on|GPS चालू
+GPS was lost there, for example in a tunnel or because the phone stopped the app to save battery. Allow unrestricted battery use for indieTrip.|वहाँ GPS नहीं मिला, जैसे सुरंग में, या फ़ोन ने बैटरी बचाने के लिए ऐप रोक दिया। indieTrip को बिना रोक बैटरी की अनुमति दें।
+GPS was lost there, for example in a tunnel or because you left the app.|वहाँ GPS नहीं मिला, जैसे सुरंग में, या आपने ऐप छोड़ दिया।
+Garage|गैराज
+Gearbox|गियरबॉक्स
+Give it a name.|इसे एक नाम दें।
+Gold|सोना
+Google Play couldn't download the update|Google Play अपडेट डाउनलोड नहीं कर सका
+Google didn't answer as expected. Try again.|Google से सही जवाब नहीं मिला। दोबारा कोशिश करें।
+Google login didn't work on this phone ({}). Use your email instead.|इस फ़ोन पर Google लॉग इन नहीं चला ({})। ईमेल इस्तेमाल करें।
+Google login failed. Use your email instead.|Google लॉग इन नहीं हुआ। ईमेल इस्तेमाल करें।
+Google login was cancelled.|Google लॉग इन रद्द हो गया।
+Grid|ग्रिड
+Group trip|ग्रुप ट्रिप
+Half moon|आधा चाँद
+Halo|हेलो
+Hardest braking|सबसे तेज़ ब्रेक
+Hardest pull|सबसे तेज़ पिकअप
+Hardest pull or braking|सबसे तेज़ पिकअप या ब्रेक
+Help|मदद
+Hide password|पासवर्ड छिपाएँ
+Hide route|रास्ता छिपाएँ
+Hide start and end when sharing|शेयर करते समय शुरुआत और अंत छिपाएँ
+Hide this|इसे छिपाएँ
+Highest|सबसे ऊँचा
+Highest: {}|सबसे ऊँचा: {}
+Hold a button to talk to everyone here|यहाँ सबसे बात करने के लिए बटन दबाए रखें
+Hold to talk|बोलने के लिए दबाए रखें
+Hold to talk · {}|बोलने के लिए दबाए रखें · {}
+Home|घर
+Home, work and others|घर, दफ़्तर और बाकी
+Hottest|सबसे गर्म
+Hours from 0 to 24. Leave them empty for the whole day.|0 से 24 तक घंटे। पूरे दिन के लिए खाली छोड़ें।
+How close counts|कितनी पास तक गिनें
+How do I get the landscape dashboard?|लैंडस्केप डैशबोर्ड कैसे खोलूँ?
+How does it know how much fuel is left?|इसे कैसे पता कि कितना ईंधन बचा है?
+How far everyone drove|कौन कितना चला
+How far everyone in your groups drove|आपके ग्रुप में कौन कितना चला
+How it looks|यह कैसा दिखे
+Hybrid drive or engine|हाइब्रिड सिस्टम या इंजन
+I have a Wi-Fi adapter|मेरे पास Wi-Fi एडाप्टर है
+I have a sync code|मेरे पास सिंक कोड है
+I need help|मुझे मदद चाहिए
+I've opened the link|मैंने लिंक खोल लिया
+Idle|रुके रहे
+Idling|इंजन चालू, गाड़ी खड़ी
+If your phone asks for a PIN, try 1234 or 0000. If an adapter shows up twice, try the other one when the first doesn't connect.|फ़ोन PIN माँगे तो 1234 या 0000 आज़माएँ। एडाप्टर दो बार दिखे और पहला न जुड़े तो दूसरा आज़माएँ।
+If {} has an account, a link is on its way. Look in the spam folder too.|अगर {} का खाता है तो लिंक भेज दिया गया है। स्पैम फ़ोल्डर भी देखें।
+Ignition or misfires|इग्निशन या मिसफ़ायर
+Import a GPX file|GPX फ़ाइल इम्पोर्ट करें
+Imported|इम्पोर्ट की गई
+Imported from a GPX file — not counted in your stats or odometer.|GPX फ़ाइल से लाई गई। आपके आँकड़ों या ओडोमीटर में नहीं गिनी जाती।
+In Safari tap Share, then "Add to Home Screen", and open indieTrip from there. Do this first: the Home Screen app keeps its own trips and groups.|Safari में शेयर पर टैप करें, फिर "Add to Home Screen" चुनें और indieTrip वहीं से खोलें। यह सबसे पहले करें: होम स्क्रीन वाला ऐप अपनी ट्रिप और ग्रुप अलग रखता है।
+In g, worked out from GPS|g में, GPS से निकाला गया
+Install|इंस्टॉल करें
+Install failed: {}|इंस्टॉल नहीं हुआ: {}
+Install was cancelled. Your current version still works.|इंस्टॉल रद्द हो गया। मौजूदा वर्शन अब भी चलेगा।
+Installed: {}|इंस्टॉल है: {}
+Installed: {}. The app will close and reopen on the new version. Trips, vehicles and settings are kept.|इंस्टॉल है: {}। ऐप बंद होकर नए वर्शन में खुलेगा। ट्रिप, गाड़ियाँ और सेटिंग बनी रहेंगी।
+Installing update…|अपडेट इंस्टॉल हो रहा है…
+Insurance|बीमा
+Insurance, registration, permits: note the number and when it runs out. You'll see a warning in the Garage 30 days before.|बीमा, रजिस्ट्रेशन, परमिट: नंबर और खत्म होने की तारीख लिखें। 30 दिन पहले गैराज में चेतावनी दिखेगी।
+Intake air|इनटेक हवा
+Invite copied. Paste it in a chat.|न्योता कॉपी हो गया। इसे चैट में पेस्ट करें।
+It appears when you leave indieTrip while a trip is being recorded. If it doesn't, open the phone's settings for indieTrip and allow Picture-in-picture.|ट्रिप रिकॉर्ड होते समय indieTrip से बाहर जाने पर यह दिखता है। न दिखे तो फ़ोन की सेटिंग में indieTrip के लिए Picture-in-picture की अनुमति दें।
+It asks after a minute's stop, while a trip is recorded or indieTrip is open. Some pumps are missing on OpenStreetMap. For those, save the place yourself in the Garage under Saved places, with "pump" or "CNG" in its name.|यह एक मिनट रुकने के बाद पूछता है, जब ट्रिप रिकॉर्ड हो रही हो या indieTrip खुला हो। कुछ पंप OpenStreetMap पर नहीं हैं। उनके लिए गैराज में सेव की गई जगहें में जगह खुद सेव करें और नाम में "pump" या "CNG" लिखें।
+It asks after a minute's stop, while indieTrip is open. Some pumps are missing on OpenStreetMap. For those, save the place yourself under Settings → Saved places, with "pump" or "CNG" in its name.|यह indieTrip खुला होने पर एक मिनट रुकने के बाद पूछता है। कुछ पंप OpenStreetMap पर नहीं हैं। उनके लिए सेटिंग → सेव की गई जगहें में जगह खुद सेव करें और नाम में "pump" या "CNG" लिखें।
+It was shorter than {} m.|यह {} m से छोटी थी।
+It works it out: tank size, your last full fill-up, your usual mileage and the distance since then. That is why it has a ~ in front. Set the tank size in the Garage and log two full fill-ups first. Browsers on the iPhone cannot talk to a car adapter.|यह हिसाब लगाता है: टंकी का साइज़, पिछली बार फ़ुल टंकी, आपका आम माइलेज और उसके बाद की दूरी। इसीलिए आगे ~ लगा है। पहले गैराज में टंकी का साइज़ लिखें और दो बार फ़ुल टंकी की एंट्री करें। iPhone के ब्राउज़र कार एडाप्टर से बात नहीं कर सकते।
+Its trips stay in your list.|इसकी ट्रिप आपकी सूची में रहेंगी।
+Join|जुड़ें
+Join a trip or friend|ट्रिप या दोस्त से जुड़ें
+Join both|दोनों को मिलाएँ
+Join with a code|कोड से जुड़ें
+Joining and sharing|जुड़ना और शेयर करना
+Keep an Android phone and an iPhone the same, or have a copy ready if you lose your phone. Changes travel whenever indieTrip is open.|Android फ़ोन और iPhone को एक जैसा रखें, या फ़ोन खो जाने पर कॉपी तैयार रखें। indieTrip खुला होने पर बदलाव पहुँचते हैं।
+Keep indieTrip open with the screen on. GPS stops when the phone is locked or you use another app.|indieTrip खुला और स्क्रीन चालू रखें। फ़ोन लॉक होने या दूसरा ऐप खोलने पर GPS रुक जाता है।
+Keep screen on while recording|रिकॉर्डिंग के समय स्क्रीन चालू रखें
+Keep this code safe|यह कोड संभालकर रखें
+Keeps a low-rate GPS watch running with a notification, so trips start even when the app is closed. Uses more battery.|एक नोटिफ़िकेशन के साथ धीमा GPS चलता रहता है, ताकि ऐप बंद होने पर भी ट्रिप शुरू हो। बैटरी ज़्यादा लगती है।
+Kept on this phone and in your encrypted cloud copy|इस फ़ोन पर और आपकी एन्क्रिप्टेड क्लाउड कॉपी में
+Kept under Stats, Trip videos|आँकड़े, ट्रिप वीडियो में रखा गया
+Kilograms|किलोग्राम
+Kind|प्रकार
+Landscape dashboard|लैंडस्केप डैशबोर्ड
+Large|बड़ा
+Last GPS signal with the app closed: {}, {}.|ऐप बंद होने पर आखिरी GPS सिग्नल: {}, {}।
+Last month|पिछला महीना
+Last on|पिछली बार
+Last on {}|पिछली बार {}
+Last parked|आखिरी पार्किंग
+Last parked, documents, totals|आखिरी पार्किंग, कागज़ात, कुल
+Last problem: {}|आखिरी दिक्कत: {}
+Last sprint {}: {} s|पिछली स्प्रिंट {}: {} s
+Last time|पिछली बार
+Last week|पिछला हफ़्ता
+Later|बाद में
+Latest trips|हाल की ट्रिप
+Leave|छोड़ें
+Leave out of stats|आँकड़ों से बाहर रखें
+Leave {}?|{} छोड़ें?
+Leaves the first and last 500 m out of pictures and GPX files of a trip, so nobody sees where you live|ट्रिप की तस्वीरों और GPX फ़ाइलों से पहले और आखिरी 500 m हटा देता है, ताकि कोई न देखे कि आप कहाँ रहते हैं
+Leaves the first and last 500 m out of pictures, GPX and CSV files of a trip, so nobody sees where you live|ट्रिप की तस्वीरों, GPX और CSV फ़ाइलों से पहले और आखिरी 500 m हटा देता है, ताकि कोई न देखे कि आप कहाँ रहते हैं
+Left|बाएँ
+Light|हल्का
+Light theme|हल्की थीम
+Lime|लाइम
+Limit|लिमिट
+Limit: {} {}|लिमिट: {} {}
+Link between the car's computers|गाड़ी के कंप्यूटरों के बीच संपर्क
+Litres|लीटर
+Live|लाइव
+Live engine data through the OBD-II plug|OBD-II प्लग से इंजन का लाइव डेटा
+Live location is only shared with groups you choose, for as long as you choose, and is encrypted on the way. Set it on the Live page.|लाइव लोकेशन केवल आपके चुने ग्रुप को, आपके चुने समय तक मिलती है और रास्ते में एन्क्रिप्टेड रहती है। इसे लाइव पेज पर सेट करें।
+Live location is only shared with groups you choose, for as long as you choose, and is encrypted on the way. Set it on the Live tab.|लाइव लोकेशन केवल आपके चुने ग्रुप को, आपके चुने समय तक मिलती है और रास्ते में एन्क्रिप्टेड रहती है। इसे लाइव टैब पर सेट करें।
+Load|लोड
+Load sample data|नमूना डेटा भरें
+Load sample data?|नमूना डेटा भरें?
+Loading…|लोड हो रहा है…
+Location and sharing|लोकेशन और शेयरिंग
+Location is blocked|लोकेशन ब्लॉक है
+Location is blocked, so others can't see you. Allow it on the Speedo tab.|लोकेशन ब्लॉक है, इसलिए दूसरे आपको नहीं देख सकते। स्पीडो टैब पर अनुमति दें।
+Location is off|लोकेशन बंद है
+Location sharing is paused|लोकेशन शेयरिंग रुकी हुई है
+Location: Allow all the time|लोकेशन: हर समय अनुमति दें
+Locations and speech are encrypted on your phone. The server that passes them on can't read them. Anyone who has the code can, so only send it to people you trust.|लोकेशन और आवाज़ आपके फ़ोन पर एन्क्रिप्ट होती है। सर्वर इन्हें पढ़ या सुन नहीं सकता। जिसके पास कोड है वह सकता है, इसलिए कोड केवल भरोसेमंद लोगों को भेजें।
+Log both, and choose the fuel each time. indieTrip splits the distance by the energy in each fuel, counting 1 kg of CNG as 1.39 litres of petrol. CNG amounts are in kilograms.|दोनों लिखें और हर बार ईंधन चुनें। indieTrip हर ईंधन की ऊर्जा के हिसाब से दूरी बाँटता है और 1 kg CNG को 1.39 लीटर पेट्रोल मानता है। CNG किलोग्राम में लिखी जाती है।
+Log fill-up|ईंधन लिखें
+Log in|लॉग इन करें
+Log in first.|पहले लॉग इन करें।
+Log out|लॉग आउट
+Log out?|लॉग आउट करें?
+Logged in|लॉग इन हैं
+Logging in…|लॉग इन हो रहा है…
+Long haul|लंबा सफ़र
+Longest trips|सबसे लंबी ट्रिप
+Look all names up again|सभी नाम फिर से ढूँढें
+Look them up now|अभी ढूँढें
+Looking the names up again|नाम फिर से ढूँढे जा रहे हैं
+Looking through your trips…|आपकी ट्रिप देखी जा रही हैं…
+Looking up place names, {} to go…|जगहों के नाम ढूँढे जा रहे हैं, {} बाकी…
+Looking…|ढूँढ रहे हैं…
+Looks like {}|ऐसा दिखेगा: {}
+Lounge|लाउंज
+Low fuel|ईंधन कम है
+Make a video|वीडियो बनाएँ
+Make your own tags in Settings → Tags and rules.|सेटिंग → टैग और नियम में अपने टैग बनाएँ।
+Making the video…|वीडियो बन रहा है…
+Manage|मैनेज करें
+Map|मैप
+Match phone|फ़ोन जैसा
+Max|अधिकतम
+Measure|नापें
+Mileage|माइलेज
+Mileage of a car that runs on CNG and petrol|CNG और पेट्रोल दोनों पर चलने वाली गाड़ी का माइलेज
+Minutes at each speed ({})|हर स्पीड पर मिनट ({})
+Minutes, oldest to newest|मिनट, पुरानी से नई
+Monday|सोमवार
+Tuesday|मंगलवार
+Wednesday|बुधवार
+Thursday|गुरुवार
+Friday|शुक्रवार
+Saturday|शनिवार
+Sunday|रविवार
+Mon|सोम
+Tue|मंगल
+Wed|बुध
+Thu|गुरु
+Fri|शुक्र
+Sat|शनि
+Sun|रवि
+Month|महीना
+Month by month|महीने दर महीने
+Months|महीने
+More|और
+Most climbing|सबसे ज़्यादा चढ़ाई
+Most common|सबसे आम
+Most driving between {}:00 and {}:00: {}|सबसे ज़्यादा ड्राइविंग {}:00 से {}:00 के बीच: {}
+Most on {}s: {}|सबसे ज़्यादा {} को: {}
+Most recent|सबसे नया
+Most visited|सबसे ज़्यादा बार
+Motorcycle|मोटरसाइकिल
+Move the start or the end first.|पहले शुरुआत या अंत को खिसकाएँ।
+Moving|चलते हुए
+Moving to another phone|दूसरे फ़ोन पर जाना
+My car|मेरी कार
+My vehicle|मेरी गाड़ी
+Name|नाम
+Name of the app on pictures|तस्वीरों पर ऐप का नाम
+Name, place, date, tag…|नाम, जगह, तारीख, टैग…
+Name, such as Home|नाम, जैसे घर
+Name, such as Way to work|नाम, जैसे दफ़्तर का रास्ता
+Names and phone numbers|नाम और फ़ोन नंबर
+Names removed|नाम हटा दिए गए
+Near limit|लिमिट के पास
+Needed for accurate mileage|सही माइलेज के लिए ज़रूरी
+Needed when the app is closed|ऐप बंद होने पर ज़रूरी
+Needle|सुई
+Needs attention|ध्यान चाहिए
+New friend|नया दोस्त
+New here? Create an account|नए हैं? खाता बनाएँ
+New rule|नया नियम
+New tag|नया टैग
+Newest first|नई पहले
+Newest: {}, {}|सबसे नया: {}, {}
+Next|आगे
+Night|रात
+Night map|रात का मैप
+Night owl|रात का मुसाफ़िर
+No GPS|GPS नहीं
+No GPS points in this trip|इस ट्रिप में GPS बिंदु नहीं हैं
+No GPS signal with the app closed yet.|ऐप बंद होने पर अभी तक कोई GPS सिग्नल नहीं मिला।
+No clear turns on this trip.|इस ट्रिप में कोई साफ़ मोड़ नहीं।
+No codes stored.|कोई कोड दर्ज नहीं है।
+No connection. Check your internet and try again.|कनेक्शन नहीं है। इंटरनेट देखें और दोबारा कोशिश करें।
+No connection. Nothing was deleted.|कनेक्शन नहीं है। कुछ भी नहीं हटाया गया।
+No connection. Others see where you were last.|कनेक्शन नहीं है। दूसरों को आपकी आखिरी जगह दिख रही है।
+No connection. Sync tries again later.|कनेक्शन नहीं है। सिंक बाद में फिर कोशिश करेगा।
+No connection. They didn't hear all of that.|कनेक्शन नहीं है। उन्होंने पूरी बात नहीं सुनी।
+No connection. Try again later.|कनेक्शन नहीं है। बाद में कोशिश करें।
+No connection. Try again.|कनेक्शन नहीं है। दोबारा कोशिश करें।
+No engine data|इंजन का डेटा नहीं
+No expenses yet|अभी कोई खर्च नहीं
+No fill-ups yet|अभी ईंधन की कोई एंट्री नहीं
+No map app found|मैप वाला कोई ऐप नहीं मिला
+No permission|अनुमति नहीं है
+No service reminders|सर्विस का कोई रिमाइंडर नहीं
+No speed alerts. Well done.|कोई स्पीड अलर्ट नहीं। शाबाश!
+No speed yet|अभी स्पीड नहीं
+No time over the limit on this trip.|इस ट्रिप में लिमिट कभी पार नहीं हुई।
+No towns in this period yet.|इस अवधि में अभी कोई शहर नहीं।
+No track points found in that file|उस फ़ाइल में रास्ते के बिंदु नहीं मिले
+No trip follows this road from start to end any more.|अब कोई ट्रिप इस सड़क पर शुरू से अंत तक नहीं जाती।
+No trips|कोई ट्रिप नहीं
+No trips here yet. Start one on the Speedo tab, or import a GPX file.|यहाँ अभी कोई ट्रिप नहीं। स्पीडो टैब पर शुरू करें या GPX फ़ाइल इम्पोर्ट करें।
+No trips in this period.|इस अवधि में कोई ट्रिप नहीं।
+No trips match.|कोई ट्रिप नहीं मिली।
+No trips yet.|अभी कोई ट्रिप नहीं।
+No trips yet. Start one from the Speedo tab, or import a GPX file.|अभी कोई ट्रिप नहीं। स्पीडो टैब से शुरू करें या GPX फ़ाइल इम्पोर्ट करें।
+No vehicle|कोई गाड़ी नहीं
+No videos yet. Open a trip and choose "Make a video" at the bottom. Finished videos are kept here.|अभी कोई वीडियो नहीं। कोई ट्रिप खोलें और नीचे "वीडियो बनाएँ" चुनें। तैयार वीडियो यहाँ रहते हैं।
+No workshops yet|अभी कोई वर्कशॉप नहीं
+Nobody else has joined yet|अभी कोई और नहीं जुड़ा
+Nobody else has joined your groups yet. Call or message someone.|आपके ग्रुप में अभी कोई और नहीं जुड़ा। किसी को कॉल या मैसेज करें।
+Nobody else shares totals here yet.|यहाँ अभी कोई और अपना कुल शेयर नहीं करता।
+Nobody was alerted|किसी को अलर्ट नहीं गया
+Nobody. They stay on this phone. Only live sharing sends your location, encrypted, to groups you join.|कोई नहीं। वे इसी फ़ोन पर रहती हैं। केवल लाइव शेयरिंग आपकी लोकेशन एन्क्रिप्ट करके उन ग्रुप को भेजती है जिनसे आप जुड़ते हैं।
+None|कोई नहीं
+Normal|सामान्य
+Not a favourite|पसंदीदा से हटाएँ
+Not enough driving yet.|अभी पर्याप्त ड्राइविंग नहीं हुई।
+Not in stats|आँकड़ों में नहीं
+Not included: trip photos, settings, live groups and your login.|शामिल नहीं: ट्रिप की फ़ोटो, सेटिंग, लाइव ग्रुप और आपका लॉग इन।
+Not now|अभी नहीं
+Not on an iPhone: Safari can't talk to these adapters. The Android app can. With Settings → Sync between phones, the engine data of those trips shows up here too.|iPhone पर नहीं: Safari इन एडाप्टर से बात नहीं कर सकता। Android ऐप कर सकता है। सेटिंग → फ़ोनों के बीच सिंक चालू होने पर उन ट्रिप का इंजन डेटा यहाँ भी दिखता है।
+Not set up|सेट नहीं है
+Not sharing now{}|अभी शेयर नहीं कर रहे{}
+Not synced yet|अभी सिंक नहीं हुआ
+Not used yet|अभी इस्तेमाल नहीं हुआ
+Note|नोट
+Note (optional)|नोट (वैकल्पिक)
+Nothing found. Check that the adapter is plugged in and the ignition is on. Then look again.|कुछ नहीं मिला। देखें कि एडाप्टर लगा है और इग्निशन चालू है। फिर दोबारा ढूँढें।
+Nothing here.|यहाँ कुछ नहीं है।
+Nothing is stored under that code. Check it, or start a new sync.|इस कोड पर कुछ नहीं रखा है। कोड देखें या नया सिंक शुरू करें।
+Nothing spent in this period.|इस अवधि में कोई खर्च नहीं।
+Nothing yet|अभी कुछ नहीं
+Notification|नोटिफ़िकेशन
+Notifications|नोटिफ़िकेशन
+Notifications and SOS|नोटिफ़िकेशन और SOS
+Notifications are blocked|नोटिफ़िकेशन ब्लॉक हैं
+Notifications are off|नोटिफ़िकेशन बंद हैं
+Notifications are on|नोटिफ़िकेशन चालू हैं
+Notifications couldn't be turned on. Check your connection and try again.|नोटिफ़िकेशन चालू नहीं हो सके। कनेक्शन देखें और दोबारा कोशिश करें।
+Number (optional)|नंबर (वैकल्पिक)
+Numbers on the Speedo tab|स्पीडो टैब पर आँकड़े
+Odometer|ओडोमीटर
+Odometer ({})|ओडोमीटर ({})
+Off|बंद
+Offers to log a fill-up when you stop at a pump|पंप पर रुकने पर ईंधन लिखने को पूछता है
+Oil|तेल
+Oil change|ऑयल चेंज
+On|चालू
+On (none picked: every day)|दिन (कुछ न चुनें तो हर दिन)
+On iPhone they work only in the Home Screen app: tap Share → Add to Home Screen, then open indieTrip from there.|iPhone पर ये केवल होम स्क्रीन वाले ऐप में चलते हैं: Share → Add to Home Screen पर टैप करें, फिर indieTrip वहीं से खोलें।
+On iPhone, do this first|iPhone पर पहले यह करें
+On the Speedo tab and the landscape dashboard, in the order you tap them.|स्पीडो टैब और लैंडस्केप डैशबोर्ड पर, जिस क्रम में आप टैप करें।
+On the speedometer. It works in tunnels too, but cars show a little more than the real speed. Trips and alerts keep using GPS|स्पीडोमीटर पर। यह सुरंग में भी चलता है, पर गाड़ियाँ असली स्पीड से थोड़ा ज़्यादा दिखाती हैं। ट्रिप और अलर्ट GPS से ही चलेंगे
+On. The others haven't turned it on yet|चालू है। दूसरों ने अभी इसे चालू नहीं किया
+On. You hear them when they talk|चालू है। वे बोलेंगे तो आप सुनेंगे
+On. You hear them while this app is open|चालू है। ऐप खुला रहने तक आप उन्हें सुनेंगे
+One decimal|एक दशमलव
+One of these trips was deleted.|इनमें से एक ट्रिप हटा दी गई है।
+Only you can read it|इसे केवल आप पढ़ सकते हैं
+Open|खोलें
+Open Live|लाइव खोलें
+Open Live on the Speedo tab and tap "I need help". Everyone in your groups gets an alert with your location. 112 is one tap away there too.|स्पीडो टैब पर लाइव खोलें और "मुझे मदद चाहिए" पर टैप करें। आपके ग्रुप में सबको आपकी लोकेशन के साथ अलर्ट मिलेगा। 112 भी वहीं एक टैप पर है।
+Open Settings → Driving. Auto-start and background detection have to be on, and every line under "Needed when the app is closed" should have a tick.|सेटिंग → ड्राइविंग खोलें। ऑटो-स्टार्ट और बैकग्राउंड पहचान चालू होनी चाहिए, और "ऐप बंद होने पर ज़रूरी" के नीचे हर लाइन पर सही का निशान होना चाहिए।
+Open a trip and tap the bookmark beside its start or end. That's the quickest way to save home or work.|कोई ट्रिप खोलें और शुरुआत या अंत के पास बुकमार्क पर टैप करें। घर या दफ़्तर सेव करने का यही सबसे तेज़ तरीका है।
+Open in maps|मैप में खोलें
+Open indieTrip to go on sharing.|शेयर करते रहने के लिए indieTrip खोलें।
+Open settings|सेटिंग खोलें
+Open the Live tab and tap "I need help". Everyone in your groups gets an alert with your location. 112 is one tap away there too.|लाइव टैब खोलें और "मुझे मदद चाहिए" पर टैप करें। आपके ग्रुप में सबको आपकी लोकेशन के साथ अलर्ट मिलेगा। 112 भी वहीं एक टैप पर है।
+Open the app on|ऐप यहाँ खुले
+Open the iPhone Settings app → Notifications → indieTrip and allow them.|iPhone की Settings → Notifications → indieTrip खोलें और अनुमति दें।
+Open the iPhone Settings app → Privacy & Security → Location Services → Safari Websites, choose "While Using the App" and turn on Precise Location. Then come back and try again.|iPhone की Settings → Privacy & Security → Location Services → Safari Websites खोलें, "While Using the App" चुनें और Precise Location चालू करें। फिर यहाँ आकर दोबारा कोशिश करें।
+Open the phone's settings|फ़ोन की सेटिंग खोलें
+Optional. With the tank size, indieTrip can work out how much fuel is left after a full fill-up.|वैकल्पिक। टंकी का साइज़ पता हो तो indieTrip फ़ुल टंकी के बाद बचा ईंधन बता सकता है।
+Options|विकल्प
+Orange|नारंगी
+Orbit|ऑर्बिट
+Order|क्रम
+Other|अन्य
+Others see you move only while this app is open with the screen on. If you lock the phone, they see your last place until you come back.|दूसरे आपको चलते हुए तभी देखते हैं जब यह ऐप खुला और स्क्रीन चालू हो। फ़ोन लॉक करने पर उन्हें आपकी आखिरी जगह दिखती है।
+Otherwise Android may stop detection to save battery.|वरना Android बैटरी बचाने के लिए पहचान रोक सकता है।
+Our trip|हमारी ट्रिप
+Over limit|लिमिट पार
+Over the limit|लिमिट से ऊपर
+Over the limit it always turns red.|लिमिट से ऊपर यह हमेशा लाल हो जाता है।
+Over the speed limit|स्पीड लिमिट से ऊपर
+PUC certificate|PUC प्रमाणपत्र
+Paid with (optional)|भुगतान का तरीका (वैकल्पिक)
+Parked {} / {}:00|खड़ी है {} / {}:00
+Parked {}:{} / {}:00|खड़ी है {}:{} / {}:00
+Parked — trip saved automatically|गाड़ी खड़ी है, ट्रिप अपने-आप सेव हो गई
+Parking|पार्किंग
+Password|पासवर्ड
+Pause|रोकें
+Paused|रुका है
+Per {}|प्रति {}
+Period|अवधि
+Permit|परमिट
+Personal|निजी
+Personal and Work are always there|निजी और काम हमेशा रहते हैं
+Petrol|पेट्रोल
+Petrol pumps|पेट्रोल पंप
+Phone (optional)|फ़ोन (वैकल्पिक)
+Phone location is on|फ़ोन की लोकेशन चालू है
+Photo|फ़ोटो
+Photo of this trip|इस ट्रिप की फ़ोटो
+Photo {}|फ़ोटो {}
+Photos|फ़ोटो
+Pick one when you add a service expense|सर्विस का खर्च जोड़ते समय चुनें
+Place names|जगहों के नाम
+Place names are off, so new trips have no towns.|जगहों के नाम बंद हैं, इसलिए नई ट्रिप में शहर नहीं हैं।
+Place names off|जगहों के नाम बंद
+Place names on|जगहों के नाम चालू
+Plain|सादा
+Plate (optional)|नंबर प्लेट (वैकल्पिक)
+Platinum|प्लैटिनम
+Play|चलाएँ
+Play the drive|ड्राइव चलाकर देखें
+Plugged into|इस गाड़ी में लगा है
+Pollution certificate|प्रदूषण प्रमाणपत्र
+Position on the trip|ट्रिप में जगह
+Premium petrol|प्रीमियम पेट्रोल
+Quickest|सबसे तेज़
+Quickest first|सबसे तेज़ पहले
+Ran out on {}|{} को खत्म हो गया
+Range|और चलेगी
+Read from the car by the Android app. Fuel is an estimate.|Android ऐप ने गाड़ी से पढ़ा। ईंधन अनुमान है।
+Read the codes|कोड पढ़ें
+Readings to show|कौन सी रीडिंग दिखाएँ
+Ready|तैयार
+Record keeper|रिकॉर्ड रखने वाला
+Recorded|रिकॉर्ड की गई
+Recording|रिकॉर्डिंग
+Records|रिकॉर्ड
+Recovered an unfinished trip|अधूरी ट्रिप वापस मिल गई
+Refresh|ताज़ा करें
+Refresh all trips|सभी ट्रिप ताज़ा करें
+Refresh all trips?|सभी ट्रिप ताज़ा करें?
+Registration|रजिस्ट्रेशन
+Regular|नियमित
+Reinstall {}?|{} फिर से इंस्टॉल करें?
+Remove|हटाएँ
+Remove the names found so far|अब तक मिले नाम हटाएँ
+Remove this adapter|यह एडाप्टर हटाएँ
+Remove this adapter?|यह एडाप्टर हटाएँ?
+Remove {}?|{} हटाएँ?
+Rename|नाम बदलें
+Rename trip|ट्रिप का नाम बदलें
+Repair|मरम्मत
+Replace|बदलें
+Replace everything here?|यहाँ सब कुछ बदलें?
+Replay|फिर से चलाएँ
+Replay on the whole screen|पूरी स्क्रीन पर चलाएँ
+Replay speed|चलाने की गति
+Report of this list (PDF)|इस सूची की रिपोर्ट (PDF)
+Report of this list (print or PDF)|इस सूची की रिपोर्ट (प्रिंट या PDF)
+Restart|रीस्टार्ट
+Restart indieTrip to finish.|पूरा करने के लिए indieTrip दोबारा खोलें।
+Restore a backup|बैकअप वापस लाएँ
+Resume|जारी रखें
+Right|दाएँ
+Rising bars|चढ़ती पट्टियाँ
+Road miles|सड़क की दूरी
+Routes and their numbers are removed for good. The distance stays on the odometer.|रास्ते और उनके आँकड़े हमेशा के लिए हट जाएँगे। दूरी ओडोमीटर पर रहेगी।
+Routes and their numbers are removed from this phone for good. The odometer stays as it is.|रास्ते और उनके आँकड़े इस फ़ोन से हमेशा के लिए हट जाएँगे। ओडोमीटर वैसा ही रहेगा।
+Rules for new trips|नई ट्रिप के नियम
+Runs out in {}|{} में खत्म होगा
+Runs out in {} {}|{} {} में खत्म होगा
+Runs out today|आज खत्म हो रहा है
+Safari clears websites you haven't opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.|Safari उन वेबसाइटों का डेटा मिटा देता है जो एक हफ़्ते से नहीं खुलीं। ट्रिप बचाने के लिए indieTrip को होम स्क्रीन पर जोड़ें (Share → Add to Home Screen) और बैकअप लेते रहें।
+Sample car|नमूना कार
+Sample car, not your own|नमूना कार, आपकी नहीं
+Save|सेव करें
+Save a place|जगह सेव करें
+Save a segment|सेगमेंट सेव करें
+Save as a place|जगह के रूप में सेव करें
+Save the end as a place|अंत को जगह के रूप में सेव करें
+Save the start as a place|शुरुआत को जगह के रूप में सेव करें
+Saved places|सेव की गई जगहें
+Search trips|ट्रिप खोजें
+Searching|ढूँढ रहा है
+See each other on the map|मैप पर एक-दूसरे को देखें
+Seen once|एक बार दिखा
+Segment|सेगमेंट
+Segments|सेगमेंट
+Select trips|ट्रिप चुनें
+Send alert|अलर्ट भेजें
+Send invite|न्योता भेजें
+Send the app to a friend|ऐप किसी दोस्त को भेजें
+Send the code|कोड भेजें
+Send the code to my other phone|कोड मेरे दूसरे फ़ोन पर भेजें
+Send the email again|ईमेल दोबारा भेजें
+Send the link|लिंक भेजें
+Send the link to a friend|लिंक किसी दोस्त को भेजें
+Send this invite|यह न्योता भेजें
+Sending…|भेजा जा रहा है…
+Sent again.|दोबारा भेज दिया।
+Sent to 1 phone|1 फ़ोन पर भेजा गया
+Sent to {} phones|{} फ़ोन पर भेजा गया
+Sent to {}|{} को भेजा गया
+Service|सर्विस
+Service is due|सर्विस का समय हो गया
+Set up for another vehicle|दूसरी गाड़ी के लिए सेट है
+Settings|सेटिंग
+Share|शेयर करें
+Share a picture|तस्वीर शेयर करें
+Share as GPX|GPX के रूप में शेयर करें
+Share detection report|पहचान की रिपोर्ट शेयर करें
+Share for|कितनी देर शेयर करें
+Share image|तस्वीर शेयर करें
+Share indieTrip|indieTrip शेयर करें
+Share my location|मेरी लोकेशन शेयर करें
+Share my location for|मेरी लोकेशन इतनी देर शेयर करें
+Share of time|समय का हिस्सा
+Share the route (GPX)|रास्ता शेयर करें (GPX)
+Share trip|ट्रिप शेयर करें
+Share video|वीडियो शेयर करें
+Share with trip details|ट्रिप की जानकारी के साथ शेयर करें
+Shared: your name, distance, time and number of trips for these four periods. Never your speed, places or single trips. Weeks run from Monday. It is encrypted, and only your group can read it.|शेयर होता है: इन चार अवधियों का आपका नाम, दूरी, समय और ट्रिप की गिनती। स्पीड, जगहें या अलग-अलग ट्रिप कभी नहीं। हफ़्ता सोमवार से शुरू होता है। यह एन्क्रिप्टेड है और केवल आपका ग्रुप पढ़ सकता है।
+Sharing|शेयर हो रहा है
+Sharing location|लोकेशन शेयर हो रही है
+Sharing your live location|आपकी लाइव लोकेशन शेयर हो रही है
+Show|दिखाएँ
+Show all {}|सभी {} दिखाएँ
+Show below it|इसके नीचे दिखाएँ
+Show everyone|सबको दिखाएँ
+Show more|और दिखाएँ
+Show on the live map|लाइव मैप पर दिखाएँ
+Show on the map above|ऊपर मैप पर दिखाएँ
+Show password|पासवर्ड दिखाएँ
+Show the car's speed|गाड़ी की स्पीड दिखाएँ
+Show the route of an old trip|पुरानी ट्रिप का रास्ता दिखाएँ
+Shown while indieTrip uses GPS|indieTrip के GPS इस्तेमाल करते समय दिखता है
+Shows 62.4 instead of 62. GPS itself is only about that exact|62 की जगह 62.4 दिखाता है। GPS भी लगभग इतना ही सटीक होता है
+Shows where trips start and end, and the towns you've visited|दिखाता है कि ट्रिप कहाँ शुरू और खत्म हुई, और आप किन शहरों में गए
+Silver|चाँदी
+Simulated|नकली
+Since {}, {}, where your last trip ended|{} से, {}, जहाँ आपकी पिछली ट्रिप खत्म हुई
+Size of the numbers|आँकड़ों का साइज़
+Slow|धीमा
+Slowest|सबसे धीमा
+Someone|कोई
+Someone has stopped|कोई रुक गया है
+Someone needs help|किसी को मदद चाहिए
+Something went wrong. Try again.|कुछ गड़बड़ हुई। दोबारा कोशिश करें।
+Sort trips by themselves|ट्रिप को अपने-आप छाँटें
+Speed ({})|स्पीड ({})
+Speed|स्पीड
+Speed alerts|स्पीड अलर्ट
+Speed alerts off — tap the sign|स्पीड अलर्ट बंद, निशान पर टैप करें
+Speed alerts off. Tap the sign.|स्पीड अलर्ट बंद। निशान पर टैप करें।
+Speed alerts on|स्पीड अलर्ट चालू
+Speed alerts off|स्पीड अलर्ट बंद
+Speed distribution|स्पीड का बँटवारा
+Speed over time|समय के साथ स्पीड
+Speed, idle or voltage|स्पीड, आइडल या वोल्टेज
+Speed, sprints, days|स्पीड, स्प्रिंट, दिन
+Speeding up and braking|तेज़ी और ब्रेक
+Speedo|स्पीडो
+Speedometer|स्पीडोमीटर
+Speedometer is live|स्पीडोमीटर चल रहा है
+Speedometer, trips and live location|स्पीडोमीटर, ट्रिप और लाइव लोकेशन
+Spent|खर्च किया
+Split|बाँटें
+Split at|यहाँ से बाँटें
+Split at {}|{} पर बाँटें
+Split in two|दो हिस्सों में बाँटें
+Split into two trips|दो ट्रिप में बाँटें
+Sport|स्पोर्ट
+Sprints|स्प्रिंट
+Standard|सामान्य
+Standard map|सामान्य मैप
+Start|शुरू
+Start a group for one trip, or add friends you travel with often. You choose when they can see you.|एक ट्रिप के लिए ग्रुप बनाएँ, या उन दोस्तों को जोड़ें जिनके साथ अक्सर सफ़र करते हैं। वे आपको कब देखें, यह आप चुनते हैं।
+Start a group for one trip, or add friends you travel with often. You choose when they can see you. Works with Android and iPhone.|एक ट्रिप के लिए ग्रुप बनाएँ, या उन दोस्तों को जोड़ें जिनके साथ अक्सर सफ़र करते हैं। वे आपको कब देखें, यह आप चुनते हैं। Android और iPhone दोनों पर चलता है।
+Start a group trip|ग्रुप ट्रिप शुरू करें
+Start above|इस स्पीड से ऊपर शुरू करें
+Start above: {} {}|इससे ऊपर शुरू करें: {} {}
+Start or stop talking|बोलना शुरू या बंद करें
+Start sync|सिंक शुरू करें
+Start sync?|सिंक शुरू करें?
+Start trip|ट्रिप शुरू करें
+Starts after about 15 s above the speed you pick, while indieTrip is open|indieTrip खुला हो तो आपकी चुनी स्पीड से ऊपर लगभग 15 सेकंड बाद शुरू होती है
+Starts by itself above {}|{} से ऊपर अपने-आप शुरू
+Starts recording after about 15 s above the speed you pick. The first metres are kept.|आपकी चुनी स्पीड से ऊपर लगभग 15 सेकंड बाद रिकॉर्डिंग शुरू होती है। शुरू के मीटर भी रखे जाते हैं।
+Station (optional)|पंप (वैकल्पिक)
+Stations|पंप
+Stations you type in a fill-up show up here.|ईंधन लिखते समय डाले गए पंप यहाँ दिखते हैं।
+Stats|आँकड़े
+Step|कदम
+Stop|रोकें
+Stop & save|रोकें और सेव करें
+Stop after|इतनी देर बाद रोकें
+Stop on this phone|इस फ़ोन पर बंद करें
+Stop selecting|चुनना बंद करें
+Stop sharing|शेयर करना बंद करें
+Stop syncing here?|यहाँ सिंक बंद करें?
+Stop the car first.|पहले गाड़ी रोकें।
+Stop the sample car|नमूना कार बंद करें
+Stop the trip first, then change the icon|पहले ट्रिप रोकें, फिर आइकन बदलें
+Stops|स्टॉप
+Stops on the way|रास्ते के स्टॉप
+Stored|दर्ज
+Streak|सिलसिला
+Streak now|अभी का सिलसिला
+Style|स्टाइल
+Such as 1.2. Only cars without an air flow meter need it, to work out the fuel use.|जैसे 1.2। केवल उन गाड़ियों के लिए चाहिए जिनमें एयर फ़्लो मीटर नहीं है, ताकि ईंधन की खपत निकले।
+Sudden|अचानक
+Sync between phones|फ़ोनों के बीच सिंक
+Sync code|सिंक कोड
+Sync is on|सिंक चालू है
+Sync is turned off here, but the cloud copy and your other phones keep everything.|यहाँ सिंक बंद हो जाएगा, पर क्लाउड कॉपी और आपके दूसरे फ़ोन में सब रहेगा।
+Sync is turned off here.|यहाँ सिंक बंद हो जाएगा।
+Sync now|अभी सिंक करें
+Sync stops on all your phones. What is on the phones stays there.|आपके सभी फ़ोन पर सिंक बंद हो जाएगा। फ़ोन में जो है वह रहेगा।
+Sync this phone|इस फ़ोन को सिंक करें
+Syncing {} of {}…|{} / {} सिंक हो रहा है…
+Tag|टैग
+Tag it as|यह टैग लगाएँ
+Tags|टैग
+Tags and rules|टैग और नियम
+Talk now… {} s|अब बोलें… {} s
+Talking… {} s|बोल रहे हैं… {} s
+Tank size not set|टंकी का साइज़ नहीं डाला
+Tap Share, then "Add to Home Screen", and open indieTrip from there. Notifications only work that way, and the Home Screen app has its own login.|Share पर टैप करें, फिर "Add to Home Screen" चुनें और indieTrip वहीं से खोलें। नोटिफ़िकेशन ऐसे ही चलते हैं, और होम स्क्रीन वाले ऐप का लॉग इन अलग होता है।
+Tap a day to see its distance|दूरी देखने के लिए दिन पर टैप करें
+Tap anywhere once, so your phone lets indieTrip play sound.|कहीं भी एक बार टैप करें ताकि फ़ोन indieTrip को आवाज़ चलाने दे।
+Tap or drag the chart to jump the map to that moment|मैप को उस पल पर ले जाने के लिए चार्ट पर टैप करें या खींचें
+Tap them on the Speedo tab to copy|कॉपी करने के लिए स्पीडो टैब पर इन पर टैप करें
+Tap to open indieTrip and turn it back on.|indieTrip खोलकर इसे फिर चालू करने के लिए टैप करें।
+Tap trips to select|चुनने के लिए ट्रिप पर टैप करें
+Tape|टेप
+Teal|फ़िरोज़ी
+Ten at a time, please. The first ones are added.|एक बार में दस। पहली दस जोड़ दी गईं।
+That APK is a different app ({}), not indieTrip.|यह APK किसी और ऐप ({}) की है, indieTrip की नहीं।
+That APK is an older version. Uninstall first if you really want to go back (trips would be lost — back up first).|यह APK पुराना वर्शन है। सच में पीछे जाना हो तो पहले ऐप हटाएँ (ट्रिप मिट जाएँगी, इसलिए पहले बैकअप लें)।
+That APK was signed with a different key, so Android won't let it replace this copy.|यह APK किसी दूसरी की से साइन की गई है, इसलिए Android इसे इस ऐप की जगह नहीं लेने देगा।
+That Google login has expired. Try again.|वह Google लॉग इन पुराना हो गया। दोबारा कोशिश करें।
+That doesn't look like an email address.|यह ईमेल पता नहीं लगता।
+That file has no track with times.|उस फ़ाइल में समय वाला रास्ता नहीं है।
+That file isn't an Android app (APK).|वह फ़ाइल Android ऐप (APK) नहीं है।
+That file isn't an indieTrip backup|वह फ़ाइल indieTrip का बैकअप नहीं है
+That file isn't an indieTrip backup.|वह फ़ाइल indieTrip का बैकअप नहीं है।
+That formula doesn't work. Try (A*256+B)/4|यह फ़ॉर्मूला नहीं चलता। (A*256+B)/4 आज़माएँ
+That isn't a sync code. It has 16 letters and numbers and starts with S.|यह सिंक कोड नहीं है। उसमें 16 अक्षर और अंक होते हैं और वह S से शुरू होता है।
+That's enough for now. The rest follows the next time the app starts.|अभी इतना ही। बाकी अगली बार ऐप खुलने पर।
+The adapter stopped answering.|एडाप्टर ने जवाब देना बंद कर दिया।
+The address isn't confirmed yet. Open the link in the email first.|ईमेल की पुष्टि अभी नहीं हुई। पहले ईमेल में दिया लिंक खोलें।
+The alert couldn't be sent. Check your connection, or call or message someone.|अलर्ट नहीं भेजा जा सका। कनेक्शन देखें, या किसी को कॉल या मैसेज करें।
+The backup has {}. It replaces the {} on this phone.{}|बैकअप में {} हैं। ये इस फ़ोन की {} की जगह ले लेंगी।{}
+The car adapter doesn't connect|कार एडाप्टर नहीं जुड़ रहा
+The car didn't answer. Try again.|गाड़ी ने जवाब नहीं दिया। दोबारा कोशिश करें।
+The car refused. Turn the engine off, leave the ignition on, and try again.|गाड़ी ने मना कर दिया। इंजन बंद करें, इग्निशन चालू रखें और दोबारा कोशिश करें।
+The cloud copy has {}. This phone has {}.|क्लाउड कॉपी में {} हैं। इस फ़ोन में {} हैं।
+The cloud copy is deleted|क्लाउड कॉपी हटा दी गई
+The cloud copy was deleted, so sync is off. Everything is still on this phone.|क्लाउड कॉपी हटा दी गई, इसलिए सिंक बंद है। इस फ़ोन पर सब कुछ मौजूद है।
+The command has to start with 01, 21 or 22, such as 015C or 221E1C.|कमांड 01, 21 या 22 से शुरू होना चाहिए, जैसे 015C या 221E1C।
+The connection to the adapter was lost.|एडाप्टर से कनेक्शन टूट गया।
+The coolant is at {} °C. Stop somewhere safe and let the engine cool down.|कूलेंट {} °C पर है। किसी सुरक्षित जगह रुकें और इंजन ठंडा होने दें।
+The download was damaged (checksum mismatch). Try again.|डाउनलोड खराब हो गया। दोबारा कोशिश करें।
+The email or password is wrong. If you signed up with Google, use the Google button.|ईमेल या पासवर्ड गलत है। Google से खाता बनाया था तो Google बटन इस्तेमाल करें।
+The engine is very hot. Stop somewhere safe and let it cool down.|इंजन बहुत गर्म है। किसी सुरक्षित जगह रुकें और इसे ठंडा होने दें।
+The engine warning light is off.|इंजन की चेतावनी लाइट बंद है।
+The engine warning light is on.|इंजन की चेतावनी लाइट जल रही है।
+The first and last 500 m are left out of what you share.|शेयर करते समय पहले और आखिरी 500 m हटा दिए जाते हैं।
+The first and last 500 m are left out.|पहले और आखिरी 500 m हटा दिए गए हैं।
+The five longest. All of them are in the Trips tab.|पाँच सबसे लंबी। सभी ट्रिप टैब में हैं।
+The floating speedometer doesn't show|तैरता स्पीडोमीटर नहीं दिखता
+The last twelve {}s|पिछले बारह {}
+The login server couldn't do that. Try again in a moment.{}|लॉग इन सर्वर यह नहीं कर सका। थोड़ी देर में दोबारा कोशिश करें।{}
+The login server gave a strange answer. Try again.|लॉग इन सर्वर ने अजीब जवाब दिया। दोबारा कोशिश करें।
+The microphone couldn't be used. Is a call or another app using it?|माइक्रोफ़ोन इस्तेमाल नहीं हो सका। क्या कोई कॉल या दूसरा ऐप उसे इस्तेमाल कर रहा है?
+The names couldn't be looked up. Check your internet connection. indieTrip tries again by itself.|नाम नहीं मिल सके। इंटरनेट देखें। indieTrip खुद फिर कोशिश करेगा।
+The odometers stay as they are.|ओडोमीटर वैसे ही रहेंगे।
+The ones you made on this phone|जो आपने इस फ़ोन पर बनाए
+The others can't get notifications yet: they need the newest indieTrip, logged in, with notifications on. Call or message someone.|दूसरों को अभी नोटिफ़िकेशन नहीं मिल सकते: उन्हें नया indieTrip, लॉग इन और नोटिफ़िकेशन चालू चाहिए। किसी को कॉल या मैसेज करें।
+The others can't get notifications yet: they need the newest indieTrip, logged in. Call or message someone.|दूसरों को अभी नोटिफ़िकेशन नहीं मिल सकते: उन्हें नया indieTrip और लॉग इन चाहिए। किसी को कॉल या मैसेज करें।
+The route and its numbers are removed for good. The distance stays on the odometer.|रास्ता और उसके आँकड़े हमेशा के लिए हट जाएँगे। दूरी ओडोमीटर पर रहेगी।
+The route has straight lines|रास्ते में सीधी रेखाएँ हैं
+The same road, trip after trip|वही सड़क, हर ट्रिप में
+The speed differs from my car's|स्पीड मेरी गाड़ी से अलग है
+The trip itself stays as it is. You find segments in Stats.|ट्रिप वैसी ही रहेगी। सेगमेंट आँकड़े में मिलेंगे।
+The trip stays. You can make the video again.|ट्रिप रहेगी। वीडियो दोबारा बना सकते हैं।
+The video could not be kept here. Share it to keep it.|वीडियो यहाँ नहीं रखा जा सका। रखने के लिए इसे शेयर करें।
+The video couldn't be made on this phone|इस फ़ोन पर वीडियो नहीं बन सका
+The video couldn't be made on this phone.|इस फ़ोन पर वीडियो नहीं बन सका।
+The videos you made on this phone|इस फ़ोन पर बनाए आपके वीडियो
+The whole trip|पूरी ट्रिप
+Theme|थीम
+Theme follows the phone|थीम फ़ोन के जैसी
+There is news in one of your groups|आपके एक ग्रुप में कुछ नया है
+There's no valid code in this text.|इसमें कोई सही कोड नहीं है।
+These numbers are made up. They aren't saved, except on a demo drive.|ये आँकड़े बनावटी हैं। डेमो ड्राइव के अलावा ये सेव नहीं होते।
+They appear in the order you tap them. Fuel left needs the tank size of your vehicle and full fill-ups.|जिस क्रम में टैप करेंगे उसी में दिखेंगे। बचे ईंधन के लिए गाड़ी की टंकी का साइज़ और फ़ुल टंकी की एंट्री चाहिए।
+They can see you until you turn it off|आपके बंद करने तक वे आपको देख सकते हैं
+They can see you until {}|वे आपको {} तक देख सकते हैं
+They can't see you|वे आपको नहीं देख सकते
+They need an internet connection once, and are looked up while indieTrip is open. You can also save your own places under Settings → Saved places.|इन्हें एक बार इंटरनेट चाहिए, और ये indieTrip खुला होने पर ढूँढे जाते हैं। सेटिंग → सेव की गई जगहें में अपनी जगहें भी सेव कर सकते हैं।
+They need an internet connection once. indieTrip tries again each time you open it. You can also save your own places under Settings → Saved places.|इन्हें एक बार इंटरनेट चाहिए। indieTrip हर बार खुलने पर फिर कोशिश करता है। सेटिंग → सेव की गई जगहें में अपनी जगहें भी सेव कर सकते हैं।
+They need iOS 16.4 or newer. Update your iPhone in Settings → General → Software Update.|इनके लिए iOS 16.4 या नया चाहिए। iPhone को Settings → General → Software Update से अपडेट करें।
+They stand in the order you tap them.|ये उसी क्रम में रहती हैं जिसमें आप टैप करें।
+They stop seeing you at once, and you stop seeing them. You need a code to join again.|वे तुरंत आपको देखना बंद कर देंगे और आप उन्हें। दोबारा जुड़ने के लिए कोड चाहिए।
+They stop seeing you, and you stop seeing them. You need a code to join again.|वे आपको नहीं देख पाएँगे और आप उन्हें। दोबारा जुड़ने के लिए कोड चाहिए।
+This account is blocked.|यह खाता ब्लॉक है।
+This account is gone.|यह खाता अब नहीं है।
+This browser can't make videos.|यह ब्राउज़र वीडियो नहीं बना सकता।
+This browser can't save data (private browsing?). Trips are lost when you close it.|यह ब्राउज़र डेटा सेव नहीं कर सकता (प्राइवेट मोड?)। बंद करने पर ट्रिप मिट जाएँगी।
+This browser doesn't support them.|यह ब्राउज़र इन्हें नहीं चलाता।
+This browser has no location service.|इस ब्राउज़र में लोकेशन सेवा नहीं है।
+This car doesn't say how much fuel it burns, and with this kind of fuel it can't be worked out.|यह गाड़ी नहीं बताती कि कितना ईंधन लगता है, और इस ईंधन के लिए हिसाब नहीं लग सकता।
+This device doesn't answer like an OBD-II adapter.|यह डिवाइस OBD-II एडाप्टर जैसा जवाब नहीं देता।
+This email already has an account. Log in instead, or use "Forgot password".|इस ईमेल का खाता पहले से है। लॉग इन करें या "पासवर्ड भूल गए" चुनें।
+This is about walking speed, so a walk can start a trip too.|यह पैदल चलने जितनी स्पीड है, इसलिए पैदल चलने पर भी ट्रिप शुरू हो सकती है।
+This month|इस महीने
+This needs iOS 16.4 or later.|इसके लिए iOS 16.4 या नया चाहिए।
+This phone could not save. Free up some storage, then back up your data.|इस फ़ोन में सेव नहीं हो सका। थोड़ी जगह खाली करें, फिर डेटा का बैकअप लें।
+This phone has no Bluetooth.|इस फ़ोन में ब्लूटूथ नहीं है।
+This replaces your current data with example trips, fuel logs and reminders.|आपके मौजूदा डेटा की जगह नमूना ट्रिप, ईंधन और रिमाइंडर आ जाएँगे।
+This trip|यह ट्रिप
+This trip was deleted.|यह ट्रिप हटा दी गई।
+This turns the warning light off but repairs nothing. If the fault is still there, the light comes back. The car also forgets its own emission checks, so an emission test may have to wait for some days of driving. Best done with the ignition on and the engine off.|इससे चेतावनी लाइट बंद होती है, मरम्मत नहीं होती। खराबी रही तो लाइट फिर जलेगी। गाड़ी अपनी प्रदूषण जाँच भी भूल जाती है, इसलिए PUC के लिए कुछ दिन चलाना पड़ सकता है। इग्निशन चालू और इंजन बंद रखकर करना सबसे अच्छा है।
+This vehicle uses two fuels. How far it went on each is an estimate.|यह गाड़ी दो ईंधन पर चलती है। किस पर कितना चली, यह अनुमान है।
+This way to log in is switched off.|लॉग इन का यह तरीका बंद है।
+This week|इस हफ़्ते
+This year|इस साल
+Throttle|थ्रॉटल
+Time|समय
+Time at each speed while moving ({})|चलते समय हर स्पीड पर समय ({})
+Time at speed|हर स्पीड पर समय
+Time driving|ड्राइविंग का समय
+Times are for planning your day, not for racing. Amber: over your speed alert.|समय दिन की योजना के लिए है, रेस के लिए नहीं। पीला: आपके स्पीड अलर्ट से ऊपर।
+Timing sprint… {} s|स्प्रिंट नापी जा रही है… {} s
+To|तक
+To find the names, the first and last point of each trip are sent to OpenStreetMap's search service. The route and your account are never sent.|नाम ढूँढने के लिए हर ट्रिप का पहला और आखिरी बिंदु OpenStreetMap की खोज सेवा को भेजा जाता है। रास्ता और आपका खाता कभी नहीं भेजा जाता।
+To find the names, the first and last point of each trip are sent to your phone's map service (usually Google's) or, if that has no answer, to OpenStreetMap's search service. The route and your account are never sent.|नाम ढूँढने के लिए हर ट्रिप का पहला और आखिरी बिंदु फ़ोन की मैप सेवा (आम तौर पर Google) को भेजा जाता है, और वहाँ जवाब न मिले तो OpenStreetMap की खोज सेवा को। रास्ता और आपका खाता कभी नहीं भेजा जाता।
+Today|आज
+Yesterday|कल
+Today is {}|आज {} है
+Tolls|टोल
+Too many tries. Wait a few minutes and try again.|बहुत बार कोशिश हो चुकी। कुछ मिनट रुककर दोबारा करें।
+Too short for a video with the start and end hidden|शुरुआत और अंत छिपाने पर वीडियो के लिए बहुत छोटी
+Too short for a video.|वीडियो के लिए बहुत छोटी है।
+Too short to share with the start and end hidden|शुरुआत और अंत छिपाकर शेयर करने के लिए बहुत छोटी
+Too short to share with the start and end hidden.|शुरुआत और अंत छिपाकर शेयर करने के लिए बहुत छोटी है।
+Top of the scale|स्केल की ऊपरी सीमा
+Top of the scale ({})|स्केल की ऊपरी सीमा ({})
+Top speed|टॉप स्पीड
+Top speed moment|टॉप स्पीड का पल
+Top speeds|टॉप स्पीड
+Total|कुल
+Total ({})|कुल ({})
+Total cost|कुल खर्च
+Total time|कुल समय
+Towns|शहर
+Towns visited|देखे गए शहर
+Track|ट्रैक
+Travelling together?|साथ सफ़र कर रहे हैं?
+Trends|रुझान
+Trim|काटें
+Trim start or end|शुरुआत या अंत काटें
+Trim the trip|ट्रिप काटें
+Trip|ट्रिप
+Trip imported|ट्रिप इम्पोर्ट हो गई
+Trip menu|ट्रिप मेनू
+Trip name|ट्रिप का नाम
+Trip not saved|ट्रिप सेव नहीं हुई
+Trip paused|ट्रिप रुकी है
+Trip photos stay on this phone and are not in the backup file.|ट्रिप की फ़ोटो इसी फ़ोन पर रहती हैं और बैकअप फ़ाइल में नहीं जातीं।
+Trip recording|ट्रिप रिकॉर्डिंग
+Trip report|ट्रिप रिपोर्ट
+Trip report (PDF)|ट्रिप रिपोर्ट (PDF)
+Trip report (print or PDF)|ट्रिप रिपोर्ट (प्रिंट या PDF)
+Trip saved|ट्रिप सेव हो गई
+Trip started|ट्रिप शुरू हुई
+Trip too short — not saved|ट्रिप बहुत छोटी थी, सेव नहीं हुई
+Trip type|ट्रिप का प्रकार
+Trip video|ट्रिप वीडियो
+Trip videos|ट्रिप वीडियो
+Trips|ट्रिप
+Trips don't start by themselves|ट्रिप अपने-आप शुरू नहीं होतीं
+Trips refreshed|ट्रिप ताज़ा हो गईं
+Trips start by hand|ट्रिप हाथ से शुरू होती हैं
+Trips with pauses may show slightly more distance than before.|जिन ट्रिप में विराम था उनकी दूरी थोड़ी ज़्यादा दिख सकती है।
+Trips, vehicles and costs on this phone are replaced by the cloud's. Settings stay.|इस फ़ोन की ट्रिप, गाड़ियाँ और खर्च की जगह क्लाउड वाले आ जाएँगे। सेटिंग वही रहेंगी।
+Trips, vehicles, costs and places on all your phones|आपके सभी फ़ोन पर ट्रिप, गाड़ियाँ, खर्च और जगहें
+Trips, vehicles, fuel, expenses, places and reminders will be deleted from this phone. Make a backup first if you want to keep them.|इस फ़ोन से ट्रिप, गाड़ियाँ, ईंधन, खर्च, जगहें और रिमाइंडर मिट जाएँगे। रखना हो तो पहले बैकअप लें।
+Truck|ट्रक
+Try again|दोबारा कोशिश करें
+Try it with a sample car|नमूना कार से आज़माएँ
+Turn battery saver off, or GPS stops whenever the screen is off.|बैटरी सेवर बंद करें, वरना स्क्रीन बंद होते ही GPS रुक जाता है।
+Turn off silent mode to hear it|सुनने के लिए साइलेंट मोड बंद करें
+Turn on|चालू करें
+Turn on GPS|GPS चालू करें
+Turn on background detection in Settings to catch drives with the app closed.|ऐप बंद होने पर भी ड्राइव पकड़ने के लिए सेटिंग में बैकग्राउंड पहचान चालू करें।
+Turn on notifications|नोटिफ़िकेशन चालू करें
+Turn on place names|जगहों के नाम चालू करें
+Turn on to share yours and see theirs|अपना शेयर करने और उनका देखने के लिए चालू करें
+Turn the ignition on and plug the adapter in firmly. Close other car apps, because an adapter talks to one app at a time. If it still fails, remove it under Settings → Car adapter, also in the phone's Bluetooth settings, and find it again. Some very cheap adapters don't work with every car.|इग्निशन चालू करें और एडाप्टर कसकर लगाएँ। दूसरे कार ऐप बंद करें, क्योंकि एडाप्टर एक बार में एक ही ऐप से बात करता है। फिर भी न चले तो सेटिंग → कार एडाप्टर में और फ़ोन की ब्लूटूथ सेटिंग में इसे हटाएँ और दोबारा ढूँढें। कुछ बहुत सस्ते एडाप्टर हर गाड़ी पर नहीं चलते।
+Turn the phone sideways on the Speedo tab for a full-screen dashboard. The button at the top opens it too|पूरी स्क्रीन के डैशबोर्ड के लिए स्पीडो टैब पर फ़ोन को आड़ा करें। ऊपर वाला बटन भी इसे खोलता है
+Turn the phone sideways on the Speedo tab, or tap the phone symbol at the top. If nothing turns, switch off the portrait lock in the Control Centre, or use the button. Settings, Speedometer turns this off.|स्पीडो टैब पर फ़ोन को आड़ा करें या ऊपर फ़ोन के निशान पर टैप करें। न घूमे तो कंट्रोल सेंटर में पोर्ट्रेट लॉक बंद करें या बटन इस्तेमाल करें। इसे सेटिंग, स्पीडोमीटर में बंद कर सकते हैं।
+Turns|मोड़
+Two|दो
+Type|प्रकार
+Unfinished trip recovered|अधूरी ट्रिप वापस मिली
+Unit|इकाई
+Units|इकाइयाँ
+Units and format|इकाइयाँ और फ़ॉर्मैट
+Until I stop|जब तक मैं न रोकूँ
+Until repaired|मरम्मत होने तक
+Until {}|{} तक
+Up and down|चढ़ाई और उतराई
+Up to date, {} {}|सब ताज़ा है, {} {}
+Update available|अपडेट उपलब्ध है
+Update didn't finish|अपडेट पूरा नहीं हुआ
+Update failed: {}|अपडेट नहीं हुआ: {}
+Update from USB|USB से अपडेट करें
+Update from USB / file|USB / फ़ाइल से अपडेट करें
+Update now|अभी अपडेट करें
+Update|अपडेट करें
+Update ready|अपडेट तैयार है
+Update to {}?|{} पर अपडेट करें?
+Use|इस्तेमाल करें
+Use another account|दूसरा खाता इस्तेमाल करें
+Use it like an app|इसे ऐप की तरह इस्तेमाल करें
+Use the cloud's|क्लाउड वाला लें
+Use where I am now|मेरी अभी की जगह लें
+Used once|एक बार इस्तेमाल
+Used {} times|{} बार इस्तेमाल
+Usual speed|आम स्पीड
+Usual time|आम समय
+Usual: {}|आम तौर पर: {}
+Valid until (YYYY-MM-DD, optional)|कब तक मान्य (YYYY-MM-DD, वैकल्पिक)
+Valid until (optional)|कब तक मान्य (वैकल्पिक)
+Vehicle|गाड़ी
+Vehicle page|गाड़ी का पेज
+Violet|बैंगनी
+Volt|वोल्ट
+Waiting for GPS…|GPS का इंतज़ार…
+Waiting for the car adapter|कार एडाप्टर का इंतज़ार
+Waiting for them to join|उनके जुड़ने का इंतज़ार
+Wait…|रुकें…
+Walkie-talkie|वॉकी-टॉकी
+Walkie-talkie calls|वॉकी-टॉकी कॉल
+Walkie-talkie calls, joining and sharing, someone who has stopped, and calls for help|वॉकी-टॉकी कॉल, जुड़ना और शेयर करना, किसी का रुकना और मदद की पुकार
+Walkie-talkie calls, joining and sharing, someone who has stopped, and calls for help.|वॉकी-टॉकी कॉल, जुड़ना और शेयर करना, किसी का रुकना और मदद की पुकार।
+Walkie-talkie calls, joining and sharing, someone who has stopped, and calls for help. They arrive with the app closed too.|वॉकी-टॉकी कॉल, जुड़ना और शेयर करना, किसी का रुकना और मदद की पुकार। ऐप बंद होने पर भी मिलते हैं।
+Warranty|वारंटी
+Watch the drive play back|ड्राइव को फिर से चलते देखें
+Watching for drives|ड्राइव पर नज़र है
+Ways to pay|भुगतान के तरीके
+We sent a link to {}. Open it, then come back here. If you don't see it, look in the spam folder.|हमने {} पर लिंक भेजा है। उसे खोलें, फिर यहाँ लौटें। न दिखे तो स्पैम फ़ोल्डर देखें।
+We'll send you a link to choose a new one.|नया पासवर्ड चुनने के लिए हम आपको लिंक भेजेंगे।
+Week|हफ़्ता
+Week starts on|हफ़्ता कब शुरू हो
+Weekender|वीकेंड का मुसाफ़िर
+Weeks|हफ़्ते
+What|क्या
+What it recorded on your trips stays.|ट्रिप में जो दर्ज हुआ वह रहेगा।
+What to keep|क्या रखें
+What you can pick when you log costs|खर्च लिखते समय क्या चुन सकते हैं
+What you cut off is gone for good. The odometer stays as it is.|जो काटेंगे वह हमेशा के लिए हट जाएगा। ओडोमीटर वैसा ही रहेगा।
+What you paid|आपने कितना दिया
+When it starts or ends at|जब यहाँ शुरू या खत्म हो
+When trips start and stop|ट्रिप कब शुरू और बंद हों
+When you drive|आप कब चलाते हैं
+When you stop at a petrol pump, indieTrip compares the place with the pumps on OpenStreetMap. It asks its map servers for all pumps in the area and sends a place rounded to about 1 km. If those servers don't answer, OpenStreetMap's search service gets the place itself. You can turn this off under Driving.|पेट्रोल पंप पर रुकने पर indieTrip जगह को OpenStreetMap के पंपों से मिलाता है। वह इलाके के सभी पंप पूछता है और लगभग 1 km तक गोल की हुई जगह भेजता है। वे सर्वर जवाब न दें तो OpenStreetMap की खोज सेवा को सही जगह भेजी जाती है। इसे ड्राइविंग में बंद कर सकते हैं।
+When you stop at a petrol pump, the place is compared with the pumps on OpenStreetMap. Its map servers are asked for all pumps in the area, from a place rounded to about 1 km. If they don't answer, OpenStreetMap's search service gets the place itself. You can turn this off under Driving.|पेट्रोल पंप पर रुकने पर जगह को OpenStreetMap के पंपों से मिलाया जाता है। उसके सर्वर से इलाके के सभी पंप पूछे जाते हैं, लगभग 1 km तक गोल की हुई जगह भेजकर। वे जवाब न दें तो OpenStreetMap की खोज सेवा को सही जगह भेजी जाती है। इसे ड्राइविंग में बंद कर सकते हैं।
+Where it stands|कहाँ लिखा जाए
+Where you were fastest|जहाँ सबसे तेज़ थे
+Where your trips started and ended|आपकी ट्रिप कहाँ शुरू और खत्म हुईं
+Which trip?|कौन सी ट्रिप?
+Which way you're heading, while moving|चलते समय आप किस ओर जा रहे हैं
+While a trip is recorded, a small window with your speed stays on top when you switch to another app|ट्रिप रिकॉर्ड होते समय दूसरा ऐप खोलने पर स्पीड वाली छोटी विंडो ऊपर रहती है
+Who can see my trips?|मेरी ट्रिप कौन देख सकता है?
+Wi-Fi adapter|Wi-Fi एडाप्टर
+With|साथ
+With a small OBD-II adapter in your car, indieTrip shows engine speed, coolant temperature, fuel use and battery voltage, and reads the codes behind the engine warning light. Most cars from about 2010 on have the plug, usually below the steering wheel. In motorcycles it is rare.|गाड़ी में छोटा OBD-II एडाप्टर लगाने पर indieTrip इंजन की गति, कूलेंट का तापमान, ईंधन की खपत और बैटरी का वोल्टेज दिखाता है, और इंजन की चेतावनी लाइट के कोड पढ़ता है। लगभग 2010 के बाद की ज़्यादातर गाड़ियों में यह प्लग होता है, आम तौर पर स्टीयरिंग के नीचे। मोटरसाइकिल में कम मिलता है।
+With the size of the tank, the dashboard can estimate the fuel that is left.|टंकी के साइज़ से डैशबोर्ड बचे ईंधन का अनुमान लगा सकता है।
+Work|काम
+Work and Personal are always there.|काम और निजी हमेशा रहते हैं।
+Work out all trip numbers again|सभी ट्रिप के आँकड़े फिर निकालें
+Work out trip numbers again|ट्रिप के आँकड़े फिर निकालें
+Work: {}, {} · Personal: {}, {}|काम: {}, {} · निजी: {}, {}
+Worked out from GPS speed, so short jolts don't show. Sudden: pulls / brakings of more than 11 km/h in a second.|GPS की स्पीड से निकाला गया, इसलिए छोटे झटके नहीं दिखते। अचानक: एक सेकंड में 11 km/h से ज़्यादा की तेज़ी / ब्रेक।
+Worked out from GPS speed, so short jolts don't show. Sudden: pulls / hard braking of more than 11 km/h in a second.|GPS की स्पीड से निकाला गया, इसलिए छोटे झटके नहीं दिखते। अचानक: एक सेकंड में 11 km/h से ज़्यादा की तेज़ी / ब्रेक।
+Workshop|वर्कशॉप
+Workshops|वर्कशॉप
+Write it down somewhere. Anyone who has it can read and change your trips. On the other phone, choose "I have a sync code" on this page.|इसे कहीं लिख लें। जिसके पास यह होगा वह आपकी ट्रिप पढ़ और बदल सकता है। दूसरे फ़ोन पर इसी पेज पर "मेरे पास सिंक कोड है" चुनें।
+Write it like 192.168.0.10:35000|ऐसे लिखें: 192.168.0.10:35000
+Year|साल
+You|आप
+You can listen. To talk, allow the microphone for this site.|आप सुन सकते हैं। बोलने के लिए इस साइट को माइक्रोफ़ोन की अनुमति दें।
+You didn't stop on the way.|आप रास्ते में नहीं रुके।
+You find it on your other phone under Settings → Sync between phones.|यह आपके दूसरे फ़ोन पर सेटिंग → फ़ोनों के बीच सिंक में मिलेगा।
+You need an adapter of the "ELM327" kind, with Bluetooth or Wi-Fi. Plug it in and turn the ignition on.|आपको ब्लूटूथ या Wi-Fi वाला "ELM327" एडाप्टर चाहिए। उसे लगाएँ और इग्निशन चालू करें।
+You share your totals|आप अपना कुल शेयर करते हैं
+You stop sharing your location and get no notifications. Trips and groups stay on this phone, but you need to log in to see them.|आपकी लोकेशन शेयर होना बंद होगी और नोटिफ़िकेशन नहीं आएँगे। ट्रिप और ग्रुप इस फ़ोन पर रहेंगे, पर देखने के लिए लॉग इन करना होगा।
+You stopped at {} at {}|आप {} पर {} बजे रुके
+You're not visible yet. After adding each other, both choose when to share.|आप अभी दिखाई नहीं दे रहे। एक-दूसरे को जोड़ने के बाद दोनों चुनते हैं कि कब शेयर करना है।
+Your account holds only your name and email. Trips stay on this phone. You need the internet for this once, and stay logged in after that.|आपके खाते में केवल नाम और ईमेल है। ट्रिप इसी फ़ोन पर रहती हैं। इसके लिए एक बार इंटरनेट चाहिए, फिर आप लॉग इन रहते हैं।
+Your data|आपका डेटा
+Your driving at a glance|आपकी ड्राइविंग एक नज़र में
+Your fastest moments will show up here.|आपके सबसे तेज़ पल यहाँ दिखेंगे।
+Your home screen may take a few seconds to show it. Some phones ask you to place the icon again.|होम स्क्रीन पर दिखने में कुछ सेकंड लग सकते हैं। कुछ फ़ोन में आइकन दोबारा रखना पड़ता है।
+Your invite is waiting: log in to join.|आपका न्योता इंतज़ार में है: जुड़ने के लिए लॉग इन करें।
+Your location wasn't known, so it isn't in the alert.|आपकी लोकेशन पता नहीं थी, इसलिए वह अलर्ट में नहीं है।
+Your login has ended. Log in again.|आपका लॉग इन खत्म हो गया। दोबारा लॉग इन करें।
+Your login is deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.|आपका लॉग इन हमेशा के लिए हट जाएगा। ट्रिप और ग्रुप इस फ़ोन पर रहेंगे। उन्हें भी हटाना हो तो पहले "सारा डेटा मिटाएँ" और अपने ग्रुप छोड़ें।
+Your name|आपका नाम
+Your name, as others see it|आपका नाम, जैसा दूसरे देखते हैं
+Your own names for places|जगहों के आपके अपने नाम
+Your route drawn from start to end, 15 seconds|शुरू से अंत तक बनता आपका रास्ता, 15 सेकंड
+Your speedometer around the fastest point, 13 seconds|सबसे तेज़ पल पर आपका स्पीडोमीटर, 13 सेकंड
+Your sync code|आपका सिंक कोड
+Your tags|आपके टैग
+Your trips and settings are kept.|आपकी ट्रिप और सेटिंग बनी रहेंगी।
+Your trips are on all your phones|आपकी ट्रिप आपके सभी फ़ोन पर हैं
+Your trips can be deleted by Safari|Safari आपकी ट्रिप मिटा सकता है
+Your trips stay on this phone|आपकी ट्रिप इसी फ़ोन पर रहती हैं
+a deleted place|हटाई गई जगह
+a deleted vehicle|हटाई गई गाड़ी
+a petrol pump|पेट्रोल पंप
+at {}|{} पर
+by {}|{} तक
+days in a row|लगातार दिन
+driven once|एक बार चले
+driven {} times|{} बार चले
+every trip|हर ट्रिप
+fill-ups and expenses logged|ईंधन और खर्च की एंट्री
+from {}:00 to {}:00|{}:00 से {}:00 तक
+hours on the move|घंटे चलते हुए
+indieTrip connects while it is open and while a trip is recorded. If you park for days, unplug the adapter: it uses a little of the car's battery.|indieTrip खुला होने पर और ट्रिप रिकॉर्ड होते समय जुड़ता है। गाड़ी कई दिन खड़ी रहे तो एडाप्टर निकाल दें: वह थोड़ी बैटरी खर्च करता है।
+indieTrip didn't ask at a petrol pump|indieTrip ने पेट्रोल पंप पर नहीं पूछा
+indieTrip has to be open with the screen on. iPhones stop GPS for web apps as soon as you lock the phone or open another app. The Android app can start trips in the background.|indieTrip खुला और स्क्रीन चालू होनी चाहिए। फ़ोन लॉक करते ही या दूसरा ऐप खोलते ही iPhone वेब ऐप का GPS रोक देता है। Android ऐप बैकग्राउंड में ट्रिप शुरू कर सकता है।
+indieTrip is recording|indieTrip रिकॉर्ड कर रहा है
+indieTrip is up to date|indieTrip ताज़ा है
+indieTrip is up to date ({})|indieTrip ताज़ा है ({})
+indieTrip needs GPS for the speedometer and to record trips. Your location stays on this phone unless you share it live.|स्पीडोमीटर और ट्रिप रिकॉर्ड करने के लिए indieTrip को GPS चाहिए। लाइव शेयर न करें तो लोकेशन इसी फ़ोन पर रहती है।
+indieTrip needs your location for the speedometer and to record trips. It stays on this phone unless you share it live.|स्पीडोमीटर और ट्रिप रिकॉर्ड करने के लिए indieTrip को आपकी लोकेशन चाहिए। लाइव शेयर न करें तो वह इसी फ़ोन पर रहती है।
+indieTrip noticed you're moving and is recording.|indieTrip ने देखा कि आप चल रहे हैं और रिकॉर्डिंग शुरू कर दी।
+indieTrip only reads. It never changes anything in the car, except when you choose to clear its fault codes. It doesn't read the car's identification number.|indieTrip केवल पढ़ता है। वह गाड़ी में कुछ नहीं बदलता, सिवाय जब आप फ़ॉल्ट कोड मिटाना चुनें। वह गाड़ी का पहचान नंबर नहीं पढ़ता।
+indieTrip updated|indieTrip अपडेट हो गया
+indieTrip {} · no tracking, no ads. Maps © OpenStreetMap contributors.|indieTrip {} · कोई ट्रैकिंग नहीं, कोई विज्ञापन नहीं। मैप © OpenStreetMap contributors.
+indieTrip for the web {} · no tracking, no ads. Maps and place names © OpenStreetMap contributors.|indieTrip वेब {} · कोई ट्रैकिंग नहीं, कोई विज्ञापन नहीं। मैप और जगहों के नाम © OpenStreetMap contributors.
+km driven in total|कुल km चले
+km in one trip|एक ट्रिप में km
+limit {}|लिमिट {}
+max {}|अधिकतम {}
+no GPS for {} min|{} मिनट से GPS नहीं
+of {} towns|{} शहरों में से
+on weekdays|सोमवार से शुक्रवार
+on weekends|शनिवार-रविवार
+or with email|या ईमेल से
+peak {}|अधिकतम {}
+● peak {}|● अधिकतम {}
+● REC|● रिकॉर्डिंग
+seen {} h ago|{} घंटे पहले दिखे
+seen {} min ago|{} मिनट पहले दिखे
+now|अभी
+stopped|रुके हैं
+{} away|{} दूर
+towns visited|शहर देखे
+trips begun between 10 pm and 4 am|रात 10 से सुबह 4 के बीच शुरू हुई ट्रिप
+trips begun between 4 and 7 am|सुबह 4 से 7 के बीच शुरू हुई ट्रिप
+trips of 5 km or more without a speed alert|5 km या लंबी ट्रिप बिना स्पीड अलर्ट के
+trips recorded|रिकॉर्ड की गई ट्रिप
+weekend trips|वीकेंड की ट्रिप
+walkie-talkie on|वॉकी-टॉकी चालू
+location not known|लोकेशन पता नहीं
+partial|आधी टंकी
+Not moved for 15 minutes|15 मिनट से नहीं हिले
+Open indieTrip to listen|सुनने के लिए indieTrip खोलें
+Tap to see where they are|वे कहाँ हैं, देखने के लिए टैप करें
+Their location isn't known|उनकी लोकेशन पता नहीं
+started {}|{} पर शुरू
+{} driving|{} ड्राइविंग
+average {} s|औसत {} s
+{} in {}, top {}|{}, {} में, टॉप {}
+▲ {} climbed|▲ {} चढ़ाई
+▼ {} descended|▼ {} उतराई
+avg {}|औसत {}
+{} trip|{} ट्रिप
+{} trips|{} ट्रिप
+{} trips ago|{} ट्रिप पहले
+{} fill-up|{} ईंधन एंट्री
+{} fill-ups|{} ईंधन एंट्री
+{} expense|{} खर्च
+{} expenses|{} खर्च
+{} tag|{} टैग
+{} tags|{} टैग
+{} rule|{} नियम
+{} rules|{} नियम
+{} stop|{} स्टॉप
+{} stops|{} स्टॉप
+{} alert|{} अलर्ट
+{} alerts|{} अलर्ट
+{} video|{} वीडियो
+{} videos|{} वीडियो
+{} selected|{} चुनी गईं
+{} visited|{} देखे
+{} of {}|{} / {}
+{} day|{} दिन
+{} days|{} दिन
+{} left|{} बाकी
+{} overdue|{} से बाकी
+{} on this phone, {} MB|इस फ़ोन पर {}, {} MB
+in {}|{} में
+Language|भाषा
+Phone's language|फ़ोन की भाषा
+No GPS signal|GPS सिग्नल नहीं
+trip|ट्रिप
+trips|ट्रिप
+day|दिन
+days|दिन
+week|हफ़्ता
+month|महीना
+year|साल
+hour|घंटा
+Hour|घंटा
+Hours|घंटे
+Insurance runs out|बीमा खत्म हो रहा है
+Holiday|छुट्टी
+Client|क्लाइंट
+Update server isn't set up in this build|इस ऐप में अपडेट सर्वर सेट नहीं है
+with {}|{} से
+on {}|{} को
+now {}|अभी {}
+{} while rolling|{} चलते हुए
+Hold to talk{}|बोलने के लिए दबाए रखें{}
+I need help.{}|मुझे मदद चाहिए।{}
+{} GPS readings, top {} km/h, accuracy within {} m|{} GPS रीडिंग, टॉप {} km/h, {} m तक सटीक
+{} added|{} जोड़ा गया
+{} at {}|{} पर {}
+{} entries|{} एंट्री
+{} entry|{} एंट्री
+{} has stopped|{} रुक गए हैं
+{} is sharing their location|{} अपनी लोकेशन शेयर कर रहे हैं
+{} is talking|{} बोल रहे हैं
+{} joined|{} जुड़ गए
+{} left the group|{} ने ग्रुप छोड़ दिया
+{} needs help!|{} को मदद चाहिए!
+{} of the pictures couldn't be added|{} तस्वीरें नहीं जोड़ी जा सकीं
+{} of the pictures couldn't be added.|{} तस्वीरें नहीं जोड़ी जा सकीं।
+{} of {} levels reached|{} / {} स्तर पूरे
+{} of {} people couldn't be reached. Call or message them too.|{} / {} लोगों तक नहीं पहुँचा। उन्हें कॉल या मैसेज भी करें।
+{} per {}|{} प्रति {}
+{} phones have their own Autostart (or background activity) switch. Turn it on for indieTrip too. The app can't check it.|{} फ़ोन में अपना Autostart (या बैकग्राउंड एक्टिविटी) स्विच होता है। उसे indieTrip के लिए भी चालू करें। ऐप नहीं देख सकता कि वह चालू है या नहीं।
+{} town|{} शहर
+{} towns|{} शहर
+{} trips have no place names yet.|{} ट्रिप में अभी जगहों के नाम नहीं हैं।
+{} trip has no place names yet.|{} ट्रिप में अभी जगहों के नाम नहीं हैं।
+{}. Fill in the fuel details to keep your log complete.|{}। हिसाब पूरा रखने के लिए ईंधन की जानकारी भरें।
+{}. Tap to log the fuel.|{}। ईंधन लिखने के लिए टैप करें।
+Limit: {}|लिमिट: {}
+Start above: {}|इससे ऊपर शुरू करें: {}
+{} phone|{} फ़ोन
+{} phones|{} फ़ोन
+{} person|{} व्यक्ति
+{} people|{} लोग
+{} photo|{} फ़ोटो
+{} photos|{} फ़ोटो
+{} visit|{} बार
+{} visits|{} बार
+{} hour|{} घंटा
+{} hours|{} घंटे
+litre|लीटर
+gal|गैलन
+{} more than the day before|पिछले दिन से {} ज़्यादा
+{} more than the week before|पिछले हफ़्ते से {} ज़्यादा
+{} more than the month before|पिछले महीने से {} ज़्यादा
+{} more than the year before|पिछले साल से {} ज़्यादा
+{} less than the day before|पिछले दिन से {} कम
+{} less than the week before|पिछले हफ़्ते से {} कम
+{} less than the month before|पिछले महीने से {} कम
+{} less than the year before|पिछले साल से {} कम
+{} fewer than the day before|पिछले दिन से {} कम
+{} fewer than the week before|पिछले हफ़्ते से {} कम
+{} fewer than the month before|पिछले महीने से {} कम
+{} fewer than the year before|पिछले साल से {} कम
+As many as the day before|पिछले दिन जितने ही
+The last twelve days|पिछले बारह दिन
+As many as the week before|पिछले हफ़्ते जितने ही
+The last twelve weeks|पिछले बारह हफ़्ते
+Distance by week|हफ़्ते के हिसाब से दूरी
+As many as the month before|पिछले महीने जितने ही
+The last twelve months|पिछले बारह महीने
+As many as the year before|पिछले साल जितने ही
+The last twelve years|पिछले बारह साल
+Distance by year|साल के हिसाब से दूरी
+{} in {}|{1} में {0}
+{} km driven in total|कुल {} km चलाए
+{} km in one trip|एक ट्रिप में {} km
+{} trips recorded|{} ट्रिप रिकॉर्ड
+{} trip recorded|{} ट्रिप रिकॉर्ड
+{} hours on the move|{} घंटे सफ़र
+{} hour on the move|{} घंटा सफ़र
+{} m climbed|{} m चढ़ाई
+{} towns visited|{} शहर देखे
+{} town visited|{} शहर देखा
+{} days in a row|लगातार {} दिन
+{} day in a row|लगातार {} दिन
+{} trips of 5 km or more without a speed alert|5 km या ज़्यादा की {} ट्रिप, बिना स्पीड अलर्ट
+{} trip of 5 km or more without a speed alert|5 km या ज़्यादा की {} ट्रिप, बिना स्पीड अलर्ट
+{} trips begun between 4 and 7 am|सुबह 4 से 7 के बीच शुरू {} ट्रिप
+{} trip begun between 4 and 7 am|सुबह 4 से 7 के बीच शुरू {} ट्रिप
+{} trips begun between 10 pm and 4 am|रात 10 से 4 के बीच शुरू {} ट्रिप
+{} trip begun between 10 pm and 4 am|रात 10 से 4 के बीच शुरू {} ट्रिप
+{} weekend trips|वीकेंड की {} ट्रिप
+{} weekend trip|वीकेंड की {} ट्रिप
+{} fill-ups and expenses logged|{} ईंधन और खर्च एंट्री
+Bronze at {}|{} पर कांस्य
+Silver at {}|{} पर चाँदी
+Gold at {}|{} पर सोना
+Platinum at {}|{} पर प्लैटिनम
+Diamond at {}|{} पर हीरा
+{} run, average {} s|{} दौड़, औसत {} s
+{} runs, average {} s|{} दौड़ें, औसत {} s
+{} visit, {}|{} बार, {}
+{} visits, {}|{} बार, {}
+{}: runs out in {} days|{}: {} दिन में खत्म होगा
+{}: runs out in {} day|{}: {} दिन में खत्म होगा
+{}: runs out today|{}: आज खत्म हो रहा है
+— — limit {}|— — लिमिट {}
+· · · avg {}|· · · औसत {}
+{} expenses. Backups work in the Android app too. Trip photos stay on this phone and are not in the backup file.|{} खर्च। बैकअप Android ऐप में भी चलते हैं। ट्रिप की तस्वीरें इसी फ़ोन में रहती हैं और बैकअप फ़ाइल में नहीं होतीं।
+{} expense. Backups work in the Android app too. Trip photos stay on this phone and are not in the backup file.|{} खर्च। बैकअप Android ऐप में भी चलते हैं। ट्रिप की तस्वीरें इसी फ़ोन में रहती हैं और बैकअप फ़ाइल में नहीं होतीं।
+Auto-start is on: trips begin by themselves once you drive. Turn on background detection in Settings to catch drives with the app closed.|ऑटो-स्टार्ट चालू है: गाड़ी चलाते ही ट्रिप अपने आप शुरू होती है। ऐप बंद होने पर भी ट्रिप पकड़ने के लिए सेटिंग में बैकग्राउंड पहचान चालू करें।
+Top of the scale (km/h)|स्केल का अधिकतम (km/h)
+Top of the scale (mph)|स्केल का अधिकतम (mph)
+{} Petrol|{} पेट्रोल
+{} Diesel|{} डीज़ल
+{} Electric|{} बिजली
+Turn the phone sideways on the Speedo tab, or tap the phone symbol at the top. Settings, Speedometer turns this off.|स्पीडो टैब पर फ़ोन को आड़ा करें, या ऊपर फ़ोन के निशान पर टैप करें। इसे सेटिंग, स्पीडोमीटर में बंद कर सकते हैं।
+With a car adapter it shows the car's own level, if the car reports it. Otherwise it works it out from the tank size, your last full fill-up, your usual mileage and the distance since then, and puts a ~ in front. Set the tank size in the Garage and log two full fill-ups first.|कार एडाप्टर हो और कार बताए, तो कार का अपना लेवल दिखता है। नहीं तो यह टंकी का साइज़, पिछली बार फ़ुल टंकी, आपका आम माइलेज और उसके बाद की दूरी से हिसाब लगाता है और आगे ~ लगाता है। पहले गैराज में टंकी का साइज़ डालें और दो बार फ़ुल टंकी लिखें।
+Where are the turn signal and headlight lamps?|इंडिकेटर और हेडलाइट की बत्तियाँ कहाँ हैं?
+A standard OBD-II plug doesn't report them, so the dashboard only shows lamps it has real data for.|आम OBD-II प्लग इनकी जानकारी नहीं देता, इसलिए डैशबोर्ड सिर्फ़ वही बत्तियाँ दिखाता है जिनका असली डेटा मिलता है।

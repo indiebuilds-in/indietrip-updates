@@ -15,6 +15,15 @@ export function mileage(fills) {
     return km > 0 ? { kg, km: km * energy(own) / (energy(own) + energy(other)), amount: sum(own), shared: other.length > 0 } : null
   }).filter(Boolean).sort((a, b) => b.km - a.km)
 }
+/** What should still be in the tank of the kind of fuel filled last: it was full once, and since then the vehicle burned its usual amount. Null when nobody can know. */
+export function left(fills, tankL, tankKg, odometerKm) {
+  const all = sorted(fills), last = all.at(-1); if (!last) return null
+  const kg = isKg(last.fuelType), tank = kg ? tankKg : tankL, start = all.findLastIndex(f => f.full && isKg(f.fuelType) === kg); if (!(tank > 0) || start < 0) return null
+  const after = all.slice(start + 1), m = mileage(fills).find(x => x.kg === kg); if (!m || after.some(f => isKg(f.fuelType) !== kg)) return null
+  const per = m.km / m.amount; let level = tank, at = all[start].odometerKm
+  for (const f of after) { level = Math.min(tank, Math.max(0, level - (f.odometerKm - at) / per) + f.liters); at = f.odometerKm }
+  level = Math.max(0, level - Math.max(0, odometerKm - at) / per); return { kg, amount: level, tank, km: level * per }
+}
 /** Since the full tank before this one, or null. */
 export function since(fills, f) {
   if (!f.full) return null

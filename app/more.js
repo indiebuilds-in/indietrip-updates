@@ -1,7 +1,8 @@
 // Screens for sync between phones, friends' totals and trip videos.
 import { U, activeVehicle } from './core.js'
+import { T } from './lang.js'
 import * as I from './insights.js'
-import { btn, confirmBox, count, data, draw, field, go, h, icon, live, open, seg, sheet, shareFile, sync, toast, toggle, totals, turnOff } from './app.js'
+import { btn, confirmBox, count, data, draw, field, films, go, h, icon, live, open, seg, sheet, shareFile, sync, toast, toggle, totals, turnOff } from './app.js'
 import { SyncCode } from './sync.js'
 import { began, pick } from './totals.js'
 import { canFilm, film, record } from './film.js'
@@ -13,7 +14,7 @@ const quiet = t => h('p.sub', {}, t), panel = (...k) => h('div.panel.stack', {},
 let line = null
 const state = () => sync.busy ? sync.total ? `Syncing ${sync.done} of ${sync.total}…` : 'Checking…' : sync.problem ?? (sync.state?.at ? `Up to date, ${U.day(sync.state.at)} ${U.time(sync.state.at)}` : 'Not synced yet')
 /** Called when something about sync changed. */
-export function syncChanged(on) { if (line?.isConnected) { if (line.on !== on) draw(); else { line.textContent = state(); line.className = 'small ' + (sync.problem ? 'amber' : 'accent') } } }
+export function syncChanged(on) { if (line?.isConnected) { if (line.on !== on) draw(); else { line.textContent = T(state()); line.className = 'small ' + (sync.problem ? 'amber' : 'accent') } } }
 const sendCode = () => { const text = sync.code; navigator.share ? navigator.share({ text }).catch(() => {}) : navigator.clipboard.writeText(text).then(() => toast('Code copied'), () => {}) }
 function join() {
   const f = [], choose = code => async n => {
@@ -64,8 +65,9 @@ export function videoSheet(t) {
     record(f, cv, p => { bar.value = p }, () => stop).then(b => {
       if (!b || stop) return; const url = URL.createObjectURL(b), done = d.querySelector('form > .row')
       box.replaceChildren(h('video.film', { src: url, controls: true, loop: true, muted: true, autoplay: true, playsInline: true })); turnOff(d, () => URL.revokeObjectURL(url))
+      films.keep({ trip: t.id, name: t.name, kind, file: `${fileName(t)}.${b.type.includes('mp4') ? 'mp4' : 'webm'}`, blob: b }).then(() => toast('Kept under Stats, Trip videos'), () => toast('The video could not be kept here. Share it to keep it.'))
       done.append(btn('Share', () => shareFile(`${fileName(t)}.${b.type.includes('mp4') ? 'mp4' : 'webm'}`, b.type, b), 'main', 'share'))
-    }, () => { if (!stop) { bar.remove(); note.textContent = "The video couldn't be made on this phone." } })
+    }, () => { if (!stop) { bar.remove(); note.textContent = T("The video couldn't be made on this phone.") } })
   }
   const d = sheet('Make a video', h('div', {}, menu('road', 'The whole trip', 'Your route drawn from start to end, 15 seconds', () => pickOne('trip')), menu('speedo', 'Top speed moment', 'Your speedometer around the fastest point, 13 seconds', () => pickOne('top')), s.hideEnds && quiet('The first and last 500 m are left out.'))), pickOne = k => { d.close(); d.remove(); make(k) }
 }
