@@ -1,6 +1,7 @@
-// The drawing of the night dashboard: a glowing frame, a speed ring, a map in the middle and a ring with a wave.
+// The drawing of the dashboards with a map in the middle: a glowing frame, the speed on the left and a ring with a wave on the right.
+// "Car screen" has its own speed ring and colours; "My speedometer" has the face and the colours the user chose.
 // The Android app draws the same in ui/MapDash.kt. Everything on it is measured; nothing is made up to fill a place.
-export const INK = { back: '#060a19', deep: '#0d1735', line: '#233566', dim: '#7f8fbd', text: '#f2f6ff', blue: '#3f7bff', cyan: '#35d8ff', orange: '#ff9a3d', red: '#ff5a5a', green: '#3fdc97', amber: '#ffc14d' }
+export const INK = { back: '#070c22', deep: '#101c46', line: '#26397a', dim: '#7f8fbd', text: '#f2f6ff', blue: '#3f7bff', cyan: '#35d8ff', orange: '#ff9a3d', red: '#ff5a5a', green: '#3fdc97', amber: '#ffc14d' }
 /** Where things are, for a box of w × h. The map lies between the rings. */
 export function places(w, h) {
   const r = Math.min(h * .37, w * .178), x = r + Math.max(16, h * .075)
@@ -16,9 +17,9 @@ export class Wave {
   fill(points, now) { if (!this.list.length) this.list = points.slice(-400).filter(p => p.t > now - 120000 && p.t <= now).map(p => ({ t: p.t, v: p.kmh })) }
 }
 
-/** `o`: {speed, text, unit, max, limit, over, live, foot, wave: [{t, v}], now, top, value, label, arc, arcColor, arcText} */
+/** `o`: {ink, mine, speed, text, unit, max, limit, over, live, foot, wave: [{t, v}], now, top, value, label, arc, arcColor, arcText} */
 export function drawNight(x, w, h, o) {
-  const { r, left, right, map, round, pad } = places(w, h), C = INK
+  const { r, left, right, map, round, pad } = places(w, h), C = o.ink ?? INK
   const arc = (c, R, a, s, col, lw, cap = 'round') => { x.beginPath(); x.arc(c[0], c[1], R, rad(a), rad(a + s)); x.strokeStyle = col; x.lineWidth = lw; x.lineCap = cap; x.stroke() }
   const text = (t, px, py, size, col, bold, room) => { do { x.font = `${bold ? 700 : 500} ${size}px ui-rounded, system-ui, sans-serif`; size *= .92 } while (room && x.measureText(t).width > room && size > 6); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(t, px, py) }
   const fade = (a, b, c, d, from, to) => { const g = x.createLinearGradient(a, b, c, d); g.addColorStop(0, from); g.addColorStop(1, to); return g }
@@ -30,25 +31,33 @@ export function drawNight(x, w, h, o) {
   // The frame
   const frame = () => { x.beginPath(); x.roundRect ? x.roundRect(pad, pad, w - 2 * pad, h - 2 * pad, round) : x.rect(pad, pad, w - 2 * pad, h - 2 * pad) }, edge = x.createLinearGradient(0, 0, w, 0); [C.cyan, C.blue, C.line, C.blue, C.cyan].forEach((c, i) => edge.addColorStop(i / 4, c))
   for (const [lw, a] of [[13, .1], [7, .18], [2, 1]]) { frame(); x.globalAlpha = a; x.strokeStyle = edge; x.lineWidth = lw; x.stroke() } x.globalAlpha = 1
-  const ring = c => {
-    const g = x.createRadialGradient(c[0], c[1], r * .1, c[0], c[1], r); g.addColorStop(0, C.deep); g.addColorStop(1, C.back); x.beginPath(); x.arc(c[0], c[1], r, 0, 7); x.fillStyle = g; x.fill()
-    for (let i = 0; i <= 60; i++) { const a = rad(FROM + SWEEP * i / 60), big = i % 10 === 0, s = r * (big ? .915 : .94); x.beginPath(); x.moveTo(c[0] + s * Math.cos(a), c[1] + s * Math.sin(a)); x.lineTo(c[0] + r * .98 * Math.cos(a), c[1] + r * .98 * Math.sin(a)); x.strokeStyle = big ? C.dim : C.line; x.lineWidth = r * (big ? .016 : .01); x.lineCap = 'butt'; x.stroke() }
+  const disc = c => { const g = x.createRadialGradient(c[0], c[1], r * .1, c[0], c[1], r); g.addColorStop(0, C.deep); g.addColorStop(1, C.back); x.beginPath(); x.arc(c[0], c[1], r, 0, 7); x.fillStyle = g; x.fill() }
+  const at = (c, R, a) => [c[0] + R * Math.cos(rad(a)), c[1] + R * Math.sin(rad(a))], tick = (c, a, from, to, col, lw) => { x.beginPath(); x.moveTo(...at(c, from, a)); x.lineTo(...at(c, to, a)); x.strokeStyle = col; x.lineWidth = lw; x.lineCap = 'butt'; x.stroke() }
+  /** A thin bright line around a ring, with a soft glow. */
+  const rim = (c, a, b) => { const g = fade(c[0] - r, c[1] + r, c[0] + r, c[1] - r, a, b); for (const [lw, k] of [[.09, .12], [.045, .25], [.014, 1]]) { x.globalAlpha = k; arc(c, r * .965, 0, 359.99, g, r * lw) } x.globalAlpha = 1 }
+  // Speed: a scale with its numbers, the arc inside it, and the number in the middle. `mine`: the user's own speedometer is there instead.
+  const L = left, hot = o.over; disc(L)
+  if (!o.mine) {
+    const frac = Math.max(0, Math.min(1, o.speed / o.max)), step = [5, 10, 20, 25, 40, 50].find(s => o.max / s <= 12) ?? 50, A = v => FROM + SWEEP * v / o.max; rim(L, C.cyan, C.blue)
+    for (let v = 0; v <= o.max + .01; v += step / 4) { const big = Math.abs(v / step - Math.round(v / step)) < .01, on = o.live && v <= o.speed; tick(L, A(v), r * (big ? .79 : .83), r * .89, big ? on ? C.cyan : C.text : on ? C.blue : C.line, r * (big ? .02 : .013)); if (big) text(String(Math.round(v)), ...at(L, r * .685, A(v)), r * .092, on ? C.text : C.dim, on) }
+    arc(L, r * .54, FROM, SWEEP, C.line, r * .075); arc(L, r * .47, 0, 359.99, C.line, 1)
+    if (o.live && frac > .004) { const g = fade(L[0] - r * .6, L[1], L[0] + r * .6, L[1], hot ? C.red : C.cyan, hot ? C.orange : C.blue); x.globalAlpha = .25; arc(L, r * .54, FROM, SWEEP * frac, g, r * .16); x.globalAlpha = 1; arc(L, r * .54, FROM, SWEEP * frac, g, r * .075) }
+    if (o.limit != null && o.limit <= o.max) tick(L, A(o.limit), r * .77, r * .93, C.red, r * .035)
+    text(o.unit, L[0], L[1] - r * .24, r * .105, C.dim, true); text(o.text, L[0], L[1] + r * .04, r * .4, o.live ? hot ? C.red : C.text : C.dim, true, r * .8); text(o.foot, L[0], L[1] + r * .74, r * .115, C.dim, false, r * .72)
   }
-  // Speed
-  const L = left, frac = Math.max(0, Math.min(1, o.speed / o.max)), hot = o.over; ring(L); arc(L, r * .8, FROM, SWEEP, C.line, r * .085)
-  if (o.live && frac > .004) { const g = x.createLinearGradient(L[0] - r, L[1], L[0] + r, L[1]); g.addColorStop(0, hot ? C.red : C.blue); g.addColorStop(1, hot ? C.orange : C.cyan); x.globalAlpha = .22; arc(L, r * .8, FROM, SWEEP * frac, g, r * .17); x.globalAlpha = 1; arc(L, r * .8, FROM, SWEEP * frac, g, r * .085) }
-  if (o.limit != null && o.limit < o.max) { arc(L, r * .8, FROM + SWEEP * o.limit / o.max - 1, 2, C.red, r * .16, 'butt'); }
-  text(o.text, L[0], L[1] - r * .04, r * .66, o.live ? hot ? C.red : C.text : C.dim, true, r * 1.16); text(o.unit, L[0], L[1] + r * .37, r * .15, C.dim); text(o.foot, L[0], L[1] + r * .8, r * .135, C.dim, false, r * .95)
-  // The wave, and what is left in the tank below it
-  const R = right, W = r * .68, base = R[1] + r * .4, tall = r * .5, l = o.wave, span = Math.max(30000, l.length ? o.now - l[0].t : 0); ring(R); arc(R, r * .8, 150, 240, C.line, r * .03)
+  // The wave from edge to edge, and what is left in the tank below it
+  const R = right, W = r * .955, base = R[1] + r * .3, tall = r * .52, l = o.wave, span = Math.max(30000, l.length ? o.now - l[0].t : 0); disc(R)
+  for (let i = 0; i < 24; i++) if (i % 6 !== 0 && (i < 4 || i > 8)) tick(R, i * 15, r * .84, r * .9, C.line, r * .013)
+  x.save(); x.beginPath(); x.arc(R[0], R[1], r * .955, 0, 7); x.clip()
   if (l.length > 1) {
-    x.save(); x.beginPath(); x.arc(R[0], R[1], r * .74, 0, 7); x.clip(); const at = p => [R[0] + W - (o.now - p.t) / span * 2 * W, base - Math.max(0, Math.min(1, p.v / o.top)) * tall], path = () => { x.beginPath(); l.forEach((p, i) => { const [a, b] = at(p); if (!i) x.moveTo(a, b); else { const [c, d] = at(l[i - 1]); x.quadraticCurveTo(c, d, (a + c) / 2, (b + d) / 2) } }); x.lineTo(...at(l.at(-1))) }
-    path(); x.lineTo(at(l.at(-1))[0], base); x.lineTo(at(l[0])[0], base); x.closePath(); x.fillStyle = fade(0, base - tall, 0, base, C.orange + '99', C.orange + '05'); x.fill()
-    path(); x.lineJoin = 'round'; x.strokeStyle = C.orange; x.lineWidth = r * .028; x.stroke(); x.restore()
+    const at = p => [R[0] + W - (o.now - p.t) / span * 2 * W, base - Math.max(0, Math.min(1, p.v / o.top)) * tall], path = () => { x.beginPath(); l.forEach((p, i) => { const [a, b] = at(p); if (!i) x.moveTo(a, b); else { const [c, d] = at(l[i - 1]); x.quadraticCurveTo(c, d, (a + c) / 2, (b + d) / 2) } }); x.lineTo(...at(l.at(-1))) }
+    path(); x.lineTo(at(l.at(-1))[0], base); x.lineTo(at(l[0])[0], base); x.closePath(); x.fillStyle = fade(0, base - tall, 0, base, C.orange + 'b0', C.orange + '08'); x.fill()
+    path(); x.lineJoin = 'round'; x.strokeStyle = C.orange; x.globalAlpha = .25; x.lineWidth = r * .07; x.stroke(); x.globalAlpha = 1; x.lineWidth = r * .024; x.stroke()
   }
-  x.beginPath(); x.moveTo(R[0] - W, base); x.lineTo(R[0] + W, base); x.strokeStyle = C.line; x.lineWidth = 1; x.stroke()
-  text(o.value, R[0], R[1] - r * .34, r * .3, C.text, true, r * 1.1); text(o.label, R[0], R[1] - r * .57, r * .115, C.dim, false, r * .95)
+  x.setLineDash([r * .07, r * .06]); x.beginPath(); x.moveTo(R[0] - W, base - tall / 2); x.lineTo(R[0] + W, base - tall / 2); x.strokeStyle = C.dim + '70'; x.lineWidth = 1; x.stroke(); x.setLineDash([])
+  x.beginPath(); x.moveTo(R[0] - W, base); x.lineTo(R[0] + W, base); x.strokeStyle = C.line; x.lineWidth = 1; x.stroke(); x.restore(); rim(R, C.blue, C.cyan)
+  text(o.value, R[0], R[1] - r * .4, r * .25, C.text, true, r * 1.1); text(o.label, R[0], R[1] - r * .62, r * .1, C.dim, false, r * .95)
   // The tank runs along the bottom, from left to right
-  arc(R, r * .8, 56, 68, C.line, r * .085); if (o.arc > 0) { const s = 68 * Math.min(1, o.arc); arc(R, r * .8, 124 - s, s, C[o.arcColor], r * .085) }
-  text(o.arcText, R[0], R[1] + r * .54, r * .13, o.arcColor === 'amber' ? C.amber : C.text, false, r * .95)
+  arc(R, r * .78, 56, 68, C.line, r * .05); if (o.arc > 0) { const s = 68 * Math.min(1, o.arc); arc(R, r * .78, 124 - s, s, C[o.arcColor], r * .05) }
+  text(o.arcText, R[0], R[1] + r * .53, r * .12, o.arcColor === 'amber' ? C.amber : C.text, false, r * .95)
 }

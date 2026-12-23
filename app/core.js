@@ -267,6 +267,7 @@ export function merge(all, event, text) {
 /** "Until I stop". Not the largest number the Android app uses: JavaScript would round that to one it can't read. */
 export const FOREVER = 4102444800000
 const OLD = 7 * 86400000
+const SAID = 1800000
 export class Live {
   constructor({ url, load, save, on, fetch: f = (...a) => fetch(...a), Source = globalThis.EventSource, now = () => Date.now() }) {
     this.url = url; this.persist = save; this.on = on; this.fetch = f; this.Source = Source; this.now = now
@@ -301,6 +302,9 @@ export class Live {
   talk(code, on) { const c = this.circles.find(x => x.code === code); if (!c) return; c.talk = on; this.save(); if (this.sharing(c) && this.here) this.push(true); else this.clear(c, false); this.on() }
   /** Sends every circle our report again, because something in it changed. */
   announce() { if (this.active && this.here) this.push(true); this.circles.filter(c => !this.sharing(c)).forEach(c => this.clear(c, false)) }
+  /** What we told these groups with a button. It is part of our report for half an hour, so those without notifications see it too. */
+  say(what, codes) { this.said = { what, codes, at: this.now() }; this.announce() }
+  words(code) { const s = this.said; return s && s.codes.includes(code) && this.now() - s.at < SAID ? { s: s.what, st: s.at } : {} }
   /** Asks the server once who else is in a circle. */
   async others(c) { const s = await this.seal(c.code), r = await this.fetch(`${this.url}/g/${s.group}.json`, { signal: AbortSignal.timeout?.(12000) }); if (!r.ok) throw Error(r.status); return this.read(await r.json() ?? {}, s, c.me) }
   stopAll() { this.circles.filter(c => c.until).forEach(c => this.share(c.code, 0)) }
@@ -320,7 +324,7 @@ export class Live {
     this.triedAt = now
     return this.inOrder(async () => {
       let failed = false
-      for (const c of [...this.circles]) if (this.sharing(c) && this.circles.includes(c) && !await this.write(c, { n: this.name, lat: h.lat, lng: h.lng, kmh: h.kmh, until: c.until, w: !!c.talk, k: this.key })) failed = true
+      for (const c of [...this.circles]) if (this.sharing(c) && this.circles.includes(c) && !await this.write(c, { n: this.name, lat: h.lat, lng: h.lng, kmh: h.kmh, until: c.until, w: !!c.talk, k: this.key, ...this.words(c.code) })) failed = true
       if (!failed) { this.sent = h; this.sentAt = now }
       this.problem = failed && this.active ? 'No connection. Others see where you were last.' : null
       if (!failed) await this.flush()
@@ -338,7 +342,7 @@ export class Live {
     } catch { return false }
   }
   clear(c, leave) { this.pending = [...this.pending.filter(p => p.me !== c.me), { code: c.code, me: c.me, leave }]; this.save(); return this.inOrder(() => this.flush()) }
-  async flush() { for (const p of [...this.pending]) if (this.pending.includes(p) && await this.write(p, p.leave ? null : { n: this.name, w: this.circles.some(c => c.me === p.me && c.talk), k: this.key })) { this.pending = this.pending.filter(x => x !== p); this.save() } }
+  async flush() { for (const p of [...this.pending]) if (this.pending.includes(p) && await this.write(p, p.leave ? null : { n: this.name, w: this.circles.some(c => c.me === p.me && c.talk), k: this.key, ...this.words(p.code) })) { this.pending = this.pending.filter(x => x !== p); this.save() } }
   retry() { if (this.pending.length) this.inOrder(() => this.flush()) }
 
   /** Follows everyone while the live screen is showing. `again` reopens connections the phone may have cut. */
@@ -373,7 +377,7 @@ export class Live {
       const text = typeof r.d === 'string' ? await s.open(r.d, id) : null; if (!text) continue
       let p; try { p = JSON.parse(text) } catch { continue }
       const ok = p.until > now && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180
-      out.push({ id, name: String(p.n ?? '').slice(0, 24) || '?', lat: ok ? p.lat : null, lng: ok ? p.lng : null, kmh: Number(p.kmh) || 0, at, talk: p.w === true, key: typeof p.k === 'string' && p.k.length <= 400 ? p.k : null })
+      out.push({ id, name: String(p.n ?? '').slice(0, 24) || '?', lat: ok ? p.lat : null, lng: ok ? p.lng : null, kmh: Number(p.kmh) || 0, at, talk: p.w === true, key: typeof p.k === 'string' && p.k.length <= 400 ? p.k : null, said: typeof p.s === 'string' && Number.isFinite(p.st) && Math.abs(now - p.st) < SAID ? { what: p.s, at: Math.min(p.st, now) } : null })
     }
     return out.sort((a, b) => a.name.localeCompare(b.name))
   }

@@ -1444,11 +1444,91 @@ Not on an iPhone: Safari can't talk to these adapters. The Android app can. With
 indieTrip needs GPS for the speedometer and to record trips. Your trips are saved in your account. Others only see where you are when you share it live.|स्पीडोमीटर और ट्रिप रिकॉर्ड करने के लिए indieTrip को GPS चाहिए। आपकी ट्रिप आपके खाते में सेव होती हैं। दूसरे आपकी जगह तभी देखते हैं जब आप उसे लाइव शेयर करें।
 indieTrip needs your location for the speedometer and to record trips. Your trips are saved in your account. Others only see where you are when you share it live.|स्पीडोमीटर और ट्रिप रिकॉर्ड करने के लिए indieTrip को आपकी लोकेशन चाहिए। आपकी ट्रिप आपके खाते में सेव होती हैं। दूसरे आपकी जगह तभी देखते हैं जब आप उसे लाइव शेयर करें।
 Change the dashboard|डैशबोर्ड बदलें
-Map and wave|मैप और लहर
 Two dials|दो डायल
 Avg, last 2 minutes|औसत, पिछले 2 मिनट
 Engine, last 2 minutes|इंजन, पिछले 2 मिनट
 Range ~{}|~{} और चलेगी
-Turn the phone sideways on the Speedo tab, or tap the phone symbol at the top. If nothing turns, switch off the portrait lock in the Control Centre, or use the button. The button in the top left corner changes between the map and two dials. Settings, Speedometer turns this off.|स्पीडो टैब पर फ़ोन को आड़ा करें या ऊपर फ़ोन के निशान पर टैप करें। न घूमे तो कंट्रोल सेंटर में पोर्ट्रेट लॉक बंद करें या बटन इस्तेमाल करें। ऊपर बाएँ कोने का बटन मैप और दो डायल के बीच बदलता है। इसे सेटिंग, स्पीडोमीटर में बंद कर सकते हैं।
-Turn the phone sideways on the Speedo tab, or tap the phone symbol at the top. The button in the top left corner changes between the map and two dials. Settings, Speedometer turns this off.|स्पीडो टैब पर फ़ोन को आड़ा करें, या ऊपर फ़ोन के निशान पर टैप करें। ऊपर बाएँ कोने का बटन मैप और दो डायल के बीच बदलता है। इसे सेटिंग, स्पीडोमीटर में बंद कर सकते हैं।
 Turn off|बंद करें
+You have arrived|आप पहुँच गए
+Finding the way…|रास्ता ढूँढ रहे हैं…
+Point on the map|मैप पर चुनी जगह
+Town, street or place|शहर, सड़क या जगह
+Where each rider is|हर राइडर जहाँ है
+Everyone gets the way from their own place|सबको अपनी जगह से रास्ता मिलेगा
+My location now|मेरी अभी की जगह
+Your location isn't known yet.|आपकी जगह अभी पता नहीं है।
+Starting point|शुरुआत की जगह
+Meeting point|मिलने की जगह
+Nothing found. Try the town, or fewer words. You can also hold your finger on the map.|कुछ नहीं मिला। शहर का नाम या कम शब्द लिखें। मैप पर उँगली दबाकर भी जगह चुन सकते हैं।
+The search couldn't be reached. Check your connection.|खोज तक नहीं पहुँच पाए। इंटरनेट देखें।
+Use this place?|यह जगह लें?
+Go here|यहाँ जाएँ
+Start here|यहाँ से शुरू करें
+Where are you going?|कहाँ जा रहे हैं?
+Search for a place|जगह खोजें
+Show it to|किसे दिखाएँ
+They see the start, the destination and the way, and get their own directions.|उन्हें शुरुआत, मंज़िल और रास्ता दिखेगा, और हर किसी को अपने दिशा-निर्देश मिलेंगे।
+Your directions show here and on the dashboard. Start a group to share them.|आपके दिशा-निर्देश यहाँ और डैशबोर्ड पर दिखते हैं। साझा करने के लिए ग्रुप शुरू करें।
+Share the route|रूट साझा करें
+Show the way|रास्ता दिखाएँ
+End the route?|रूट ख़त्म करें?
+For everyone|सबके लिए
+Only for me|सिर्फ़ मेरे लिए
+Directions in the maps app|मैप ऐप में रास्ता
+No connection. The others get the route later.|इंटरनेट नहीं है। बाकियों को रूट बाद में मिलेगा।
+It couldn't be sent. Check your connection.|भेजा नहीं जा सका। इंटरनेट देखें।
+Nobody has notifications on. They see it on their Live page.|किसी के नोटिफ़िकेशन चालू नहीं हैं। उन्हें यह लाइव पेज पर दिखेगा।
+Petrol pump|पेट्रोल पंप
+Tell the others|बाकियों को बताएँ
+One tap sends it with your location.|एक टैप से आपकी जगह के साथ भेजा जाता है।
+Find nearby|आस-पास खोजें
+Opens your maps app.|आपका मैप ऐप खुलता है।
+Turn left|बाएँ मुड़ें
+Turn right|दाएँ मुड़ें
+Keep left|बाएँ रहें
+Keep right|दाएँ रहें
+Turn sharp left|तेज़ बाएँ मुड़ें
+Turn sharp right|तेज़ दाएँ मुड़ें
+Make a U-turn|यू-टर्न लें
+Arrive at the destination|मंज़िल पर पहुँचें
+Enter the roundabout|गोल चक्कर में जाएँ
+Roundabout: take exit {}|गोल चक्कर: निकास {} लें
+Go on|चलते रहें
+No road leads there.|वहाँ कोई सड़क नहीं जाती।
+The way couldn't be loaded. indieTrip tries again by itself.|रास्ता लोड नहीं हुआ। indieTrip अपने आप फिर कोशिश करेगा।
+Need fuel|ईंधन चाहिए
+Food break|खाने का ब्रेक
+Need a short break|छोटा ब्रेक चाहिए
+Wait for me|मेरा इंतज़ार करें
+Slow down|धीरे चलें
+Vehicle problem|गाड़ी में दिक्कत
+Danger on the road|सड़क पर ख़तरा
+All OK|सब ठीक
+No maps app found|कोई मैप ऐप नहीं मिला
+Messages from riders|राइडरों के संदेश
+Set by {}|{} ने तय किया
+{} set the route|{} ने रूट तय किया
+Route|रूट
+Arrival|पहुँचने का समय
+Food|खाना
+Hospital|अस्पताल
+ATM|एटीएम
+Car screen|कार स्क्रीन
+My speedometer|मेरा स्पीडोमीटर
+Where to?|कहाँ जाना है?
+Car screen: its own look, always dark. My speedometer: the style and colours you chose above. Both have the map, the next turn and the graph.|कार स्क्रीन: अपना रूप, हमेशा गहरा। मेरा स्पीडोमीटर: ऊपर चुनी शैली और रंग। दोनों में मैप, अगला मोड़ और ग्राफ़ है।
+Turn the phone sideways on the Speedo tab, or tap the phone symbol at the top. If nothing turns, switch off the portrait lock in the Control Centre, or use the button. There are three looks: Car screen, My speedometer (the style you chose) and Two dials. Choose one under Settings, Speedometer, or tap the button in the top left corner.|स्पीडो टैब पर फ़ोन को आड़ा करें या ऊपर फ़ोन के निशान पर टैप करें। न घूमे तो कंट्रोल सेंटर में पोर्ट्रेट लॉक बंद करें या बटन इस्तेमाल करें। तीन रूप हैं: कार स्क्रीन, मेरा स्पीडोमीटर (आपकी चुनी शैली) और दो डायल। सेटिंग, स्पीडोमीटर में चुनें, या ऊपर बाएँ कोने के बटन पर टैप करें।
+Turn the phone sideways on the Speedo tab, or tap the phone symbol at the top. There are three looks: Car screen, My speedometer (the style you chose) and Two dials. Choose one under Settings, Speedometer, or tap the button in the top left corner.|स्पीडो टैब पर फ़ोन को आड़ा करें, या ऊपर फ़ोन के निशान पर टैप करें। तीन रूप हैं: कार स्क्रीन, मेरा स्पीडोमीटर (आपकी चुनी शैली) और दो डायल। सेटिंग, स्पीडोमीटर में चुनें, या ऊपर बाएँ कोने के बटन पर टैप करें।
+How do I set a route for everyone?|सबके लिए रूट कैसे तय करूँ?
+Open the Live tab. Tap From and To and search for a place, or hold your finger on the map. Then tap Share the route. Everyone in the group sees both places and the way on their map, with their own next turn. Leave From as it is if you all start from different places. The others need this version too.|लाइव टैब खोलें। से और तक पर टैप करके जगह खोजें, या मैप पर उँगली दबाए रखें। फिर रूट साझा करें पर टैप करें। ग्रुप में सबको दोनों जगहें और रास्ता मैप पर दिखेगा, और हर किसी को अपना अगला मोड़। सब अलग जगहों से निकलें तो से को वैसा ही छोड़ दें। बाकियों के पास भी यह वर्शन होना चाहिए।
+Where do the directions come from?|दिशा-निर्देश कहाँ से आते हैं?
+From OpenStreetMap, free and without an account. They don't know about traffic, and new roads or closures can be missing. Follow the signs on the road. For spoken directions, tap the arrow next to the destination and use your maps app.|OpenStreetMap से, मुफ़्त और बिना खाते के। इन्हें ट्रैफ़िक का पता नहीं होता, और नई या बंद सड़कें छूट सकती हैं। सड़क के संकेतों को मानें। बोलकर दिशा सुनने के लिए मंज़िल के पास के तीर पर टैप करें और अपना मैप ऐप इस्तेमाल करें।
+What do the buttons under Tell the others do?|बाकियों को बताएँ के बटन क्या करते हैं?
+One tap sends a short message such as Need fuel, with your location, to the groups you share your location with. It arrives as a notification, and stands next to your name on the Live page for 30 minutes.|एक टैप से ईंधन चाहिए जैसा छोटा संदेश आपकी जगह के साथ उन ग्रुपों को जाता है जिनसे आप जगह साझा करते हैं। यह नोटिफ़िकेशन में आता है, और लाइव पेज पर आपके नाम के पास 30 मिनट रहता है।
+When you search for a place, the words go to OpenStreetMap's search service. To find the way, the start or your position and the destination go to a free routing service based on OpenStreetMap. Your name and account are not sent. The route you share is encrypted for your group.|जगह खोजने पर शब्द OpenStreetMap की खोज सेवा को जाते हैं। रास्ता निकालने के लिए शुरुआत या आपकी जगह और मंज़िल OpenStreetMap पर बनी एक मुफ़्त रूट सेवा को जाती है। आपका नाम और खाता नहीं भेजा जाता। साझा किया रूट आपके ग्रुप के लिए एन्क्रिप्ट होता है।
+When you search for a place, the words go to OpenStreetMap's search service and your phone's map service. To find the way, the start or your position and the destination go to a free routing service based on OpenStreetMap. Your name and account are not sent. The route you share is encrypted for your group.|जगह खोजने पर शब्द OpenStreetMap की खोज सेवा और आपके फ़ोन की मैप सेवा को जाते हैं। रास्ता निकालने के लिए शुरुआत या आपकी जगह और मंज़िल OpenStreetMap पर बनी एक मुफ़्त रूट सेवा को जाती है। आपका नाम और खाता नहीं भेजा जाता। साझा किया रूट आपके ग्रुप के लिए एन्क्रिप्ट होता है।
+Search|खोजें
+Change|बदलें
+Searching…|खोज रहे हैं…
+To: {}|मंज़िल: {}
+{} min ago|{} मिनट पहले

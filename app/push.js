@@ -28,20 +28,23 @@ export class Rest {
 export class Alerts {
   constructor({ live, server, bearer, fetch: f = (...a) => fetch(...a), now = () => Date.now() }) { Object.assign(this, { live, server, bearer, fetch: f, now }); this.talked = {} }
   /** Goes to everyone else in the circle. Resolves to {people, phones}; the text is sealed, so the server can't read it. */
-  async send(c, kind, at) {
+  async send(c, kind, at, x) {
     const s = await this.live.seal(c.code), others = await this.live.others(c), to = [...new Set(others.map(p => p.key).filter(k => k && k !== this.live.key))].slice(0, 50)
     if (!to.length) return { people: others.length, phones: 0 }
-    const d = await s.lock(JSON.stringify({ k: kind, n: this.live.name, at: this.now(), ...(at && { lat: at.lat, lng: at.lng }) }), c.me + '/push')
+    const d = await s.lock(JSON.stringify({ k: kind, n: this.live.name, at: this.now(), ...(at && { lat: at.lat, lng: at.lng }), ...(x && { x }) }), c.me + '/push')
     const r = await this.fetch(this.server, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + await this.bearer() }, body: JSON.stringify({ to, g: s.group, m: c.me, d, urgent: kind === 'sos' }), signal: AbortSignal.timeout?.(20000) })
     if (!r.ok) throw Error('push server: ' + r.status)
     return { people: others.length, phones: (await r.json()).sent ?? 0 }
   }
   /** For news that may get lost without harm. */
-  tell(c, kind, at) { return this.send({ ...c }, kind, at).catch(() => {}) }
+  tell(c, kind, at, x) { return this.send({ ...c }, kind, at, x).catch(() => {}) }
   /** At most once a minute per circle. */
   talking(c) { const now = this.now(); if (now - (this.talked[c.code] ?? 0) < 60000) return; this.talked[c.code] = now; return this.tell(c, 'talk') }
-  async sos(circles, at) {
-    const all = await Promise.all(circles.map(c => this.send(c, 'sos', at).catch(() => null))), sum = k => all.reduce((a, r) => a + (r?.[k] ?? 0), 0)
+  sos(circles, at) { return this.all(circles, 'sos', at) }
+  async all(circles, kind, at, x) {
+    const all = await Promise.all(circles.map(c => this.send(c, kind, at, x).catch(() => null))), sum = k => all.reduce((a, r) => a + (r?.[k] ?? 0), 0)
     return { people: sum('people'), phones: sum('phones'), failed: all.includes(null), at }
   }
 }
+/** The buttons for the ride: what they say, and their pictures. sw.js and live/Alerts.kt know the same words. */
+export const WORDS = { fuel: ['Need fuel', 'fuel'], food: ['Food break', 'plate'], rest: ['Need a short break', 'pause'], wait: ['Wait for me', 'clock'], slow: ['Slow down', 'speedo'], trouble: ['Vehicle problem', 'tool'], hazard: ['Danger on the road', 'bell'], ok: ['All OK', 'check'] }

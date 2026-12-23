@@ -1,7 +1,7 @@
 {
-  "versionCode": 24,
-  "versionName": "1.13.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.13.0-direct.apk",
-  "sha256": "9cfaceceaa569be861b51a9c47d832d9aad0cd2cd4f60b00127a552a6c890562",
-  "notes": "Cloud sync with your account: log in on any phone and your trips, vehicles, fuel and costs are there. New landscape dashboard with speed, live map, speed graph and range."
+  "versionCode": 25,
+  "versionName": "1.14.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.14.0-direct.apk",
+  "sha256": "7a4cc2e624125dfa2a0eecb66eb9d2f3cefabe794d5662989d822f884ea272ab",
+  "notes": "Three dashboard looks to choose from: Car screen, My speedometer and Two dials. Live: search From and To, share the route with your group, and see the next turn there and on the dashboard. New buttons for the ride: Need fuel, Wait for me, Danger on the road and more."
 }

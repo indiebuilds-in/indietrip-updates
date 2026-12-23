@@ -1,6 +1,6 @@
 importScripts('lang/translate.js')
-const CACHE = 'indietrip-11'
-const FILES = ['./', 'app.js', 'core.js', 'insights.js', 'pages.js', 'names.js', 'fuel.js', 'account.js', 'push.js', 'walkie.js', 'mic.js', 'gauge.js', 'cluster.js', 'lang.js', 'lang/translate.js', 'lang/hi.txt', 'dash.js', 'mapdash.js', 'sync.js', 'cloud.js', 'totals.js', 'film.js', 'more.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/leaflet.js', 'vendor/leaflet.css']
+const CACHE = 'indietrip-12'
+const FILES = ['./', 'app.js', 'core.js', 'insights.js', 'pages.js', 'names.js', 'fuel.js', 'account.js', 'push.js', 'walkie.js', 'mic.js', 'gauge.js', 'cluster.js', 'lang.js', 'lang/translate.js', 'lang/hi.txt', 'dash.js', 'mapdash.js', 'guide.js', 'ride.js', 'sync.js', 'cloud.js', 'totals.js', 'film.js', 'more.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/leaflet.js', 'vendor/leaflet.css']
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('indietrip-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())))
 self.addEventListener('fetch', e => {
@@ -23,6 +23,7 @@ async function open(circles, { g, m, d }) {
     return { c, note: JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: text(m + '/push') }, key, b.slice(12)))) }
   }
 }
+const WORDS = { fuel: 'Need fuel', food: 'Food break', rest: 'Need a short break', wait: 'Wait for me', slow: 'Slow down', trouble: 'Vehicle problem', hazard: 'Danger on the road', ok: 'All OK' }
 async function received(msg) {
   const x = await db(), get = k => ask(x, 'readonly', s => s.get(k)), found = (await get('account'))?.verified ? await open((await get('live'))?.circles ?? [], msg) : null
   if (!found || found.c.me === msg.m) return null
@@ -35,6 +36,8 @@ async function received(msg) {
     case 'leave': return make(`${who} left the group`, c.name)
     case 'share': return make(`${who} is sharing their location`, c.name)
     case 'rest': return make(`${who} has stopped`, `${c.name} · Not moved for 15 minutes`)
+    case 'plan': return n.x ? make(`${who} set the route`, `${c.name} · To: ${String(n.x).slice(0, 60)}`, { plan: true }) : null
+    case 'say': return Object.hasOwn(WORDS, n.x) ? make(`${who}: ${WORDS[n.x]}`, c.name, { renotify: true, vibrate: [200, 100, 200], word: true }) : null
     case 'sos': {
       const h = { id: msg.g + msg.m, circle: c.name, name: who, at: n.at, ...at }, old = await get('help') ?? []
       await ask(x, 'readwrite', s => s.put([...old.filter(o => o.id !== h.id), h].slice(-20), 'help'))
@@ -49,10 +52,11 @@ async function tongue() {
 self.addEventListener('push', e => e.waitUntil((async () => {
   let n = null; try { n = await received(e.data.json().data) } catch {}
   // Something must always be shown: an iPhone stops delivering to apps that stay silent.
-  const { title, body, passing, sos, ...rest } = n ?? { title: 'indieTrip', body: 'There is news in one of your groups', tag: 'news' }
+  const { title, body, passing, sos, plan, word, ...rest } = n ?? { title: 'indieTrip', body: 'There is news in one of your groups', tag: 'news' }
   const seen = (await self.clients.matchAll({ type: 'window' })).filter(c => c.visibilityState === 'visible')
   const t = await tongue(); await self.registration.showNotification(t(title), { body: t(body), icon: 'icon-180.png', silent: !!passing && seen.length > 0, ...rest })
   if (sos) seen.forEach(c => c.postMessage({ help: title }))
+  if (plan || word) seen.forEach(c => c.postMessage({ said: t(title), plan: !!plan }))
   if (passing && seen.length) { await new Promise(r => setTimeout(r, 1500)); (await self.registration.getNotifications({ tag: rest.tag })).forEach(x => x.close()) }      // they hear it anyway
 })()))
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil((async () => {
