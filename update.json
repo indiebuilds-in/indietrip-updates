@@ -1,7 +1,7 @@
 {
-  "versionCode": 30,
-  "versionName": "1.19.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.19.0-direct.apk",
-  "sha256": "542c9bd1a4d2c0622d33e502fa256a4da2692cf78a43901ba77942d70d1eabcc",
-  "notes": "You can now set the fuel level yourself. Tap the fuel on the dashboard, or Fuel level in the Garage, and choose what the gauge in your vehicle shows, for petrol, diesel or CNG. The app counts down from there and shows the level and the range. No full tank needed."
+  "versionCode": 31,
+  "versionName": "1.20.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.20.0-direct.apk",
+  "sha256": "064c8213fc825dc6e7c08fb04f1128e8b34efdcc9f6b21a8351b8c4e8b887bd6",
+  "notes": "CNG and petrol now have a level each. Set both once under Garage, Fuel level. Tap the CNG or Petrol button on the dashboard when you change the fuel: only the one in use goes down. A car with a CNG cylinder starts on CNG."
 }

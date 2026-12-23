@@ -1,5 +1,5 @@
 importScripts('lang/translate.js')
-const CACHE = 'indietrip-17'
+const CACHE = 'indietrip-18'
 const FILES = ['./', 'app.js', 'core.js', 'insights.js', 'pages.js', 'names.js', 'fuel.js', 'account.js', 'push.js', 'walkie.js', 'mic.js', 'gauge.js', 'cluster.js', 'lang.js', 'lang/translate.js', 'lang/hi.txt', 'dash.js', 'mapdash.js', 'guide.js', 'ride.js', 'tiles.js', 'camera.js', 'routes.js', 'sync.js', 'cloud.js', 'totals.js', 'film.js', 'more.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/leaflet.js', 'vendor/leaflet.css']
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('indietrip-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())))

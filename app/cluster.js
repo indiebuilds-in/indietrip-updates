@@ -1,11 +1,16 @@
 // What the dashboard and the Speedo tab can show: fuel that is left, warning lights and numbers. The Android app has the same in ui/Dash.kt.
 import { U } from './core.js'
-import { left } from './fuel.js'
+import { hasGas, left, onGas } from './fuel.js'
 export const LOW = 12
 export const statNames = [['distance', 'Distance'], ['time', 'Time'], ['avg', 'Average'], ['max', 'Top speed'], ['alt', 'Altitude'], ['alerts', 'Alerts'], ['moving', 'Moving'], ['climb', 'Climb'], ['heading', 'Direction'], ['g', 'Acceleration'], ['clock', 'Clock'], ['odo', 'Odometer'], ['fuel', 'Fuel left'], ['range', 'Range']]
 
-/** `km`: the odometer now, with the trip that is being recorded. */
-export function tankOf(d, v, km) { const l = v && left(d.fuel.filter(f => f.vehicleId === v.id), v, km); return l ? { percent: Math.min(100, Math.floor(l.amount / l.tank * 100 + 1e-6)), km: l.km, kg: l.kg } : null }
+/** `now`: the tank it runs on, `other`: the second one, `two`: it runs on CNG and petrol. `km`: the odometer now, with the trip that is being recorded. */
+export function tanksOf(d, v, km) {
+  if (!v) return { gas: false, two: false, now: null, other: null }
+  const fills = d.fuel.filter(f => f.vehicleId === v.id), gas = onGas(v, fills), two = hasGas(v, fills), of = kg => { const l = left(fills, v, km, kg); return l && { percent: Math.min(100, Math.round(l.amount / l.tank * 100)), km: l.km, kg } }
+  return { gas, two, now: of(gas), other: two ? of(!gas) : null }
+}
+export const tankOf = (d, v, km) => tanksOf(d, v, km).now
 
 export const LAMPS = [['fuel', 'Low fuel', 'amber', 'fuel'], ['limit', 'Over the speed limit', 'red', 'speedo'], ['service', 'Service is due', 'amber', 'tool'], ['papers', 'A document runs out', 'amber', 'note'], ['gps', 'No GPS', 'amber', 'nogps'], ['rec', 'Recording', 'red', 'rec']]
 export function lampsOn(d, v, km, { over, gps, recording }, now = Date.now()) {
@@ -33,7 +38,7 @@ export function speedoStat(id, r, d, v, km, now = Date.now()) {
     case 'clock': return ['Clock', U.time(now)]
     case 'odo': return ['Odometer', ...(v ? pair(U.odo(km, s)) : ['—'])]
     case 'fuel': { const t = tank(); return ['Fuel left', t ? '~' + t.percent : '—', t ? '%' : '', t && t.percent <= LOW ? 'amber' : null] }
-    case 'range': { const t = tank(); return ['Range', t ? '~' + Math.round(U.distVal(t.km * 1000, s)) : '—', U.distUnit(s)] }
+    case 'range': { const t = tank(); return ['Range', t?.km != null ? '~' + Math.round(U.distVal(t.km * 1000, s)) : '—', U.distUnit(s)] }
   }
   return null
 }

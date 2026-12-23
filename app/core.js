@@ -16,7 +16,7 @@ export const LISTS = ['trips', 'sprints', 'fuel', 'expenses', 'reminders', 'plac
 /** The user's own names. null: the usual ones, see names() in insights.js. */
 export const NAMES = ['fuelTypes', 'payTypes', 'stations']
 export function complete(d) {
-  const out = { vehicles: d.vehicles.map(v => ({ tankL: null, tankKg: null, perL: null, perKg: null, gauge: null, ...v })), settings: { ...DEFAULTS, ...d.settings } }
+  const out = { vehicles: d.vehicles.map(v => ({ tankL: null, tankKg: null, perL: null, perKg: null, gauge: null, levelL: null, levelKg: null, onPetrol: false, ...v })), settings: { ...DEFAULTS, ...d.settings } }
   for (const k of LISTS) out[k] = (Array.isArray(d[k]) ? d[k] : []).filter(Boolean).map(x => NEW[k] ? { ...NEW[k], ...x } : x)
   for (const t of out.trips) { t.points ??= []; t.violations ??= []; t.tags ??= []; t.photos ??= []; t.engine ??= null }
   for (const k of NAMES) out[k] = Array.isArray(d[k]) ? d[k].filter(x => typeof x === 'string' && x) : null
@@ -25,7 +25,7 @@ export function complete(d) {
 }
 export const id = () => crypto.randomUUID().slice(0, 12)
 export function emptyData() {
-  const v = { id: id(), name: 'My car', type: 'car', plate: null, odometerKm: 0, tankL: null, tankKg: null, perL: null, perKg: null, gauge: null }
+  const v = { id: id(), name: 'My car', type: 'car', plate: null, odometerKm: 0, tankL: null, tankKg: null, perL: null, perKg: null, gauge: null, levelL: null, levelKg: null, onPetrol: false }
   return complete({ vehicles: [v], settings: { activeVehicleId: v.id } })
 }
 

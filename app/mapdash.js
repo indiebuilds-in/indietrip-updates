@@ -55,5 +55,8 @@ export function drawNight(x, w, h, o) {
   text(o.value, R[0], R[1] - r * .4, r * .25, C.text, true, r * 1.1); text(o.label, R[0], R[1] - r * .62, r * .1, C.dim, false, r * .95)
   // The tank runs along the bottom, from left to right
   arc(R, r * .78, 56, 68, C.line, r * .05); if (o.arc > 0) { const s = 68 * Math.min(1, o.arc); arc(R, r * .78, 124 - s, s, C[o.arcColor], r * .05) }
-  text(o.arcText, R[0], R[1] + r * .53, r * .12, o.arcColor === 'amber' ? C.amber : C.text, false, r * 1.3)
+  // The second tank: a thin line below the first
+  if (o.arc2 != null) { arc(R, r * .868, 56, 68, C.line, r * .028); if (o.arc2 > 0) { const s = 68 * Math.min(1, o.arc2); arc(R, r * .868, 124 - s, s, C.blue, r * .028) } }
+  if (o.second) text(o.second, R[0], R[1] + r * .57, r * .1, C.dim, false, r * .92)
+  text(o.arcText, R[0], R[1] + r * (o.second ? .42 : .53), r * .12, o.arcColor === 'amber' ? C.amber : C.text, false, r * 1.3)
 }

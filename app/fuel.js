@@ -17,16 +17,26 @@ export function mileage(fills) {
 }
 /** Kilometres on a litre or a kilogram: from the fill-ups, or else what the user says. */
 export const usual = (fills, v, kg) => { const m = mileage(fills).find(x => x.kg === kg); return m ? m.km / m.amount : (kg ? v.perKg : v.perL) || null }
-/** What should still be in the tank: it was full once, or the user read the gauge, and since then the vehicle burned its usual amount. For the kind that was filled or read last. Null when nobody can know. */
-export function left(fills, v, odometerKm) {
-  const all = sorted(fills), g = v.gauge, seen = g ? all.filter(f => f.odometerKm < g.km || f.odometerKm === g.km && f.date <= g.at).length : -1        // so many fill-ups came before the gauge was read
-  if (!g && !all.length) return null
-  const kg = g && seen === all.length ? g.kg : isKg(all.at(-1).fuelType), tank = kg ? v.tankKg : v.tankL, start = all.findLastIndex(f => f.full && isKg(f.fuelType) === kg), read = !!g && g.kg === kg && seen > start; if (!(tank > 0) || !read && start < 0) return null
-  const after = all.slice(read ? seen : start + 1), per = usual(fills, v, kg); if (!per || after.some(f => isKg(f.fuelType) !== kg)) return null
-  let level = read ? tank * g.percent / 100 : tank, at = read ? g.km : all[start].odometerKm
-  for (const f of after) { level = Math.min(tank, Math.max(0, level - (f.odometerKm - at) / per) + f.liters); at = f.odometerKm }
-  level = Math.max(0, level - Math.max(0, odometerKm - at) / per); return { kg, amount: level, tank, km: level * per }
+/** It has CNG, and with that nearly always petrol too. */
+export const hasGas = (v, fills) => v.tankKg > 0 || !!v.levelKg || !!v.gauge?.kg || fills.some(f => isKg(f.fuelType))
+/** What it burns now: CNG if it can, unless the user changed to petrol. */
+export const onGas = (v, fills) => hasGas(v, fills) && !v.onPetrol
+/** The name for the next fill-up. */
+export const nextType = (v, fills) => { const l = [...fills].sort((a, b) => b.date - a.date), gas = onGas(v, fills); return !hasGas(v, fills) ? l[0]?.fuelType ?? null : l.find(f => f.fuelType && isKg(f.fuelType) === gas)?.fuelType ?? (gas ? 'CNG' : 'Petrol') }
+/** An estimate for one tank: it was full once, or its level was read, and since then the vehicle burned its usual amount if it runs on this fuel. The other tank only changes when it is filled. Null when nobody can know; `km` is null without a mileage. */
+export function left(fills, v, odometerKm, kg = onGas(v, fills)) {
+  const tank = kg ? v.tankKg : v.tankL; if (!(tank > 0)) return null
+  const all = sorted(fills).filter(f => isKg(f.fuelType) === kg), g = v.gauge, read = (kg ? v.levelKg : v.levelL) ?? (g?.kg === kg ? { amount: tank * g.percent / 100, km: g.km, at: g.at } : null)
+  const seen = read ? all.filter(f => f.odometerKm < read.km || f.odometerKm === read.km && f.date <= read.at).length : -1, start = all.findLastIndex(f => f.full), byRead = !!read && seen > start; if (!byRead && start < 0) return null        // `seen`: so many fill-ups came before it was read
+  const per = usual(fills, v, kg), burns = kg === onGas(v, fills), used = km => burns ? Math.max(0, km) / per : 0; if (burns && !per) return null
+  let level = byRead ? Math.min(tank, read.amount) : tank, at = byRead ? read.km : all[start].odometerKm
+  for (const f of all.slice(byRead ? seen : start + 1)) { level = Math.min(tank, Math.max(0, level - used(f.odometerKm - at)) + f.liters); at = f.odometerKm }
+  level = Math.max(0, level - used(odometerKm - at)); return { kg, amount: level, tank, km: per ? level * per : null }
 }
+/** Writes down what is in both tanks now. Needed before the vehicle changes to the other fuel, as only one of them goes down. */
+export function keep(fills, v, km, at = Date.now()) { const of = kg => { const l = left(fills, v, km, kg); return l && { amount: l.amount, km, at } }; return { ...v, levelL: of(false), levelKg: of(true), gauge: null } }
+/** `v` is `old` after a change; keeps the levels if it burns another fuel now. */
+export function changed(old, was, v, fills, km, at) { if (onGas(old, was) === onGas(v, fills)) return v; const { levelL, levelKg } = keep(was, old, km, at); return { ...v, levelL, levelKg, gauge: null } }
 /** Since the full tank before this one, or null. */
 export function since(fills, f) {
   if (!f.full) return null
