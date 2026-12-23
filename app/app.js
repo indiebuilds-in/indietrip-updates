@@ -1,6 +1,7 @@
 import { U, complete, emptyData, id, Recorder, Live, Codes, FOREVER, activeVehicle, startAbove, haversine, tripsCsv, tripFromPoints, readBackup } from './core.js'
 import { refresh } from './insights.js'
 import { Names } from './names.js'
+import { Pumps, isKg, mileage, since } from './fuel.js'
 import * as pages from './pages.js'
 import { Walkie, RATE } from './walkie.js'
 import { Account, Trouble } from './account.js'
@@ -39,12 +40,12 @@ let toastT; export const toast = m => { const t = $('#toast'); t.textContent = m
 $('#toast').onclick = e => e.currentTarget.classList.remove('on')
 export const field = (label, props, get) => { const i = h('input', { autocomplete: 'off', ...props }); get?.push(i); return h('label.field', {}, label, i) }
 
-export function sheet(title, body, { ok = 'Save', save, del, delLabel = 'Delete', stop, only } = {}) {
+export function sheet(title, body, { ok = 'Save', cancel = 'Cancel', save, del, delLabel = 'Delete', stop, only } = {}) {
   const close = () => { d.close(); d.remove() }
   const err = h('p.red.small', { hidden: true })
   const d = h('dialog', { 'aria-label': title }, h('form.stack', { method: 'dialog', onsubmit: e => { e.preventDefault(); const m = save?.(); if (typeof m === 'string') { err.textContent = m; err.hidden = false } else close() } },
     h('h2', {}, title), body, err,
-    h('div.row', {}, !only && btn('Cancel', close), save && h('button.btn.' + (stop ? 'stop' : 'main'), { type: 'submit' }, ok)), del && btn(delLabel, () => { del(); close() }, 'danger')))
+    h('div.row', {}, !only && btn(cancel, close), save && h('button.btn.' + (stop ? 'stop' : 'main'), { type: 'submit' }, ok)), del && btn(delLabel, () => { del(); close() }, 'danger')))
   d.addEventListener('cancel', e => { e.preventDefault(); close() }); document.body.append(d); d.showModal(); return d
 }
 /** Does something once a sheet is closed. */
@@ -110,6 +111,16 @@ export const rec = new Recorder(store, on => {
 })
 export let account = null, live = null, sync = null, totals = null; let walkie = null, alerts = null, help = []
 const rest = new Rest(haversine)
+/** Driven on the trip that is still being recorded: the odometer only gets it at the end. */
+const runKm = v => rec.status !== 'idle' && rec.vehicleId === v ? rec.distance / 1000 : 0
+let pumps = null, fillAt = null
+function atPump(at) {
+  const text = `You stopped at ${at.name || 'a petrol pump'} at ${U.time(at.at)}`, note = r => r?.getNotifications?.({ tag: 'pump' }).then(l => l.forEach(n => n.close())).catch(() => {})
+  if (window.Notification?.permission === 'granted') navigator.serviceWorker?.ready.then(r => r.showNotification('Filling up?', { body: text + '. Tap to log the fuel.', tag: 'pump', icon: 'icon-180.png', data: { pump: true } })).catch(() => {})
+  document.querySelector('dialog.pump')?.remove()
+  const d = sheet('Filling up?', h('p.muted', {}, text + '. Fill in the fuel details to keep your log complete.'), { ok: 'Fill in details', cancel: 'Not now', save: () => { fillAt = at; shelf = 'fuel'; if (data.vehicles.some(v => v.id === at.vehicleId)) set({ activeVehicleId: at.vehicleId }); go('garage') } })
+  d.classList.add('pump'); turnOff(d, () => navigator.serviceWorker?.ready.then(note))
+}
 function startGps() {
   if (!navigator.geolocation) { gps = 'none'; return draw() }
   if (watchId != null) navigator.geolocation.clearWatch(watchId)
@@ -117,7 +128,7 @@ function startGps() {
   watchId = navigator.geolocation.watchPosition(p => {
     const c = p.coords, now = Date.now(), t = Math.abs(p.timestamp - now) < 60000 ? p.timestamp : now, was = gps
     gps = 'ok'; localStorage.gps = '1'
-    rec.fix(c.latitude, c.longitude, c.speed, c.altitude, c.accuracy, t); live.fix(c.latitude, c.longitude, rec.live.kmh, c.accuracy)
+    rec.fix(c.latitude, c.longitude, c.speed, c.altitude, c.accuracy, t); live.fix(c.latitude, c.longitude, rec.live.kmh, c.accuracy); if ((c.accuracy ?? 0) <= 40) pumps.fix(c.latitude, c.longitude, rec.live.kmh, t)
     if (!live.active) rest.reset(); else if ((c.accuracy ?? 0) <= 100 && rest.fix(c.latitude, c.longitude, now)) live.circles.filter(x => live.sharing(x)).forEach(x => alerts.tell(x, 'rest', live.here))
     if (was !== 'ok' && tab === 'speedo') draw()
     if (tab === 'live') liveScreen.places?.()
@@ -369,9 +380,17 @@ function garage(root) {
       save: () => store.update(d => { const odo = number(f[2]), n = { ...o, name: f[0].value.trim() || 'My vehicle', type: type.value, plate: f[1].value.trim() || null, odometerKm: odo == null ? 0 : odo === shown(o.odometerKm) ? o.odometerKm : km(odo) }; if (nu) { d.vehicles.push(n); d.settings.activeVehicleId = n.id } else d.vehicles = d.vehicles.map(x => x.id === o.id ? n : x) }),
       del: !nu && data.vehicles.length > 1 ? () => confirmBox(`Delete ${o.name}?`, 'Its trips stay in your list.', 'Delete', () => store.update(d => { d.vehicles = d.vehicles.filter(x => x.id !== o.id); d.docs = d.docs.filter(x => x.vehicleId !== o.id); d.settings.activeVehicleId = d.vehicles[0].id })) : null }) }
   const put = (k, nu, n) => d => { d[k] = nu ? [...d[k], n] : d[k].map(x => x.id === n.id ? n : x) }, drop = (k, o) => () => store.update(d => { d[k] = d[k].filter(x => x.id !== o.id) })
-  const editFuel = o => { const nu = !o, before = mine('fuel').sort((a, b) => b.date - a.date)[0]; o ??= { id: id(), vehicleId: v.id, date: Date.now(), odometerKm: v.odometerKm, liters: 0, totalCost: 0, full: true, station: null, fuelType: before?.fuelType ?? null, paidWith: before?.paidWith ?? null }; const f = []; let fullTank = o.full
-    sheet(nu ? 'Log fill-up' : 'Edit fill-up', h('div.stack', {}, field('Date', { type: 'date', value: day(o.date) }, f), field(`Odometer (${U.distUnit(s)})`, { ...NUM, value: shown(o.odometerKm) }, f), field('Litres', { ...NUM, value: o.liters || '' }, f), field(`Total (${s.currency})`, { ...NUM, value: o.totalCost || '' }, f), pages.suggest('Station (optional)', o.station, [...mine('fuel').sort((a, b) => b.date - a.date).map(x => x.station), ...pages.usual('station')], f, { maxLength: 40 }), pages.suggest('Fuel (optional)', o.fuelType, pages.usual('fuel'), f), pages.suggest('Paid with (optional)', o.paidWith, pages.usual('pay'), f), toggle('Filled to full', 'Needed for accurate economy', fullTank, x => { fullTank = x })), {
-      save: () => { const l = number(f[2]), odo = number(f[1]); if (!l) return 'Enter how many litres you filled.'; if (odo == null) return 'Enter the odometer reading.'; store.update(d => { const k = odo === shown(o.odometerKm) ? o.odometerKm : km(odo); put('fuel', nu, { ...o, date: fromDay(f[0].value, o.date), odometerKm: k, liters: l, totalCost: number(f[3]) ?? 0, full: fullTank, station: f[4].value.trim() || null, fuelType: f[5].value.trim() || null, paidWith: f[6].value.trim() || null })(d); const c = d.vehicles.find(x => x.id === v.id); if (k > c.odometerKm) c.odometerKm = k }) }, del: nu ? null : drop('fuel', o) }) }
+  /** `at`: a stop at a petrol pump. */
+  const editFuel = (o, at) => {
+    const nu = !o, before = mine('fuel').sort((a, b) => b.date - a.date)[0], run = runKm(v.id), f = []
+    o ??= { id: id(), vehicleId: v.id, date: at?.at ?? Date.now(), odometerKm: v.odometerKm + run, liters: 0, totalCost: 0, full: true, station: at?.name || null, fuelType: at?.cng ? 'CNG' : before?.fuelType ?? null, paidWith: before?.paidWith ?? null }
+    let fullTank = o.full
+    const parts = [field('Date', { type: 'date', value: day(o.date) }, f), field(`Odometer (${U.distUnit(s)})`, { ...NUM, value: shown(o.odometerKm) }, f), field('Litres', { ...NUM, value: o.liters || '' }, f), field(`Total (${s.currency})`, { ...NUM, value: o.totalCost || '' }, f), pages.suggest('Station (optional)', o.station, [...mine('fuel').sort((a, b) => b.date - a.date).map(x => x.station), ...pages.usual('station')], f, { maxLength: 40 }), pages.suggest('Fuel (optional)', o.fuelType, pages.usual('fuel'), f), pages.suggest('Paid with (optional)', o.paidWith, pages.usual('pay'), f)]
+    const each = h('p.sub', { hidden: true }), words = () => { const kg = isKg(f[5].value), l = number(f[2]), c = number(f[3]); parts[2].firstChild.textContent = kg ? 'Kilograms' : 'Litres'; each.hidden = !(l > 0 && c > 0); each.textContent = each.hidden ? '' : `${U.money(c / l, { ...s, currencyDecimals: 2 })} per ${kg ? 'kg' : 'litre'}` }
+    const [date, odo, litres, total, station, fuelType, paid] = parts, body = h('div.stack', { oninput: words, onclick: () => setTimeout(words) }, date, odo, fuelType, litres, total, each, station, paid, toggle('Filled to full', 'Needed for accurate mileage', fullTank, x => { fullTank = x })); words()
+    sheet(nu ? 'Log fill-up' : 'Edit fill-up', body, {
+      save: () => { const l = number(f[2]), odo = number(f[1]); if (!l) return isKg(f[5].value) ? 'Enter how many kilograms you filled.' : 'Enter how many litres you filled.'; if (odo == null) return 'Enter the odometer reading.'; store.update(d => { const k = odo === shown(o.odometerKm) ? o.odometerKm : km(odo); put('fuel', nu, { ...o, date: fromDay(f[0].value, o.date), odometerKm: k, liters: l, totalCost: number(f[3]) ?? 0, full: fullTank, station: f[4].value.trim() || null, fuelType: f[5].value.trim() || null, paidWith: f[6].value.trim() || null })(d); const c = d.vehicles.find(x => x.id === v.id); if (k - run > c.odometerKm) c.odometerKm = k - run }) }, del: nu ? null : drop('fuel', o) })
+  }
   const CATS = ['service', 'repair', 'insurance', 'parking', 'tolls', 'other'], cap = x => x[0].toUpperCase() + x.slice(1)
   const editExpense = o => { const nu = !o; o ??= { id: id(), vehicleId: v.id, date: Date.now(), category: 'service', amount: 0, note: null, paidWith: null, workshopId: null }; const f = [], shop = h('select', {}, [['', 'None'], ...data.workshops.map(w => [w.id, w.name])].map(([a, b]) => h('option', { value: a, selected: a === (o.workshopId ?? '') }, b))), cat = h('select', {}, CATS.map(c => h('option', { value: c, selected: c === o.category }, cap(c))))
     sheet(nu ? 'Add expense' : 'Edit expense', h('div.stack', {}, h('label.field', {}, 'Category', cat), field(`Amount (${s.currency})`, { ...NUM, value: o.amount || '' }, f), field('Date', { type: 'date', value: day(o.date) }, f), field('Note (optional)', { value: o.note ?? '', maxLength: 80 }, f), data.workshops.length > 0 && h('label.field', {}, 'Workshop', shop), pages.suggest('Paid with (optional)', o.paidWith, pages.usual('pay'), f)), { save: () => { const a = number(f[0]); if (!a) return 'Enter the amount.'; store.update(put('expenses', nu, { ...o, category: cat.value, amount: a, date: fromDay(f[1].value, o.date), note: f[2].value.trim() || null, paidWith: f[3].value.trim() || null, workshopId: shop.value || null })) }, del: nu ? null : drop('expenses', o) }) }
@@ -381,15 +400,16 @@ function garage(root) {
   if (!v) return root.replaceChildren(head('Garage', 'Fuel, costs and service'), chips)
   const fuel = mine('fuel').sort((a, b) => b.odometerKm - a.odometerKm), exp = mine('expenses').sort((a, b) => b.date - a.date), rem = mine('reminders').sort((a, b) => a.done - b.done)
   const n = new Date(), cost = from => [...fuel.filter(x => x.date >= from).map(x => x.totalCost), ...exp.filter(x => x.date >= from).map(x => x.amount)].reduce((a, b) => a + b, 0)
-  const fulls = fuel.filter(f => f.full), eco = fulls.length > 1 ? U.economy(fulls[0].odometerKm - fulls.at(-1).odometerKm, fuel.filter(f => f.odometerKm > fulls.at(-1).odometerKm && f.odometerKm <= fulls[0].odometerKm).reduce((a, f) => a + f.liters, 0), s).split(' ')[0] : '—'
+  const kinds = mileage(fuel), eco = kinds.length ? kinds.map(m => [kinds.length === 1 ? 'Mileage' : m.kg ? 'CNG' : 'Petrol', ...U.economy(m.km, m.amount, s, m.kg)]) : [['Mileage', '—', U.economyUnit(s)]]
+  if (fillAt) { const x = fillAt; fillAt = null; setTimeout(() => editFuel(null, x)) }
   if (sub) return pages.garagePage(root, eco)
   const due = rem.filter(r => !r.done && ((r.dueDate && r.dueDate <= Date.now() + 7 * 864e5) || (r.dueOdometerKm != null && r.dueOdometerKm <= v.odometerKm + 500)))
   const item = (t, sub, val, act) => h('button.item', { type: 'button', onclick: act }, h('span.grow', {}, h('div.cut', {}, t), h('div.sub', {}, sub)), h('span.num', {}, val))
   root.replaceChildren(...[head('Garage', 'Fuel, costs and service'), chips, h('div.panel', {}, h('div.row', {}, h('div.grow', {}, h('b', {}, v.name), h('div.sub', {}, [cap(v.type), v.plate].filter(Boolean).join(' · '))), iconBtn('edit', 'Edit vehicle', () => editVehicle(v))), h('span.label', {}, 'Odometer'), h('div.num', {}, U.odo(v.odometerKm, s)), pages.menu('garage', 'Vehicle page', 'Last parked, documents, totals', () => open('vehicle')), pages.menu('stats', 'Costs', 'By month, year and kind', () => open('costs'))),
-    h('div.grid', {}, stat('This month', U.money(cost(+new Date(n.getFullYear(), n.getMonth(), 1)), s)), stat('This year', U.money(cost(+new Date(n.getFullYear(), 0, 1)), s)), stat('Economy', eco, U.metric(s) ? 'L/100' : 'MPG')),
+    h('div.grid', {}, stat('This month', U.money(cost(+new Date(n.getFullYear(), n.getMonth(), 1)), s)), stat('This year', U.money(cost(+new Date(n.getFullYear(), 0, 1)), s)), eco.map(e => stat(...e))), kinds.some(m => m.shared) && h('p.sub', {}, 'This vehicle uses two fuels. How far it went on each is an estimate.'),
     data.docs.filter(x => x.vehicleId === v.id && x.expires && x.expires <= Date.now() + 30 * 864e5).map(x => { const t = pages.docState(x.expires); return h('button.note.warn.wide', { type: 'button', onclick: () => open('vehicle') }, `${x.kind}: ${t[0].toLowerCase()}${t.slice(1)}`) }),
     due.length > 0 && h('div.note.warn', {}, 'Due soon: ' + due.map(r => r.title).join(', ')), h('div.panel', {}, seg([['fuel', 'Fuel'], ['expenses', 'Expenses'], ['service', 'Service']], shelf, x => { shelf = x; draw() }, 'Show'), h('div', {}, shelf === 'fuel' ? btn('Log fill-up', () => editFuel(), 'main') : shelf === 'expenses' ? btn('Add expense', () => editExpense(), 'main') : btn('Add reminder', () => editReminder(), 'main'))),
-    shelf === 'fuel' && fuel.map((f, i) => item(`${f.liters.toFixed(1)} L${f.fuelType ? ' ' + f.fuelType : ''}${f.station ? ' · ' + f.station : ''}`, [U.date(f.date), U.odo(f.odometerKm, s), !f.full && 'partial', f.full && fuel[i + 1]?.full && U.economy(f.odometerKm - fuel[i + 1].odometerKm, f.liters, s)].filter(Boolean).join(' · '), U.money(f.totalCost, s), () => editFuel(f))),
+    shelf === 'fuel' && fuel.map(f => item(`${f.liters.toFixed(1)} ${isKg(f.fuelType) ? 'kg' : 'L'}${f.fuelType ? ' ' + f.fuelType : ''}${f.station ? ' · ' + f.station : ''}`, [U.date(f.date), U.odo(f.odometerKm, s), !f.full && 'partial', (m => m && U.economy(m.km, m.amount, s, m.kg).join(' '))(since(fuel, f))].filter(Boolean).join(' · '), U.money(f.totalCost, s), () => editFuel(f))),
     shelf === 'expenses' && exp.map(e => item(cap(e.category) + (e.note ? ' · ' + e.note : ''), U.date(e.date), U.money(e.amount, s), () => editExpense(e))),
     shelf === 'service' && rem.map(r => h('div.item', {}, h('input.switch', { type: 'checkbox', checked: r.done, 'aria-label': 'Done: ' + r.title, onchange: e => store.update(d => { d.reminders = d.reminders.map(x => x.id === r.id ? { ...x, done: e.target.checked } : x) }) }), h('button.grow', { type: 'button', onclick: () => editReminder(r) }, h('div.' + (r.done ? 'muted' : 'cut'), {}, r.title), h('div.sub', {}, [r.dueDate && 'by ' + U.date(r.dueDate), r.dueOdometerKm != null && 'at ' + U.odo(r.dueOdometerKm, s)].filter(Boolean).join(' or '))))),
     !{ fuel, expenses: exp, service: rem }[shelf].length && h('p.sub', { }, { fuel: 'No fill-ups yet', expenses: 'No expenses yet', service: 'No service reminders' }[shelf]),
@@ -404,7 +424,7 @@ function settings(root) {
   if (sub) return pages.settingsPage(root, {
     awake: toggle('Keep screen on while recording', 'GPS needs the screen on', s.keepScreenOn, x => { up({ keepScreenOn: x }); keepAwake() }),
     alerts: h('div.panel', {}, toggle('Beep over the limit', 'Turn off silent mode to hear it', s.alertsOn, x => up({ alertsOn: x })), slide('Limit', U.speed(s.speedLimitKmh, s), 10, mi ? 100 : 160, mi ? [20, 30, 45, 55, 65, 75] : [30, 50, 60, 80, 100, 120], k => up({ speedLimitKmh: k }))),
-    driving: h('div.panel', {}, toggle('Auto-start trips', 'Starts after about 15 s above the speed you pick, while indieTrip is open', s.autoStart, x => up({ autoStart: x })), s.autoStart && slide('Start above', U.speed(above, s), mi ? 3 : 5, mi ? 25 : 40, mi ? [3, 5, 10, 15, 20] : [5, 10, 15, 20, 30], k => up({ autoStartKmh: k })), s.autoStart && above < 8 && h('p.small.amber', {}, 'This is about walking speed, so a walk can start a trip too.'), toggle('Auto-stop when parked', 'Ends the trip after you stay still, and trims the parked time', s.autoStop, x => up({ autoStop: x })), s.autoStop && opt('Stop after', [2, 3, 5, 10].map(x => [x, x + ' min']), 'autoStopMinutes')),
+    driving: h('div.panel', {}, toggle('Auto-start trips', 'Starts after about 15 s above the speed you pick, while indieTrip is open', s.autoStart, x => up({ autoStart: x })), s.autoStart && slide('Start above', U.speed(above, s), mi ? 3 : 5, mi ? 25 : 40, mi ? [3, 5, 10, 15, 20] : [5, 10, 15, 20, 30], k => up({ autoStartKmh: k })), s.autoStart && above < 8 && h('p.small.amber', {}, 'This is about walking speed, so a walk can start a trip too.'), toggle('Auto-stop when parked', 'Ends the trip after you stay still, and trims the parked time', s.autoStop, x => up({ autoStop: x })), s.autoStop && opt('Stop after', [2, 3, 5, 10].map(x => [x, x + ' min']), 'autoStopMinutes'), toggle('Ask at petrol pumps', "After a minute's stop at a pump on the map, offers to log the fill-up. indieTrip has to be open", s.pumpCheck, x => up({ pumpCheck: x }))),
     notify: pushPanel(false),
     data: h('div.panel.stack', {}, h('p.sub', {}, `${count(data.trips.length, 'trip')} · ${count(data.fuel.length, 'fill-up')} · ${count(data.expenses.length, 'expense')}. Backups work in the Android app too. Trip photos stay on this phone and are not in the backup file.`), btn('Back up everything', () => shareFile(`indietrip-backup-${day(Date.now())}.json`, 'application/json', JSON.stringify(data))),
       btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.${sync.code ? ' Sync is turned off here; the cloud copy stays as it is.' : ''}`, 'Replace', () => { sync.stop(); data = d; persist().then(ok => ok && toast('Backup restored')); draw() }) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),
@@ -412,7 +432,7 @@ function settings(root) {
       btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.' + (sync.code ? ' Sync is turned off here, but the cloud copy and your other phones keep everything.' : ''), 'Erase', () => { sync.stop(); data = emptyData(); photos.clear(); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')) })
   pages.settingsMenu(root, [apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Trips and groups stay on this phone, but you need to log in to see them.', 'Log out', () => { quiet(); account.logOut() })),
       btn('Delete account', () => confirmBox('Delete your account?', 'Your login is deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { account.remove().then(quiet, e => toast(e.message)) }), 'danger'))],
-    h('p.sub.gap', {}, 'indieTrip for the web 1.6.0 · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
+    h('p.sub.gap', {}, 'indieTrip for the web 1.7.0 · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
 }
 
 // ------------------------------------------------------------------ login
@@ -523,6 +543,7 @@ async function main() {
   sync = new Sync({ url: LIVE_URL, load: kv.sync && !kv.data ? { ...kv.sync, base: {}, mode: 'replace' } : kv.sync, save: v => { DB.write(v ? { sync: v } : {}, v ? [] : ['sync']).catch(failed) }, data: () => data, removed: l => photos.drop(l),
     change: f => { f(data); return persist().then(ok => ok === true) }, on: () => { syncChanged(!!sync?.code); if (sync && !sync.busy && !document.querySelector('dialog')) pages.repaint?.() } })
   totals = new Totals({ url: LIVE_URL, live, trips: () => data.trips, load: kv.totals, save: v => { DB.write({ totals: structuredClone(v) }).catch(failed) } })
+  pumps = new Pumps({ data: () => data, vehicle: () => rec.status === 'idle' ? activeVehicle(data) : data.vehicles.find(x => x.id === rec.vehicleId), load: kv.pumps, save: v => { DB.write({ pumps: v }).catch(failed) }, found: atPump })
   live.expire(); live.retry(); if (kv.draft) rec.restore(kv.draft)
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
   navigator.storage?.persist?.().catch(() => {})

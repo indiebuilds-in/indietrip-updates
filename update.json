@@ -1,7 +1,7 @@
 {
-  "versionCode": 21,
-  "versionName": "1.10.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.10.0-direct.apk",
-  "sha256": "e468d6c4ce83e158a61113d7b856f49e19ed408e4525c449a8698fc21aee94fa",
-  "notes": "Car adapter (OBD-II): engine speed, coolant temperature, fuel use and battery voltage while you drive, saved with each trip. Read and clear the codes behind the engine warning light. Works with ELM327-type Bluetooth and Wi-Fi adapters."
+  "versionCode": 22,
+  "versionName": "1.11.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.11.0-direct.apk",
+  "sha256": "1ad4fec7969f4385e2103988033a92ce4fa1b1f6833c323a91a9053e3034c1b9",
+  "notes": "CNG: fill-ups in kilograms and mileage in km/kg, also for cars that run on CNG and petrol. When you stop at a petrol pump, a notification and a popup offer to log the fuel. Mileage is now shown in km/L (change it in Settings, Units and format)."
 }

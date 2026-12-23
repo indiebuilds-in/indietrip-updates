@@ -1,5 +1,5 @@
-const CACHE = 'indietrip-8'
-const FILES = ['./', 'app.js', 'core.js', 'insights.js', 'pages.js', 'names.js', 'account.js', 'push.js', 'walkie.js', 'mic.js', 'gauge.js', 'sync.js', 'totals.js', 'film.js', 'more.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/leaflet.js', 'vendor/leaflet.css']
+const CACHE = 'indietrip-9'
+const FILES = ['./', 'app.js', 'core.js', 'insights.js', 'pages.js', 'names.js', 'fuel.js', 'account.js', 'push.js', 'walkie.js', 'mic.js', 'gauge.js', 'sync.js', 'totals.js', 'film.js', 'more.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/leaflet.js', 'vendor/leaflet.css']
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('indietrip-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())))
 self.addEventListener('fetch', e => {
@@ -52,5 +52,6 @@ self.addEventListener('push', e => e.waitUntil((async () => {
 })()))
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil((async () => {
   const w = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true }))[0]
+  if (e.notification.data?.pump) return w ? w.focus() : self.clients.openWindow('./')      // the question is on the screen there
   if (w) { w.postMessage({ live: true }); return w.focus() } return self.clients.openWindow('./#live')
 })()) })

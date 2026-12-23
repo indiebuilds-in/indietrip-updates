@@ -6,7 +6,7 @@ export const DEFAULTS = {
   autoStart: true, autoStartKmh: null, autoStop: true, autoStopMinutes: 3, backgroundDetect: false,
   keepScreenOn: true, mapStyle: 'standard', theme: 'system',
   placeNames: true, hideEnds: false, weekStart: 1, currencyAfter: false, currencyDecimals: 0, coordStyle: 'decimal', gaugeMaxKmh: null, gaugeColor: 'auto', showCompass: true, showCoords: false, showG: false,
-  speedDecimals: false, startTab: 'speedo', pip: true, brand: true,
+  speedDecimals: false, startTab: 'speedo', pip: true, pumpCheck: true, economy: 'perUnit', brand: true,
 }
 /** Fields that came later get their usual value, so older data and backups keep working. */
 const NEW = { trips: { tag: 'personal', auto: false, imported: false, from: null, to: null, note: null, fav: false, skipStats: false, engine: null }, fuel: { fuelType: null, paidWith: null }, expenses: { paidWith: null, workshopId: null } }
@@ -42,7 +42,9 @@ export const U = {
   spd: (k, s) => Math.round(U.speed(k, s)) + ' ' + U.speedUnit(s),
   dur(sec) { const t = Math.max(0, Math.floor(sec)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = String(t % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}` },
   durShort(sec) { const t = Math.max(0, Math.floor(sec)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m} min` },
-  economy(km, l, s) { return km <= 0 || l <= 0 ? '—' : s.units === 'metric' ? (l / km * 100).toFixed(1) + ' L/100km' : ((km / MI) / (l / 3.78541)).toFixed(1) + ' MPG' },
+  economyUnit: (s, kg) => s.units !== 'metric' ? kg ? 'mi/kg' : 'MPG' : s.economy === 'per100' ? kg ? 'kg/100' : 'L/100' : kg ? 'km/kg' : 'km/L',
+  /** The number and its unit; the amount is in litres, or in kilograms with `kg`. */
+  economy(km, l, s, kg = false) { return [!(km > 0 && l > 0) ? '—' : (s.units !== 'metric' ? km / MI / (kg ? l : l / 3.78541) : s.economy === 'per100' ? l / km * 100 : km / l).toFixed(1), U.economyUnit(s, kg)] },
   money(v, s) { const n = v.toLocaleString('en-US', { minimumFractionDigits: s.currencyDecimals, maximumFractionDigits: s.currencyDecimals }); return s.currencyAfter ? `${n} ${s.currency}` : s.currency + n },
   coords(lat, lng, s) { const one = (v, a, b) => { const t = Math.round(Math.abs(v) * 36000); return `${Math.floor(t / 36000)}°${String(Math.floor(t / 600) % 60).padStart(2, '0')}′${(t % 600 / 10).toFixed(1).padStart(4, '0')}″${v < 0 ? b : a}` }; return s.coordStyle === 'dms' ? one(lat, 'N', 'S') + ' ' + one(lng, 'E', 'W') : `${lat.toFixed(5)}, ${lng.toFixed(5)}` },
   compass: d => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8],
@@ -224,13 +226,14 @@ export class Recorder {
 
 // ------------------------------------------------------------------ invite codes and encryption (see Seal.kt)
 const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
+const SYNC = new RegExp(`S[${ABC}]{3}(-[${ABC}]{4}){3}`, 'g')      // a sync code can hold something that looks like an invite
 const SHAPE = new RegExp(`(?:^|[^A-Z0-9])([TF][${ABC}]{3})[- ]?([${ABC}]{4})[- ]?([${ABC}]{4})(?![A-Z0-9])`)
 const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('')
 const b64 = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s) }, un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0))
 const enc = new TextEncoder(), dec = new TextDecoder()
 export const Codes = {
   make(friend) { let s = friend ? 'F' : 'T'; while (s.length < 12) { const r = crypto.getRandomValues(new Uint8Array(1))[0]; if (r < 248) s += ABC[r % 31] } return s.match(/.{4}/g).join('-') },
-  find: t => t.toUpperCase().match(SHAPE)?.slice(1).join('-') ?? null,
+  find: t => t.toUpperCase().replace(SYNC, '').match(SHAPE)?.slice(1).join('-') ?? null,
   isFriend: c => c[0] === 'F',
   member: () => hex(crypto.getRandomValues(new Uint8Array(8))),
 }
