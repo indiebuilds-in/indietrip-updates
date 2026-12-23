@@ -122,7 +122,7 @@ export function rolling(p, a, b) {
 export function enginePart(e, from, to) {
   const l = e?.at.filter(x => x.t >= from && x.t <= to) ?? []; if (l.length < 2) return null; if (l.length === e.at.length) return e
   const a = l[0], b = l.at(-1), less = (x, y) => x == null ? null : Math.round((x - (y ?? 0)) * 1000) / 1000, temps = l.map(x => x.temp).filter(x => x != null)
-  return { at: l.map(x => ({ ...x, fuel: less(x.fuel, a.fuel), km: less(x.km, a.km) })), maxRpm: Math.max(...l.map(x => x.rpm)), maxTemp: temps.length ? Math.max(...temps) : null, fuelL: less(b.fuel, a.fuel), km: less(b.km, a.km), idleS: Math.round(e.idleS * (b.t - a.t) / Math.max(1, e.at.at(-1).t - e.at[0].t)) }
+  return { at: l.map(x => ({ ...x, fuel: less(x.fuel, a.fuel), km: less(x.km, a.km) })), maxRpm: Math.max(...l.map(x => x.rpm)), maxTemp: temps.length ? Math.max(...temps) : null, fuelL: less(b.fuel, a.fuel), km: less(b.km, a.km), idleS: Math.round(e.idleS * (b.t - a.t) / Math.max(1, e.at.at(-1).t - e.at[0].t)), kg: e.kg ?? false, fix: e.fix ?? 1 }
 }
 function part(t, from, to) {
   const p = t.points.slice(from, to + 1), a = p[0].t, b = p.at(-1).t

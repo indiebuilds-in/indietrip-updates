@@ -1,7 +1,7 @@
 {
-  "versionCode": 25,
-  "versionName": "1.14.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.14.0-direct.apk",
-  "sha256": "7a4cc2e624125dfa2a0eecb66eb9d2f3cefabe794d5662989d822f884ea272ab",
-  "notes": "Three dashboard looks to choose from: Car screen, My speedometer and Two dials. Live: search From and To, share the route with your group, and see the next turn there and on the dashboard. New buttons for the ride: Need fuel, Wait for me, Danger on the road and more."
+  "versionCode": 26,
+  "versionName": "1.15.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.15.0-direct.apk",
+  "sha256": "f87fc3ab4925621c69c1a960a674a5377a3b271a4018daa635d77185a2d2f52d",
+  "notes": "The map on the dashboard now fills the whole frame and turns with you, so the way you drive is always up. Tap the compass to put north at the top. Roads are much easier to see. New for CNG kits fitted later: with a car adapter you see the mileage in km/kg, right now, on this trip and since the last fill-up. Turn it on under Settings, Car adapter."
 }

@@ -2,11 +2,13 @@
 // "Car screen" has its own speed ring and colours; "My speedometer" has the face and the colours the user chose.
 // The Android app draws the same in ui/MapDash.kt. Everything on it is measured; nothing is made up to fill a place.
 export const INK = { back: '#070c22', deep: '#101c46', line: '#26397a', dim: '#7f8fbd', text: '#f2f6ff', blue: '#3f7bff', cyan: '#35d8ff', orange: '#ff9a3d', red: '#ff5a5a', green: '#3fdc97', amber: '#ffc14d' }
-/** Where things are, for a box of w × h. The map lies between the rings. */
+/** Where things are, for a box of w × h. The map fills the frame behind the rings; `car` is where the vehicle stands on it, a little low so more of the way ahead shows. */
 export function places(w, h) {
-  const r = Math.min(h * .37, w * .178), x = r + Math.max(16, h * .075)
-  return { r, left: [x, h / 2], right: [w - x, h / 2], map: [x + r * .55, h * .04, w - 2 * x - r * 1.1, h * .92], round: h * .4, pad: 7 }
+  const r = Math.min(h * .335, w * .16), x = r + Math.max(15, h * .062)
+  return { r, left: [x, h / 2], right: [w - x, h / 2], map: [7, 7, w - 14, h - 14], car: [w / 2, h * .64], round: h * .4, pad: 7 }
 }
+/** The angle next to `was` that shows `to`, so the map turns the short way round. */
+export const turned = (was, to) => was == null ? to : was + ((to - was) % 360 + 540) % 360 - 180
 const rad = d => d * Math.PI / 180, FROM = 135, SWEEP = 270
 
 /** The last two minutes of a value, one point a second. */
@@ -19,19 +21,17 @@ export class Wave {
 
 /** `o`: {ink, mine, speed, text, unit, max, limit, over, live, foot, wave: [{t, v}], now, top, value, label, arc, arcColor, arcText} */
 export function drawNight(x, w, h, o) {
-  const { r, left, right, map, round, pad } = places(w, h), C = o.ink ?? INK
+  const { r, left, right, round, pad } = places(w, h), C = o.ink ?? INK
   const arc = (c, R, a, s, col, lw, cap = 'round') => { x.beginPath(); x.arc(c[0], c[1], R, rad(a), rad(a + s)); x.strokeStyle = col; x.lineWidth = lw; x.lineCap = cap; x.stroke() }
   const text = (t, px, py, size, col, bold, room) => { do { x.font = `${bold ? 700 : 500} ${size}px ui-rounded, system-ui, sans-serif`; size *= .92 } while (room && x.measureText(t).width > room && size > 6); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(t, px, py) }
   const fade = (a, b, c, d, from, to) => { const g = x.createLinearGradient(a, b, c, d); g.addColorStop(0, from); g.addColorStop(1, to); return g }
-  const none = C.back + '00', [mx, my, mw, mh] = map
-  // The map fades into the dark on all four sides
-  x.fillStyle = fade(mx, 0, mx + mw * .28, 0, C.back, none); x.fillRect(mx - 1, 0, mw * .28, h); x.fillStyle = fade(mx + mw, 0, mx + mw * .72, 0, C.back, none); x.fillRect(mx + mw * .72, 0, mw * .28 + 1, h)
-  x.fillStyle = fade(0, my + mh * .1, 0, my + mh * .36, C.back, none); x.fillRect(mx, my + mh * .1, mw, mh * .26); x.fillStyle = C.back; x.fillRect(mx - 1, 0, mw + 2, my + mh * .1 + 1)
-  x.fillStyle = fade(0, my + mh * .84, 0, my + mh * .64, C.back, none); x.fillRect(mx, my + mh * .64, mw, mh * .2); x.fillStyle = C.back; x.fillRect(mx - 1, my + mh * .84 - 1, mw + 2, h - my - mh * .84 + 1)
+  const none = C.back + '00', frame = () => { x.beginPath(); x.roundRect ? x.roundRect(pad, pad, w - 2 * pad, h - 2 * pad, round) : x.rect(pad, pad, w - 2 * pad, h - 2 * pad) }
+  // Dark at the top and the bottom, where the numbers stand
+  x.save(); frame(); x.clip(); x.fillStyle = fade(0, h * .1, 0, h * .33, C.back + 'f0', none); x.fillRect(0, 0, w, h * .33); x.fillStyle = fade(0, h * .94, 0, h * .74, C.back + 'e8', none); x.fillRect(0, h * .74, w, h * .26); x.restore()
   // The frame
-  const frame = () => { x.beginPath(); x.roundRect ? x.roundRect(pad, pad, w - 2 * pad, h - 2 * pad, round) : x.rect(pad, pad, w - 2 * pad, h - 2 * pad) }, edge = x.createLinearGradient(0, 0, w, 0); [C.cyan, C.blue, C.line, C.blue, C.cyan].forEach((c, i) => edge.addColorStop(i / 4, c))
+  const edge = x.createLinearGradient(0, 0, w, 0); [C.cyan, C.blue, C.line, C.blue, C.cyan].forEach((c, i) => edge.addColorStop(i / 4, c))
   for (const [lw, a] of [[13, .1], [7, .18], [2, 1]]) { frame(); x.globalAlpha = a; x.strokeStyle = edge; x.lineWidth = lw; x.stroke() } x.globalAlpha = 1
-  const disc = c => { const g = x.createRadialGradient(c[0], c[1], r * .1, c[0], c[1], r); g.addColorStop(0, C.deep); g.addColorStop(1, C.back); x.beginPath(); x.arc(c[0], c[1], r, 0, 7); x.fillStyle = g; x.fill() }
+  const disc = c => { const s = x.createRadialGradient(c[0], c[1], r * .9, c[0], c[1], r * 1.22); s.addColorStop(0, C.back + 'd0'); s.addColorStop(1, none); x.beginPath(); x.arc(c[0], c[1], r * 1.22, 0, 7); x.fillStyle = s; x.fill(); const g = x.createRadialGradient(c[0], c[1], r * .1, c[0], c[1], r); g.addColorStop(0, C.deep); g.addColorStop(1, C.back); x.beginPath(); x.arc(c[0], c[1], r, 0, 7); x.fillStyle = g; x.fill() }
   const at = (c, R, a) => [c[0] + R * Math.cos(rad(a)), c[1] + R * Math.sin(rad(a))], tick = (c, a, from, to, col, lw) => { x.beginPath(); x.moveTo(...at(c, from, a)); x.lineTo(...at(c, to, a)); x.strokeStyle = col; x.lineWidth = lw; x.lineCap = 'butt'; x.stroke() }
   /** A thin bright line around a ring, with a soft glow. */
   const rim = (c, a, b) => { const g = fade(c[0] - r, c[1] + r, c[0] + r, c[1] - r, a, b); for (const [lw, k] of [[.09, .12], [.045, .25], [.014, 1]]) { x.globalAlpha = k; arc(c, r * .965, 0, 359.99, g, r * lw) } x.globalAlpha = 1 }

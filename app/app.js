@@ -289,10 +289,10 @@ function pickVehicle() { const d = sheet('Vehicle', h('div', {}, data.vehicles.m
 
 // ------------------------------------------------------------------ maps
 const ROUTE = ['#4fd88a', '#c8f53c', '#ffb53d', '#ff5a4f']
-export function makeMap(box) {
+export function makeMap(box, tiles) {
   const night = data.settings.mapStyle === 'night'; box.classList.toggle('night', night)
   const m = L.map(box, { zoomControl: false, attributionControl: true, zoomSnap: .5 }).setView([20, 78], 4); m.attributionControl.setPrefix('')
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(m); return m
+  if (tiles) tiles.addTo(m); else L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(m); return m
 }
 /** The route on a map, coloured by speed. Returns its corners. */
 export function zoneRuns(map, p, s) {
@@ -449,7 +449,7 @@ function settings(root) {
       btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.' + (sync.code ? ' Cloud sync is turned off here, but the cloud copy and your other phones keep everything.' : ''), 'Erase', () => { cloud.pause(); const pics = data.trips.flatMap(t => t.photos ?? []); data = emptyData(); photos.drop(pics); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')) })
   pages.settingsMenu(root, [apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Your trips stay in your account and come back when you log in.', 'Log out', async () => { quiet(); if (navigator.onLine && sync.code) { toast('Saving to your account…'); await Promise.race([sync.run(), new Promise(r => setTimeout(r, 8000))]) } account.logOut() })),
       btn('Delete account', () => confirmBox('Delete your account?', 'Your login and the cloud copy of your trips are deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { cloud.leave().then(() => account.remove()).then(() => { quiet(); cloud.save({ uid: null, paused: false }) }, e => toast(e instanceof Trouble ? e.message : 'No connection. Nothing was deleted.')) }), 'danger'))],
-    h('p.sub.gap', {}, 'indieTrip for the web 1.10.0 · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
+    h('p.sub.gap', {}, 'indieTrip for the web 1.11.0 · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
 }
 
 // ------------------------------------------------------------------ login

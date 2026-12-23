@@ -1532,3 +1532,27 @@ Change|बदलें
 Searching…|खोज रहे हैं…
 To: {}|मंज़िल: {}
 {} min ago|{} मिनट पहले
+North is up|उत्तर ऊपर है
+The way you drive is up|आपके चलने की दिशा ऊपर है
+North is up. Turn the map the way you drive|उत्तर ऊपर है। नक्शे को चलने की दिशा में घुमाएँ
+The way you drive is up. Put north at the top|आपके चलने की दिशा ऊपर है। उत्तर को ऊपर रखें
+Turn the map the way you drive|नक्शे को चलने की दिशा में घुमाएँ
+Put north at the top|उत्तर को ऊपर रखें
+North at the top of the map|नक्शे में उत्तर ऊपर
+Off: the map turns, so the way you drive is always up. The compass on the dashboard switches it too|बंद: नक्शा घूमता है, ताकि आपके चलने की दिशा हमेशा ऊपर रहे। डैशबोर्ड के कंपास से भी बदल सकते हैं
+Trip mileage|ट्रिप का माइलेज
+CNG kit fitted later|बाद में लगी CNG किट
+The car's computer doesn't know about a kit that was added, and says petrol. Turn this on to measure in kilograms|बाद में लगी किट का कार के कंप्यूटर को पता नहीं होता, वह पेट्रोल बताता है। किलोग्राम में नापने के लिए इसे चालू करें
+CNG mileage|CNG माइलेज
+Running on|अभी किस पर चल रही है
+The car can't tell which one it burns. Change this when you flip the switch of your kit.|कार नहीं बता सकती कि कौन सा ईंधन जल रहा है। किट का स्विच बदलें तो इसे भी बदलें।
+Right now|अभी
+Since fill-up|भरवाने के बाद
+By your fill-ups|आपकी एंट्री से
+The adapter measures air, not gas, so this is an estimate. Fill the cylinder up twice, enter the kilograms in the Garage and drive with the adapter in between. Then indieTrip corrects its numbers by itself.|अडैप्टर हवा नापता है, गैस नहीं, इसलिए यह अनुमान है। सिलेंडर दो बार पूरा भरवाएँ, गैराज में किलोग्राम लिखें और बीच में अडैप्टर लगाकर चलाएँ। फिर indieTrip अपने आँकड़े खुद ठीक कर लेगा।
+Checked against your fill-ups: the readings are right.|आपकी एंट्री से जाँचा: आँकड़े सही हैं।
+Corrected by your fill-ups: the car's readings are changed by {}%.|आपकी एंट्री से ठीक किया: कार के आँकड़े {}% बदले गए।
+How do I keep north at the top of the dashboard map?|डैशबोर्ड के नक्शे में उत्तर को ऊपर कैसे रखें?
+Tap the compass next to the arrow. Its red tip shows north. Tap it again and the map turns with you, so the way you drive is up. Your choice stays, also while you follow a route.|तीर के पास वाले कंपास पर टैप करें। उसका लाल सिरा उत्तर दिखाता है। दोबारा टैप करने पर नक्शा आपके साथ घूमता है और चलने की दिशा ऊपर रहती है। आपकी पसंद बनी रहती है, रूट पर चलते समय भी।
+How do I see CNG mileage with a kit that was fitted later?|बाद में लगी CNG किट का माइलेज कैसे देखें?
+Open Settings, Car adapter, and turn on CNG kit fitted later. The page shows kilometres per kilogram: right now, on this trip and since the last fill-up. Some cars also need the engine size there. Log your fill-ups in kilograms in the Garage: after two full ones the readings are corrected by them.|सेटिंग्स में कार अडैप्टर खोलें और "बाद में लगी CNG किट" चालू करें। वहाँ किलोमीटर प्रति किलोग्राम दिखता है: अभी, इस ट्रिप में और पिछली बार भरवाने के बाद। कुछ कारों के लिए वहाँ इंजन का साइज़ भी लिखना होता है। गैराज में CNG किलोग्राम में लिखें: दो बार पूरा भरवाने के बाद आँकड़े उनसे ठीक किए जाते हैं।
