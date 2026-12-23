@@ -65,7 +65,6 @@ Allow them for this site in your browser settings.|ब्राउज़र क�
 Altitude|ऊँचाई
 Amount|रकम
 Amount ({})|रकम ({})
-An encrypted copy of your {}, vehicles, costs and places is stored on our server. You can delete it at any time.|आपकी {}, गाड़ियों, खर्च और जगहों की एन्क्रिप्टेड कॉपी हमारे सर्वर पर रखी जाती है। आप इसे कभी भी मिटा सकते हैं।
 Android asks you to confirm. If you don't see its window, tap Install.|Android आपसे पुष्टि माँगेगा। अगर उसकी विंडो न दिखे तो इंस्टॉल पर टैप करें।
 Android's installer didn't answer. Try again.|Android के इंस्टॉलर ने जवाब नहीं दिया। दोबारा कोशिश करें।
 Another currency, such as AED|कोई और मुद्रा, जैसे AED
@@ -275,8 +274,6 @@ Each time|हर बार
 Each time over is logged on the trip|हर बार लिमिट पार करना ट्रिप में लिखा जाता है
 Earlier|पहले
 Early start|जल्दी शुरुआत
-Easiest: Settings → Sync between phones. Start it here, then enter the code on the new phone. Or: Settings → Your data → Back up everything, send the file to the new phone, and restore it there. Backups work on Android too. Trip photos are not in the file.|सबसे आसान: सेटिंग → फ़ोनों के बीच सिंक। यहाँ शुरू करें, फिर नए फ़ोन पर कोड डालें। या: सेटिंग → आपका डेटा → सबका बैकअप लें, फ़ाइल नए फ़ोन पर भेजें और वहाँ रीस्टोर करें। बैकअप Android पर भी चलता है। ट्रिप की फ़ोटो फ़ाइल में नहीं होतीं।
-Easiest: Settings → Sync between phones. Start it here, then enter the code on the new phone. Or: Settings → Your data → Back up everything, send the file to the new phone, and restore it there. Backups work on iPhone too. Trip photos are not in the file.|सबसे आसान: सेटिंग → फ़ोनों के बीच सिंक। यहाँ शुरू करें, फिर नए फ़ोन पर कोड डालें। या: सेटिंग → आपका डेटा → सबका बैकअप लें, फ़ाइल नए फ़ोन पर भेजें और वहाँ रीस्टोर करें। बैकअप iPhone पर भी चलता है। ट्रिप की फ़ोटो फ़ाइल में नहीं होतीं।
 Edit|बदलें
 Edit document|कागज़ बदलें
 Edit expense|खर्च बदलें
@@ -318,18 +315,14 @@ Enter your engine's size below to see fuel use.|ईंधन की खपत �
 Enter your name so others know who you are.|अपना नाम लिखें ताकि दूसरे आपको पहचानें।
 Enter your name.|अपना नाम लिखें।
 Enter your password.|अपना पासवर्ड लिखें।
-Enter your sync code|अपना सिंक कोड डालें
 Erase|मिटाएँ
 Erase all data|सारा डेटा मिटाएँ
 Erase everything?|सब कुछ मिटाएँ?
 Erasing can't be undone. Make a backup first.|मिटाने के बाद वापस नहीं आ सकता। पहले बैकअप लें।
 Everyone in {} gets an alert with your location.|{} में सबको आपकी लोकेशन के साथ अलर्ट मिलेगा।
 Everything from both is kept, on all your phones.|दोनों का सब कुछ आपके सभी फ़ोन पर रहेगा।
-Everything from both is kept, on all your phones. That includes sample trips.|दोनों का सब कुछ आपके सभी फ़ोन पर रहेगा, नमूने वाली ट्रिप भी।
-Everything is encrypted on your phone with your sync code. The server can't read it, and neither can we. That also means nobody can help if you lose the code and all your phones.|सब कुछ आपके फ़ोन पर आपके सिंक कोड से एन्क्रिप्ट होता है। न सर्वर इसे पढ़ सकता है, न हम। इसका मतलब यह भी है कि कोड और सारे फ़ोन खो जाएँ तो कोई मदद नहीं कर सकता।
 Everything is erased|सब कुछ मिट गया
 Everything is kept on this phone|सब कुछ इसी फ़ोन पर है
-Everything stays on this phone and in the cloud. You need the code to start again.|सब कुछ इस फ़ोन पर और क्लाउड में रहेगा। दोबारा शुरू करने के लिए कोड चाहिए होगा।
 Exhaust cleaning|धुएँ की सफ़ाई
 Expenses|खर्च
 Explorer|खोजी
@@ -423,7 +416,6 @@ How far everyone in your groups drove|आपके ग्रुप में क
 How it looks|यह कैसा दिखे
 Hybrid drive or engine|हाइब्रिड सिस्टम या इंजन
 I have a Wi-Fi adapter|मेरे पास Wi-Fi एडाप्टर है
-I have a sync code|मेरे पास सिंक कोड है
 I need help|मुझे मदद चाहिए
 I've opened the link|मैंने लिंक खोल लिया
 Idle|रुके रहे
@@ -457,12 +449,9 @@ Join a trip or friend|ट्रिप या दोस्त से जुड़
 Join both|दोनों को मिलाएँ
 Join with a code|कोड से जुड़ें
 Joining and sharing|जुड़ना और शेयर करना
-Keep an Android phone and an iPhone the same, or have a copy ready if you lose your phone. Changes travel whenever indieTrip is open.|Android फ़ोन और iPhone को एक जैसा रखें, या फ़ोन खो जाने पर कॉपी तैयार रखें। indieTrip खुला होने पर बदलाव पहुँचते हैं।
 Keep indieTrip open with the screen on. GPS stops when the phone is locked or you use another app.|indieTrip खुला और स्क्रीन चालू रखें। फ़ोन लॉक होने या दूसरा ऐप खोलने पर GPS रुक जाता है।
 Keep screen on while recording|रिकॉर्डिंग के समय स्क्रीन चालू रखें
-Keep this code safe|यह कोड संभालकर रखें
 Keeps a low-rate GPS watch running with a notification, so trips start even when the app is closed. Uses more battery.|एक नोटिफ़िकेशन के साथ धीमा GPS चलता रहता है, ताकि ऐप बंद होने पर भी ट्रिप शुरू हो। बैटरी ज़्यादा लगती है।
-Kept on this phone and in your encrypted cloud copy|इस फ़ोन पर और आपकी एन्क्रिप्टेड क्लाउड कॉपी में
 Kept under Stats, Trip videos|आँकड़े, ट्रिप वीडियो में रखा गया
 Kilograms|किलोग्राम
 Kind|प्रकार
@@ -628,15 +617,12 @@ Nobody else has joined yet|अभी कोई और नहीं जुड़�
 Nobody else has joined your groups yet. Call or message someone.|आपके ग्रुप में अभी कोई और नहीं जुड़ा। किसी को कॉल या मैसेज करें।
 Nobody else shares totals here yet.|यहाँ अभी कोई और अपना कुल शेयर नहीं करता।
 Nobody was alerted|किसी को अलर्ट नहीं गया
-Nobody. They stay on this phone. Only live sharing sends your location, encrypted, to groups you join.|कोई नहीं। वे इसी फ़ोन पर रहती हैं। केवल लाइव शेयरिंग आपकी लोकेशन एन्क्रिप्ट करके उन ग्रुप को भेजती है जिनसे आप जुड़ते हैं।
 None|कोई नहीं
 Normal|सामान्य
 Not a favourite|पसंदीदा से हटाएँ
 Not enough driving yet.|अभी पर्याप्त ड्राइविंग नहीं हुई।
 Not in stats|आँकड़ों में नहीं
-Not included: trip photos, settings, live groups and your login.|शामिल नहीं: ट्रिप की फ़ोटो, सेटिंग, लाइव ग्रुप और आपका लॉग इन।
 Not now|अभी नहीं
-Not on an iPhone: Safari can't talk to these adapters. The Android app can. With Settings → Sync between phones, the engine data of those trips shows up here too.|iPhone पर नहीं: Safari इन एडाप्टर से बात नहीं कर सकता। Android ऐप कर सकता है। सेटिंग → फ़ोनों के बीच सिंक चालू होने पर उन ट्रिप का इंजन डेटा यहाँ भी दिखता है।
 Not set up|सेट नहीं है
 Not sharing now{}|अभी शेयर नहीं कर रहे{}
 Not synced yet|अभी सिंक नहीं हुआ
@@ -674,7 +660,6 @@ On. You hear them when they talk|चालू है। वे बोलें�
 On. You hear them while this app is open|चालू है। ऐप खुला रहने तक आप उन्हें सुनेंगे
 One decimal|एक दशमलव
 One of these trips was deleted.|इनमें से एक ट्रिप हटा दी गई है।
-Only you can read it|इसे केवल आप पढ़ सकते हैं
 Open|खोलें
 Open Live|लाइव खोलें
 Open Live on the Speedo tab and tap "I need help". Everyone in your groups gets an alert with your location. 112 is one tap away there too.|स्पीडो टैब पर लाइव खोलें और "मुझे मदद चाहिए" पर टैप करें। आपके ग्रुप में सबको आपकी लोकेशन के साथ अलर्ट मिलेगा। 112 भी वहीं एक टैप पर है।
@@ -804,8 +789,6 @@ Select trips|ट्रिप चुनें
 Send alert|अलर्ट भेजें
 Send invite|न्योता भेजें
 Send the app to a friend|ऐप किसी दोस्त को भेजें
-Send the code|कोड भेजें
-Send the code to my other phone|कोड मेरे दूसरे फ़ोन पर भेजें
 Send the email again|ईमेल दोबारा भेजें
 Send the link|लिंक भेजें
 Send the link to a friend|लिंक किसी दोस्त को भेजें
@@ -894,8 +877,6 @@ Start a group trip|ग्रुप ट्रिप शुरू करें
 Start above|इस स्पीड से ऊपर शुरू करें
 Start above: {} {}|इससे ऊपर शुरू करें: {} {}
 Start or stop talking|बोलना शुरू या बंद करें
-Start sync|सिंक शुरू करें
-Start sync?|सिंक शुरू करें?
 Start trip|ट्रिप शुरू करें
 Starts after about 15 s above the speed you pick, while indieTrip is open|indieTrip खुला हो तो आपकी चुनी स्पीड से ऊपर लगभग 15 सेकंड बाद शुरू होती है
 Starts by itself above {}|{} से ऊपर अपने-आप शुरू
@@ -908,10 +889,8 @@ Step|कदम
 Stop|रोकें
 Stop & save|रोकें और सेव करें
 Stop after|इतनी देर बाद रोकें
-Stop on this phone|इस फ़ोन पर बंद करें
 Stop selecting|चुनना बंद करें
 Stop sharing|शेयर करना बंद करें
-Stop syncing here?|यहाँ सिंक बंद करें?
 Stop the car first.|पहले गाड़ी रोकें।
 Stop the sample car|नमूना कार बंद करें
 Stop the trip first, then change the icon|पहले ट्रिप रोकें, फिर आइकन बदलें
@@ -923,14 +902,8 @@ Streak now|अभी का सिलसिला
 Style|स्टाइल
 Such as 1.2. Only cars without an air flow meter need it, to work out the fuel use.|जैसे 1.2। केवल उन गाड़ियों के लिए चाहिए जिनमें एयर फ़्लो मीटर नहीं है, ताकि ईंधन की खपत निकले।
 Sudden|अचानक
-Sync between phones|फ़ोनों के बीच सिंक
-Sync code|सिंक कोड
-Sync is on|सिंक चालू है
-Sync is turned off here, but the cloud copy and your other phones keep everything.|यहाँ सिंक बंद हो जाएगा, पर क्लाउड कॉपी और आपके दूसरे फ़ोन में सब रहेगा।
-Sync is turned off here.|यहाँ सिंक बंद हो जाएगा।
 Sync now|अभी सिंक करें
 Sync stops on all your phones. What is on the phones stays there.|आपके सभी फ़ोन पर सिंक बंद हो जाएगा। फ़ोन में जो है वह रहेगा।
-Sync this phone|इस फ़ोन को सिंक करें
 Syncing {} of {}…|{} / {} सिंक हो रहा है…
 Tag|टैग
 Tag it as|यह टैग लगाएँ
@@ -959,7 +932,6 @@ That file isn't an Android app (APK).|वह फ़ाइल Android ऐप (APK
 That file isn't an indieTrip backup|वह फ़ाइल indieTrip का बैकअप नहीं है
 That file isn't an indieTrip backup.|वह फ़ाइल indieTrip का बैकअप नहीं है।
 That formula doesn't work. Try (A*256+B)/4|यह फ़ॉर्मूला नहीं चलता। (A*256+B)/4 आज़माएँ
-That isn't a sync code. It has 16 letters and numbers and starts with S.|यह सिंक कोड नहीं है। उसमें 16 अक्षर और अंक होते हैं और वह S से शुरू होता है।
 That's enough for now. The rest follows the next time the app starts.|अभी इतना ही। बाकी अगली बार ऐप खुलने पर।
 The adapter stopped answering.|एडाप्टर ने जवाब देना बंद कर दिया।
 The address isn't confirmed yet. Open the link in the email first.|ईमेल की पुष्टि अभी नहीं हुई। पहले ईमेल में दिया लिंक खोलें।
@@ -968,9 +940,7 @@ The backup has {}. It replaces the {} on this phone.{}|बैकअप में
 The car adapter doesn't connect|कार एडाप्टर नहीं जुड़ रहा
 The car didn't answer. Try again.|गाड़ी ने जवाब नहीं दिया। दोबारा कोशिश करें।
 The car refused. Turn the engine off, leave the ignition on, and try again.|गाड़ी ने मना कर दिया। इंजन बंद करें, इग्निशन चालू रखें और दोबारा कोशिश करें।
-The cloud copy has {}. This phone has {}.|क्लाउड कॉपी में {} हैं। इस फ़ोन में {} हैं।
 The cloud copy is deleted|क्लाउड कॉपी हटा दी गई
-The cloud copy was deleted, so sync is off. Everything is still on this phone.|क्लाउड कॉपी हटा दी गई, इसलिए सिंक बंद है। इस फ़ोन पर सब कुछ मौजूद है।
 The command has to start with 01, 21 or 22, such as 015C or 221E1C.|कमांड 01, 21 या 22 से शुरू होना चाहिए, जैसे 015C या 221E1C।
 The connection to the adapter was lost.|एडाप्टर से कनेक्शन टूट गया।
 The coolant is at {} °C. Stop somewhere safe and let the engine cool down.|कूलेंट {} °C पर है। किसी सुरक्षित जगह रुकें और इंजन ठंडा होने दें।
@@ -1032,7 +1002,6 @@ This month|इस महीने
 This needs iOS 16.4 or later.|इसके लिए iOS 16.4 या नया चाहिए।
 This phone could not save. Free up some storage, then back up your data.|इस फ़ोन में सेव नहीं हो सका। थोड़ी जगह खाली करें, फिर डेटा का बैकअप लें।
 This phone has no Bluetooth.|इस फ़ोन में ब्लूटूथ नहीं है।
-This replaces your current data with example trips, fuel logs and reminders.|आपके मौजूदा डेटा की जगह नमूना ट्रिप, ईंधन और रिमाइंडर आ जाएँगे।
 This trip|यह ट्रिप
 This trip was deleted.|यह ट्रिप हटा दी गई।
 This turns the warning light off but repairs nothing. If the fault is still there, the light comes back. The car also forgets its own emission checks, so an emission test may have to wait for some days of driving. Best done with the ignition on and the engine off.|इससे चेतावनी लाइट बंद होती है, मरम्मत नहीं होती। खराबी रही तो लाइट फिर जलेगी। गाड़ी अपनी प्रदूषण जाँच भी भूल जाती है, इसलिए PUC के लिए कुछ दिन चलाना पड़ सकता है। इग्निशन चालू और इंजन बंद रखकर करना सबसे अच्छा है।
@@ -1098,9 +1067,7 @@ Trips don't start by themselves|ट्रिप अपने-आप शुरू
 Trips refreshed|ट्रिप ताज़ा हो गईं
 Trips start by hand|ट्रिप हाथ से शुरू होती हैं
 Trips with pauses may show slightly more distance than before.|जिन ट्रिप में विराम था उनकी दूरी थोड़ी ज़्यादा दिख सकती है।
-Trips, vehicles and costs on this phone are replaced by the cloud's. Settings stay.|इस फ़ोन की ट्रिप, गाड़ियाँ और खर्च की जगह क्लाउड वाले आ जाएँगे। सेटिंग वही रहेंगी।
 Trips, vehicles, costs and places on all your phones|आपके सभी फ़ोन पर ट्रिप, गाड़ियाँ, खर्च और जगहें
-Trips, vehicles, fuel, expenses, places and reminders will be deleted from this phone. Make a backup first if you want to keep them.|इस फ़ोन से ट्रिप, गाड़ियाँ, ईंधन, खर्च, जगहें और रिमाइंडर मिट जाएँगे। रखना हो तो पहले बैकअप लें।
 Truck|ट्रक
 Try again|दोबारा कोशिश करें
 Try it with a sample car|नमूना कार से आज़माएँ
@@ -1114,7 +1081,6 @@ Turn on place names|जगहों के नाम चालू करें
 Turn on to share yours and see theirs|अपना शेयर करने और उनका देखने के लिए चालू करें
 Turn the ignition on and plug the adapter in firmly. Close other car apps, because an adapter talks to one app at a time. If it still fails, remove it under Settings → Car adapter, also in the phone's Bluetooth settings, and find it again. Some very cheap adapters don't work with every car.|इग्निशन चालू करें और एडाप्टर कसकर लगाएँ। दूसरे कार ऐप बंद करें, क्योंकि एडाप्टर एक बार में एक ही ऐप से बात करता है। फिर भी न चले तो सेटिंग → कार एडाप्टर में और फ़ोन की ब्लूटूथ सेटिंग में इसे हटाएँ और दोबारा ढूँढें। कुछ बहुत सस्ते एडाप्टर हर गाड़ी पर नहीं चलते।
 Turn the phone sideways on the Speedo tab for a full-screen dashboard. The button at the top opens it too|पूरी स्क्रीन के डैशबोर्ड के लिए स्पीडो टैब पर फ़ोन को आड़ा करें। ऊपर वाला बटन भी इसे खोलता है
-Turn the phone sideways on the Speedo tab, or tap the phone symbol at the top. If nothing turns, switch off the portrait lock in the Control Centre, or use the button. Settings, Speedometer turns this off.|स्पीडो टैब पर फ़ोन को आड़ा करें या ऊपर फ़ोन के निशान पर टैप करें। न घूमे तो कंट्रोल सेंटर में पोर्ट्रेट लॉक बंद करें या बटन इस्तेमाल करें। इसे सेटिंग, स्पीडोमीटर में बंद कर सकते हैं।
 Turns|मोड़
 Two|दो
 Type|प्रकार
@@ -1139,7 +1105,6 @@ Update to {}?|{} पर अपडेट करें?
 Use|इस्तेमाल करें
 Use another account|दूसरा खाता इस्तेमाल करें
 Use it like an app|इसे ऐप की तरह इस्तेमाल करें
-Use the cloud's|क्लाउड वाला लें
 Use where I am now|मेरी अभी की जगह लें
 Used once|एक बार इस्तेमाल
 Used {} times|{} बार इस्तेमाल
@@ -1202,36 +1167,28 @@ Worked out from GPS speed, so short jolts don't show. Sudden: pulls / brakings o
 Worked out from GPS speed, so short jolts don't show. Sudden: pulls / hard braking of more than 11 km/h in a second.|GPS की स्पीड से निकाला गया, इसलिए छोटे झटके नहीं दिखते। अचानक: एक सेकंड में 11 km/h से ज़्यादा की तेज़ी / ब्रेक।
 Workshop|वर्कशॉप
 Workshops|वर्कशॉप
-Write it down somewhere. Anyone who has it can read and change your trips. On the other phone, choose "I have a sync code" on this page.|इसे कहीं लिख लें। जिसके पास यह होगा वह आपकी ट्रिप पढ़ और बदल सकता है। दूसरे फ़ोन पर इसी पेज पर "मेरे पास सिंक कोड है" चुनें।
 Write it like 192.168.0.10:35000|ऐसे लिखें: 192.168.0.10:35000
 Year|साल
 You|आप
 You can listen. To talk, allow the microphone for this site.|आप सुन सकते हैं। बोलने के लिए इस साइट को माइक्रोफ़ोन की अनुमति दें।
 You didn't stop on the way.|आप रास्ते में नहीं रुके।
-You find it on your other phone under Settings → Sync between phones.|यह आपके दूसरे फ़ोन पर सेटिंग → फ़ोनों के बीच सिंक में मिलेगा।
 You need an adapter of the "ELM327" kind, with Bluetooth or Wi-Fi. Plug it in and turn the ignition on.|आपको ब्लूटूथ या Wi-Fi वाला "ELM327" एडाप्टर चाहिए। उसे लगाएँ और इग्निशन चालू करें।
 You share your totals|आप अपना कुल शेयर करते हैं
-You stop sharing your location and get no notifications. Trips and groups stay on this phone, but you need to log in to see them.|आपकी लोकेशन शेयर होना बंद होगी और नोटिफ़िकेशन नहीं आएँगे। ट्रिप और ग्रुप इस फ़ोन पर रहेंगे, पर देखने के लिए लॉग इन करना होगा।
 You stopped at {} at {}|आप {} पर {} बजे रुके
 You're not visible yet. After adding each other, both choose when to share.|आप अभी दिखाई नहीं दे रहे। एक-दूसरे को जोड़ने के बाद दोनों चुनते हैं कि कब शेयर करना है।
-Your account holds only your name and email. Trips stay on this phone. You need the internet for this once, and stay logged in after that.|आपके खाते में केवल नाम और ईमेल है। ट्रिप इसी फ़ोन पर रहती हैं। इसके लिए एक बार इंटरनेट चाहिए, फिर आप लॉग इन रहते हैं।
 Your data|आपका डेटा
 Your driving at a glance|आपकी ड्राइविंग एक नज़र में
 Your fastest moments will show up here.|आपके सबसे तेज़ पल यहाँ दिखेंगे।
 Your home screen may take a few seconds to show it. Some phones ask you to place the icon again.|होम स्क्रीन पर दिखने में कुछ सेकंड लग सकते हैं। कुछ फ़ोन में आइकन दोबारा रखना पड़ता है।
-Your invite is waiting: log in to join.|आपका न्योता इंतज़ार में है: जुड़ने के लिए लॉग इन करें।
 Your location wasn't known, so it isn't in the alert.|आपकी लोकेशन पता नहीं थी, इसलिए वह अलर्ट में नहीं है।
 Your login has ended. Log in again.|आपका लॉग इन खत्म हो गया। दोबारा लॉग इन करें।
-Your login is deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.|आपका लॉग इन हमेशा के लिए हट जाएगा। ट्रिप और ग्रुप इस फ़ोन पर रहेंगे। उन्हें भी हटाना हो तो पहले "सारा डेटा मिटाएँ" और अपने ग्रुप छोड़ें।
 Your name|आपका नाम
 Your name, as others see it|आपका नाम, जैसा दूसरे देखते हैं
 Your own names for places|जगहों के आपके अपने नाम
 Your route drawn from start to end, 15 seconds|शुरू से अंत तक बनता आपका रास्ता, 15 सेकंड
 Your speedometer around the fastest point, 13 seconds|सबसे तेज़ पल पर आपका स्पीडोमीटर, 13 सेकंड
-Your sync code|आपका सिंक कोड
 Your tags|आपके टैग
 Your trips and settings are kept.|आपकी ट्रिप और सेटिंग बनी रहेंगी।
-Your trips are on all your phones|आपकी ट्रिप आपके सभी फ़ोन पर हैं
 Your trips can be deleted by Safari|Safari आपकी ट्रिप मिटा सकता है
 Your trips stay on this phone|आपकी ट्रिप इसी फ़ोन पर रहती हैं
 a deleted place|हटाई गई जगह
@@ -1252,8 +1209,6 @@ indieTrip has to be open with the screen on. iPhones stop GPS for web apps as so
 indieTrip is recording|indieTrip रिकॉर्ड कर रहा है
 indieTrip is up to date|indieTrip ताज़ा है
 indieTrip is up to date ({})|indieTrip ताज़ा है ({})
-indieTrip needs GPS for the speedometer and to record trips. Your location stays on this phone unless you share it live.|स्पीडोमीटर और ट्रिप रिकॉर्ड करने के लिए indieTrip को GPS चाहिए। लाइव शेयर न करें तो लोकेशन इसी फ़ोन पर रहती है।
-indieTrip needs your location for the speedometer and to record trips. It stays on this phone unless you share it live.|स्पीडोमीटर और ट्रिप रिकॉर्ड करने के लिए indieTrip को आपकी लोकेशन चाहिए। लाइव शेयर न करें तो वह इसी फ़ोन पर रहती है।
 indieTrip noticed you're moving and is recording.|indieTrip ने देखा कि आप चल रहे हैं और रिकॉर्डिंग शुरू कर दी।
 indieTrip only reads. It never changes anything in the car, except when you choose to clear its fault codes. It doesn't read the car's identification number.|indieTrip केवल पढ़ता है। वह गाड़ी में कुछ नहीं बदलता, सिवाय जब आप फ़ॉल्ट कोड मिटाना चुनें। वह गाड़ी का पहचान नंबर नहीं पढ़ता।
 indieTrip updated|indieTrip अपडेट हो गया
@@ -1447,7 +1402,53 @@ Top of the scale (mph)|स्केल का अधिकतम (mph)
 {} Petrol|{} पेट्रोल
 {} Diesel|{} डीज़ल
 {} Electric|{} बिजली
-Turn the phone sideways on the Speedo tab, or tap the phone symbol at the top. Settings, Speedometer turns this off.|स्पीडो टैब पर फ़ोन को आड़ा करें, या ऊपर फ़ोन के निशान पर टैप करें। इसे सेटिंग, स्पीडोमीटर में बंद कर सकते हैं।
 With a car adapter it shows the car's own level, if the car reports it. Otherwise it works it out from the tank size, your last full fill-up, your usual mileage and the distance since then, and puts a ~ in front. Set the tank size in the Garage and log two full fill-ups first.|कार एडाप्टर हो और कार बताए, तो कार का अपना लेवल दिखता है। नहीं तो यह टंकी का साइज़, पिछली बार फ़ुल टंकी, आपका आम माइलेज और उसके बाद की दूरी से हिसाब लगाता है और आगे ~ लगाता है। पहले गैराज में टंकी का साइज़ डालें और दो बार फ़ुल टंकी लिखें।
 Where are the turn signal and headlight lamps?|इंडिकेटर और हेडलाइट की बत्तियाँ कहाँ हैं?
 A standard OBD-II plug doesn't report them, so the dashboard only shows lamps it has real data for.|आम OBD-II प्लग इनकी जानकारी नहीं देता, इसलिए डैशबोर्ड सिर्फ़ वही बत्तियाँ दिखाता है जिनका असली डेटा मिलता है।
+Cloud sync|क्लाउड सिंक
+Your account|आपका खाता
+Your trips are saved in your account|आपकी ट्रिप आपके खाते में सेव हैं
+Kept on this phone and in your account|इस फ़ोन पर और आपके खाते में
+Getting ready…|तैयार हो रहा है…
+Getting your trips from your account…|आपके खाते से ट्रिप आ रही हैं…
+Saving to your account…|आपके खाते में सेव हो रहा है…
+Turn on cloud sync|क्लाउड सिंक चालू करें
+Turn off on this phone|इस फ़ोन पर बंद करें
+Turn off cloud sync here?|यहाँ क्लाउड सिंक बंद करें?
+Everything stays on this phone and in your account. New trips are only kept on this phone.|सब कुछ इस फ़ोन पर और आपके खाते में रहेगा। नई ट्रिप केवल इसी फ़ोन पर रहेंगी।
+Cloud sync is off on this phone. New trips are only kept here.|इस फ़ोन पर क्लाउड सिंक बंद है। नई ट्रिप केवल यहीं रहती हैं।
+The cloud copy was deleted. New trips are only kept on your phones.|क्लाउड कॉपी हटा दी गई। नई ट्रिप केवल आपके फ़ोन पर रहती हैं।
+The cloud copy was deleted. Everything is still on this phone.|क्लाउड कॉपी हटा दी गई। इस फ़ोन पर सब कुछ मौजूद है।
+Cloud sync isn't switched on on the server yet. Everything is safe on this phone.|सर्वर पर क्लाउड सिंक अभी चालू नहीं है। इस फ़ोन पर सब कुछ सुरक्षित है।
+Your account has {}. This phone has {}.|आपके खाते में {} हैं। इस फ़ोन में {} हैं।
+Use the account's|खाते वाला लें
+Trips, vehicles and costs on this phone are replaced by the account's. Settings stay.|इस फ़ोन की ट्रिप, गाड़ियाँ और खर्च की जगह खाते वाले आ जाएँगे। सेटिंग वही रहेंगी।
+The same on every phone|हर फ़ोन पर एक जैसा
+Log in with this account on another phone, Android or iPhone, and your trips, vehicles, fuel, costs and places are there. Changes travel whenever indieTrip is open.|किसी दूसरे फ़ोन (Android या iPhone) पर इसी खाते से लॉग इन करें और आपकी ट्रिप, गाड़ियाँ, ईंधन, खर्च और जगहें वहाँ मिल जाएँगी। indieTrip खुला होने पर बदलाव पहुँचते रहते हैं।
+How it is kept|यह कैसे रखा जाता है
+Your trips are encrypted before they leave the phone. The key is kept with your account, so logging in is all you need.|फ़ोन से निकलने से पहले आपकी ट्रिप एन्क्रिप्ट होती हैं। चाबी आपके खाते के साथ रहती है, इसलिए बस लॉग इन करना काफ़ी है।
+Not included: trip photos and videos, settings and live groups. They stay on this phone.|शामिल नहीं: ट्रिप की फ़ोटो और वीडियो, सेटिंग और लाइव ग्रुप। वे इसी फ़ोन पर रहते हैं।
+Cloud sync is turned off here; the cloud copy stays as it is.|यहाँ क्लाउड सिंक बंद हो जाएगा; क्लाउड कॉपी वैसी ही रहेगी।
+Cloud sync is turned off here, but the cloud copy and your other phones keep everything.|यहाँ क्लाउड सिंक बंद हो जाएगा, पर क्लाउड कॉपी और आपके दूसरे फ़ोन में सब रहेगा।
+Cloud sync is turned off here.|यहाँ क्लाउड सिंक बंद हो जाएगा।
+Trips, vehicles, fuel, expenses, places and reminders will be deleted from this phone. Make a backup first if you want to keep them.{}|इस फ़ोन से ट्रिप, गाड़ियाँ, ईंधन, खर्च, जगहें और रिमाइंडर मिट जाएँगे। रखना हो तो पहले बैकअप लें।{}
+This replaces your current data with example trips, fuel logs and reminders.{}|आपके मौजूदा डेटा की जगह नमूना ट्रिप, ईंधन और रिमाइंडर आ जाएँगे।{}
+You stop sharing your location and get no notifications. Your trips stay in your account and come back when you log in.|आपकी लोकेशन शेयर होना बंद होगी और नोटिफ़िकेशन नहीं आएँगे। आपकी ट्रिप आपके खाते में रहेंगी और लॉग इन करने पर वापस आ जाएँगी।
+Your login and the cloud copy of your trips are deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.|आपका लॉग इन और ट्रिप की क्लाउड कॉपी हमेशा के लिए हट जाएँगे। ट्रिप और ग्रुप इस फ़ोन पर रहेंगे। उन्हें भी हटाना हो तो पहले "सारा डेटा मिटाएँ" इस्तेमाल करें और ग्रुप छोड़ें।
+Your trips are saved in your account and come back when you log in on another phone. You need the internet for this once, and stay logged in after that.|आपकी ट्रिप आपके खाते में सेव होती हैं और दूसरे फ़ोन पर लॉग इन करने पर वापस आ जाती हैं। इसके लिए एक बार इंटरनेट चाहिए, फिर आप लॉग इन रहते हैं।
+Your invite is waiting: log in to join. {}|आपका न्योता इंतज़ार में है: जुड़ने के लिए लॉग इन करें। {}
+This phone's storage is full. Free some space and log in again.|इस फ़ोन की स्टोरेज भर गई है। थोड़ी जगह खाली करें और दोबारा लॉग इन करें।
+Only someone with your login. Your trips are on your phones and, encrypted, in your account. Live sharing sends your location, encrypted, to groups you join.|केवल वही जिसके पास आपका लॉग इन है। आपकी ट्रिप आपके फ़ोन पर और एन्क्रिप्ट होकर आपके खाते में हैं। लाइव शेयरिंग आपकी लोकेशन एन्क्रिप्ट करके उन ग्रुप को भेजती है जिनसे आप जुड़ते हैं।
+Log in with the same account on the new phone: your trips come along by themselves. Without a connection: Settings → Your data → Back up everything, send the file to the new phone, and restore it there. Backups work on {} too. Trip photos are not in the file.|नए फ़ोन पर उसी खाते से लॉग इन करें: आपकी ट्रिप अपने आप आ जाती हैं। बिना कनेक्शन: सेटिंग → आपका डेटा → सब कुछ बैकअप करें, फ़ाइल नए फ़ोन पर भेजें और वहाँ रीस्टोर करें। बैकअप {} पर भी चलता है। ट्रिप की फ़ोटो फ़ाइल में नहीं होतीं।
+Not on an iPhone: Safari can't talk to these adapters. The Android app can. With cloud sync, the engine data of those trips shows up here too.|iPhone पर नहीं: Safari इन एडाप्टर से बात नहीं कर सकता। Android ऐप कर सकता है। क्लाउड सिंक से उन ट्रिप का इंजन डेटा यहाँ भी दिखता है।
+indieTrip needs GPS for the speedometer and to record trips. Your trips are saved in your account. Others only see where you are when you share it live.|स्पीडोमीटर और ट्रिप रिकॉर्ड करने के लिए indieTrip को GPS चाहिए। आपकी ट्रिप आपके खाते में सेव होती हैं। दूसरे आपकी जगह तभी देखते हैं जब आप उसे लाइव शेयर करें।
+indieTrip needs your location for the speedometer and to record trips. Your trips are saved in your account. Others only see where you are when you share it live.|स्पीडोमीटर और ट्रिप रिकॉर्ड करने के लिए indieTrip को आपकी लोकेशन चाहिए। आपकी ट्रिप आपके खाते में सेव होती हैं। दूसरे आपकी जगह तभी देखते हैं जब आप उसे लाइव शेयर करें।
+Change the dashboard|डैशबोर्ड बदलें
+Map and wave|मैप और लहर
+Two dials|दो डायल
+Avg, last 2 minutes|औसत, पिछले 2 मिनट
+Engine, last 2 minutes|इंजन, पिछले 2 मिनट
+Range ~{}|~{} और चलेगी
+Turn the phone sideways on the Speedo tab, or tap the phone symbol at the top. If nothing turns, switch off the portrait lock in the Control Centre, or use the button. The button in the top left corner changes between the map and two dials. Settings, Speedometer turns this off.|स्पीडो टैब पर फ़ोन को आड़ा करें या ऊपर फ़ोन के निशान पर टैप करें। न घूमे तो कंट्रोल सेंटर में पोर्ट्रेट लॉक बंद करें या बटन इस्तेमाल करें। ऊपर बाएँ कोने का बटन मैप और दो डायल के बीच बदलता है। इसे सेटिंग, स्पीडोमीटर में बंद कर सकते हैं।
+Turn the phone sideways on the Speedo tab, or tap the phone symbol at the top. The button in the top left corner changes between the map and two dials. Settings, Speedometer turns this off.|स्पीडो टैब पर फ़ोन को आड़ा करें, या ऊपर फ़ोन के निशान पर टैप करें। ऊपर बाएँ कोने का बटन मैप और दो डायल के बीच बदलता है। इसे सेटिंग, स्पीडोमीटर में बंद कर सकते हैं।
+Turn off|बंद करें

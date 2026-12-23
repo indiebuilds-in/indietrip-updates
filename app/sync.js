@@ -54,6 +54,7 @@ function put(d, kind, i, o) {
 const both = (kind, mine, theirs, prefer) => kind === 'vehicle' ? { ...prefer, odometerKm: Math.max(mine.odometerKm, theirs.odometerKm) } : kind === 'names' ? { l: [...new Set([...theirs.l, ...mine.l])] } : prefer
 
 export class Gone extends Error {}
+class Stopped extends Error {}
 export class Sync {
   /** `change(fn)` changes the app's data and gives true once it is stored: noting it any earlier could make something lost look deleted. `load`/`save` keep {code, base, at, mode}. */
   constructor({ url, load, save, data, change, on = () => {}, removed = () => {}, fetch: f = (...a) => fetch(...a), now = () => Date.now() }) {
@@ -97,20 +98,20 @@ export class Sync {
   }
   async drop(l) { for (const c of l) if (c.v) for (let a = 0; a < c.n; a += 500) await this.patch(c.v, Object.fromEntries(Array.from({ length: Math.min(500, c.n - a) }, (_, j) => ['c' + String(a + j).padStart(15, '0'), null]))) }
   /** Deletes the copy on the server, for every phone. The list goes first, so nobody sees half of it. */
-  async erase() { const code = this.code, l = await this.list(code), { list } = await this.keys(code); if (l.size) await this.patch(list, Object.fromEntries([...l.keys()].map(k => [k, null]))); this.stop(); await this.drop([...l.values()]) }
+  async erase(code = this.code) { const l = await this.list(code), { list } = await this.keys(code); if (l.size) await this.patch(list, Object.fromEntries([...l.keys()].map(k => [k, null]))); this.stop(); await this.drop([...l.values()]) }
 
   /** One round. Calls that come while it runs lead to one more round. */
   run() {
     if (!this.state) return Promise.resolve(); if (this.busy) { this.again = true; return this.busy }
     return this.busy = (async () => {
       try { let n = 0; do { this.again = false; this.done = this.total = 0; this.on(); if (await this.round()) this.again = true } while (this.again && this.state && ++n < 5); this.problem = null }
-      catch (e) { if (e instanceof Gone) { this.state = null; this.save(); this.problem = 'The cloud copy was deleted, so sync is off. Everything is still on this phone.' } else if (this.state) this.problem = 'No connection. Sync tries again later.' }
+      catch (e) { if (e instanceof Gone) { this.state = null; this.save(); this.problem = 'The cloud copy was deleted. Everything is still on this phone.' } else if (!(e instanceof Stopped) && this.state) this.problem = 'No connection. Sync tries again later.' }
       finally { this.busy = null; this.done = this.total = 0; this.on() }
       if (this.again && this.state && !this.problem) return this.run()          // another code was entered meanwhile
     })()
   }
   async round() {
-    const st = this.state, { list } = await this.keys(st.code), cloud = await this.list(st.code), here = new Map(), replace = st.mode === 'replace', key = async (k, i) => sha(`${list}:${k}:${i}`), live = () => { if (this.state !== st) throw Error('stopped') }
+    const st = this.state, { list } = await this.keys(st.code), cloud = await this.list(st.code), here = new Map(), replace = st.mode === 'replace', key = async (k, i) => sha(`${list}:${k}:${i}`), live = () => { if (this.state !== st) throw new Stopped() }
     if (!cloud.size && Object.keys(st.base).length) throw new Gone()
     for (const [k, i, o] of things(this.data())) here.set(await key(k, i), { k, i, o, h: await sum(k, o) })
     const down = [], up = []; let more = false
@@ -130,7 +131,7 @@ export class Sync {
     const take = async (x, o, r, h) => {
       const now = find(this.data(), x.k, x.i), is = now ? await sum(x.k, now) : null; live()
       if (is !== (x.l?.h ?? null) || find(this.data(), x.k, x.i) !== now && x.k !== 'names') { more = true; return }
-      if (await this.change(d => put(d, x.k, x.i, o)) === false) throw Error('not stored'); live(); if (!o && now?.photos?.length) this.removed(now.photos); if (r) st.base[x.id] = { k: x.k, i: x.i, r, h }
+      if (await this.change(d => { live(); put(d, x.k, x.i, o) }) === false) throw Error('not stored'); live(); if (!o && now?.photos?.length) this.removed(now.photos); if (r) st.base[x.id] = { k: x.k, i: x.i, r, h }
     }
     const away = down.filter(x => x.away), each = async (l, n, fn) => { const q = [...l]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) { await fn(q.shift()); step() } })) }
     try {

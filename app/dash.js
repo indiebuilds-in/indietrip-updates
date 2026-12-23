@@ -2,22 +2,24 @@
 import { T } from './lang.js'
 import { U, activeVehicle, haversine } from './core.js'
 import * as I from './insights.js'
-import { colors, drawFace, lineChart, ratioOf } from './gauge.js'
+import { colors, drawFace, gaugeMax, lineChart, prepare, ratioOf } from './gauge.js'
+import { INK, drawNight, places, Wave } from './mapdash.js'
 import { LAMPS, LOW, lampsOn, speedoStat, statNames, tankOf } from './cluster.js'
 import { btn, confirmBox, count, data, films, fitButton, gpsState, h, head, icon, iconBtn, makeMap, open, rec, runKm, saveTrip, seg, set, shareFile, sheet, startTrip, stat, tab, toggle, turnOff, zoneRuns } from './app.js'
 import { menu, page, put } from './pages.js'
 
 const odo = v => v ? v.odometerKm + runKm(v.id) : 0
 const nowOf = () => ({ distance: rec.distance, elapsed: rec.elapsed(), moving: rec.moving, max: rec.max, alt: rec.live.alt, alerts: rec.viol.length, climb: rec.gain, heading: rec.live.heading, g: rec.live.g })
-export function numbers(ids) {
-  const v = activeVehicle(data), r = nowOf(), c = colors()
+export function numbers(ids, ink) {
+  const v = activeVehicle(data), r = nowOf(), c = ink ? { red: ink.red, amber: ink.amber } : colors()
   return ids.map(k => speedoStat(k, r, data, v, odo(v))).filter(Boolean).map(([l, x, u, col]) => stat(l, x, u, col && c[col]))
 }
 
 // ------------------------------------------------------------------ the dashboard
 // auto: it comes when the phone is turned. on: opened with the button. off: closed until the phone is upright or another tab is opened.
 let mode = 'auto', box = null, parts = null, clock = 0
-const hide = () => { box?.remove(); box = parts = null; clearInterval(clock); document.body.style.overflow = '' }
+const wave = new Wave()
+const hide = () => { parts?.drop?.(); box?.remove(); box = parts = null; clearInterval(clock); document.body.style.overflow = '' }
 const sideways = () => innerWidth > innerHeight && innerHeight < 560 && (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches)
 /** Fits a face into the space there is. */
 function dial(cv, style) { const w = cv.parentNode.clientWidth, H = cv.parentNode.clientHeight, r = ratioOf(style); cv.style.width = Math.floor(Math.min(w, H * r)) + 'px'; return cv }
@@ -29,17 +31,56 @@ export function dashSync(leaving) {
   if (!box) { box = h('section.full', { id: 'dash', 'aria-label': 'Dashboard' }); document.body.append(box); document.body.style.overflow = 'hidden'; clearInterval(clock); clock = setInterval(dashPaint, 1000) }
   box.classList.toggle('turned', innerHeight > innerWidth); dashPaint()
 }
+const tankSays = (tank, v, s) => tank ? `~${tank.percent}% · ~${Math.round(U.distVal(tank.km * 1000, s))} ${U.distUnit(s)}` : v?.tankL || v?.tankKg ? 'Fill up once to see it' : 'Tank size not set'
+const shut = () => iconBtn('x', 'Close the dashboard', () => { mode = sideways() ? 'off' : 'auto'; hide() })
+const change = () => { const b = iconBtn(data.settings.dashStyle === 'map' ? 'speedo' : 'way', 'Change the dashboard', () => set({ dashStyle: data.settings.dashStyle === 'map' ? 'dials' : 'map' })); b.classList.add('other'); return b }
+const action = () => { if (parts.was !== rec.status) { parts.was = rec.status; parts.act.replaceChildren(rec.status === 'idle' ? btn('Start trip', startTrip, 'main') : rec.status === 'paused' ? btn('Resume', () => rec.resume(), 'main') : btn('Stop & save', saveTrip, 'stop')) } }
+
+/** The night dashboard: speed, the way so far on a map, and the last two minutes. */
+function night() {
+  const s = data.settings, v = activeVehicle(data), on = gpsState() === 'ok', at = rec.live, k = at.kmh, now = Date.now(), tank = tankOf(data, v, odo(v)), lit = lampsOn(data, v, odo(v), { over: rec.over, gps: gpsState(), recording: rec.status === 'recording' })
+  box.classList.add('night')
+  if (!parts) {
+    parts = { style: 'map', map: h('div.dmap'), art: h('canvas', { role: 'img' }), tops: h('div.tops'), lamps: h('div.lit'), clock: h('b.num'), way: h('b.num'), act: h('div'), was: null }
+    box.replaceChildren(h('div.stage', {}, parts.map, parts.art, parts.tops, parts.lamps, h('span.osm', { translate: 'no' }, '© OpenStreetMap contributors'), h('div.foot', {}, parts.clock, parts.act, parts.way), change(), shut()))
+    parts.map.style.display = 'none'; parts.drop = () => { parts.L?.remove(); parts.L = null }
+    if (rec.status !== 'idle') wave.fill(rec.points, now)
+  }
+  const w = parts.art.clientWidth, H = parts.art.clientHeight, p = prepare(parts.art); if (!p) return
+  const last = rec.points.length ? null : data.trips.find(t => t.points.length)?.points.at(-1), here = at.lat != null ? at : rec.points.at(-1) ?? last
+  if (parts.size !== w + 'x' + H) { parts.size = w + 'x' + H; const [x, y, mw, mh] = places(w, H).map; Object.assign(parts.map.style, { left: x + 'px', top: y + 'px', width: mw + 'px', height: mh + 'px' }); parts.L?.invalidateSize({ pan: false }) }
+  if (here) {
+    if (!parts.L) {
+      parts.map.style.display = ''; const m = parts.L = makeMap(parts.map); parts.map.classList.add('night'); m.attributionControl.remove(); for (const x of ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard']) m[x]?.disable()
+      m.setView([here.lat, here.lng], 16, { animate: false }); parts.lines = [[15, .22], [5, 1]].map(([weight, opacity]) => L.polyline([], { color: '#35d8ff', weight, opacity, interactive: false }).addTo(m))
+      parts.arrow = L.marker([here.lat, here.lng], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'arrow', iconSize: [40, 40], html: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#35d8ff" opacity=".22"/><path d="M20 7l9 24-9-5-9 5z" fill="#fff" stroke="#0b63c9" stroke-width="2" stroke-linejoin="round"/></svg>' }) }).addTo(m)
+    }
+    const step = Math.max(1, Math.ceil(rec.points.length / 1500)), line = rec.points.filter((_, i) => i % step === 0).map(q => [q.lat, q.lng]); if (line.length) line.push([here.lat, here.lng])
+    parts.lines.forEach(q => q.setLatLngs(line)); parts.arrow.setLatLng([here.lat, here.lng]); parts.arrow.setOpacity(last && at.lat == null ? 0 : 1); const g = parts.arrow.getElement()?.firstChild; if (g) g.style.transform = `rotate(${at.heading ?? 0}deg)`
+    parts.L.setView([here.lat, here.lng], k > 85 ? 14.5 : k > 45 ? 15.5 : 16.5, { animate: false })
+  }
+  if (on) wave.add(now, k); const l = wave.list.filter(q => q.t > now - 120000), avg = l.reduce((a, q) => a + q.v, 0) / (l.length || 1)
+  const ids = [...s.stats.filter(i => !['clock', 'fuel', 'range', 'heading'].includes(i)), 'distance', 'time', 'avg', 'max'].filter((i, n, a) => a.indexOf(i) === n).slice(0, 4)
+  parts.tops.replaceChildren(...numbers(ids, INK)); parts.lamps.replaceChildren(...LAMPS.filter(([id]) => lit.has(id)).map(([, t, col, ic]) => h('span.' + col, { role: 'img', 'aria-label': t }, icon(ic))))
+  parts.clock.textContent = U.time(now); parts.way.textContent = at.heading == null ? '—' : T(U.compass(at.heading)); action()
+  const speed = U.speed(k, s), says = tankSays(tank, v, s); parts.art.setAttribute('aria-label', `${T(on ? U.spd(k, s) : 'No speed yet')}. ${T(tank?.kg ? 'CNG' : 'Fuel')} ${T(says)}`)
+  drawNight(p.x, p.w, p.h, { speed, text: !on ? '—' : s.speedDecimals ? speed.toFixed(1) : String(Math.round(speed)), unit: U.speedUnit(s), max: gaugeMax(s, v?.type), limit: s.alertsOn ? U.speed(s.speedLimitKmh, s) : null, over: rec.over, live: on, foot: v ? U.odo(odo(v), s) : '',
+    wave: l, now, top: Math.max(60, s.alertsOn ? s.speedLimitKmh : 0, ...l.map(q => q.v)) * 1.05, value: l.length > 1 ? `${Math.round(U.speed(avg, s))} ${U.speedUnit(s)}` : '—', label: T('Avg, last 2 minutes'),
+    arc: tank ? tank.percent / 100 : null, arcColor: tank && tank.percent <= LOW ? 'amber' : 'green', arcText: tank ? T(`Range ~${Math.round(U.distVal(tank.km * 1000, s))} ${U.distUnit(s)}`) : T(says) })
+}
 export const openDash = () => { mode = 'on'; dashSync() }
 export function dashPaint() {
   if (!box) return
-  const s = data.settings, v = activeVehicle(data), on = gpsState() === 'ok', k = rec.live.kmh, tank = tankOf(data, v, odo(v)), lit = lampsOn(data, v, odo(v), { over: rec.over, gps: gpsState(), recording: rec.status === 'recording' })
-  const says = tank ? `~${tank.percent}% · ~${Math.round(U.distVal(tank.km * 1000, s))} ${U.distUnit(s)}` : v?.tankL || v?.tankKg ? 'Fill up once to see it' : 'Tank size not set'
+  if (parts && parts.style !== data.settings.dashStyle) { parts.drop?.(); parts = null }
+  if (data.settings.dashStyle === 'map') return night()
+  box.classList.remove('night'); const s = data.settings, v = activeVehicle(data), on = gpsState() === 'ok', k = rec.live.kmh, tank = tankOf(data, v, odo(v)), lit = lampsOn(data, v, odo(v), { over: rec.over, gps: gpsState(), recording: rec.status === 'recording' })
+  const says = tankSays(tank, v, s)
   // Buttons stay in place while they do the same thing, or a tap could be lost between two rounds.
   if (!parts) {
-    parts = { lamps: h('div.lit'), face: h('canvas', { role: 'img' }), mid: h('div.middle'), act: h('div'), nums: h('div.grid.large'), under: h('div.under'), was: null }
-    box.replaceChildren(h('div.lamps', {}, parts.lamps, iconBtn('x', 'Close the dashboard', () => { mode = sideways() ? 'off' : 'auto'; hide() })), h('div.cluster', {}, h('div.dial', {}, parts.face), h('div.middle', {}, parts.mid, parts.act), parts.nums), parts.under)
+    parts = { style: s.dashStyle, lamps: h('div.lit'), face: h('canvas', { role: 'img' }), mid: h('div.middle'), act: h('div'), nums: h('div.grid.large'), under: h('div.under'), was: null }
+    box.replaceChildren(h('div.lamps', {}, parts.lamps, change(), shut()), h('div.cluster', {}, h('div.dial', {}, parts.face), h('div.middle', {}, parts.mid, parts.act), parts.nums), parts.under)
   }
-  if (parts.was !== rec.status) { parts.was = rec.status; parts.act.replaceChildren(rec.status === 'idle' ? btn('Start trip', startTrip, 'main') : rec.status === 'paused' ? btn('Resume', () => rec.resume(), 'main') : btn('Stop & save', saveTrip, 'stop')) }
+  action()
   parts.lamps.replaceChildren(...LAMPS.map(([id, t, col, ic]) => h('span' + (lit.has(id) ? '.' + col : ''), lit.has(id) ? { role: 'img', 'aria-label': t } : { 'aria-hidden': 'true' }, icon(ic))))
   parts.mid.replaceChildren(...[h('b.num', {}, U.time(Date.now()), rec.live.heading != null && h('span.accent', {}, '  ' + U.compass(rec.live.heading))), s.alertsOn && h('span.sign', {}, Math.round(U.speed(s.speedLimitKmh, s))), rec.over && h('b.red.small', {}, 'Over the limit')].filter(Boolean))
   parts.nums.replaceChildren(...numbers(['distance', 'time', 'avg', 'max']))
@@ -97,7 +138,8 @@ export function numberSettings(up) {
   const s = data.settings, flip = k => up({ stats: s.stats.includes(k) ? s.stats.filter(x => x !== k) : [...s.stats, k] })
   return [h('div', {}, h('span.label', {}, 'Numbers on the Speedo tab'), h('div.wrap', {}, statNames.map(([k, n]) => { const i = s.stats.indexOf(k); return h('button.chip' + (i < 0 ? '' : '.on'), { type: 'button', 'aria-pressed': String(i >= 0), onclick: () => flip(k) }, i >= 0 && h('span', {}, `${i + 1} `), h('span', {}, n)) })), h('p.sub', {}, 'They appear in the order you tap them. Fuel left needs the tank size of your vehicle and full fill-ups.')),
     h('div', {}, h('span.label', {}, 'Size of the numbers'), seg([[false, 'Normal'], [true, 'Large']], s.statsBig, x => up({ statsBig: x }), 'Size of the numbers')),
-    toggle('Dashboard when turned', 'Turn the phone sideways on the Speedo tab for a full-screen dashboard. The button at the top opens it too', s.dashTurn, x => up({ dashTurn: x }))]
+    toggle('Dashboard when turned', 'Turn the phone sideways on the Speedo tab for a full-screen dashboard. The button at the top opens it too', s.dashTurn, x => up({ dashTurn: x })),
+    h('div', {}, h('span.label', {}, 'Landscape dashboard'), seg([['map', 'Map and wave'], ['dials', 'Two dials']], s.dashStyle, x => up({ dashStyle: x }), 'Landscape dashboard'))]
 }
 export async function shareApp() {
   const text = 'indieTrip: a speedometer and trip recorder for your drives.\nAndroid: https://github.com/indiebuilds-in/indietrip-updates\niPhone: https://indiebuilds-in.github.io/indietrip-updates/app/'

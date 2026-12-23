@@ -1,7 +1,7 @@
 {
-  "versionCode": 23,
-  "versionName": "1.12.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.12.0-direct.apk",
-  "sha256": "536ce002817ee8df17b8552e146d15b44d96abcdf9e1cc739f0d17565a064e2b",
-  "notes": "New dashboard when you turn the phone sideways: speed, revs, fuel left and warning lamps. Six car-style speedometers. Hindi. Choose the numbers on the Speedo tab and the app icon. Full-screen replay, a page of your trip videos, an old route on the live map. Car adapter: choose readings and add your own sensors."
+  "versionCode": 24,
+  "versionName": "1.13.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.13.0-direct.apk",
+  "sha256": "9cfaceceaa569be861b51a9c47d832d9aad0cd2cd4f60b00127a552a6c890562",
+  "notes": "Cloud sync with your account: log in on any phone and your trips, vehicles, fuel and costs are there. New landscape dashboard with speed, live map, speed graph and range."
 }

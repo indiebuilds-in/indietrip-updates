@@ -2,40 +2,39 @@
 import { U, activeVehicle } from './core.js'
 import { T } from './lang.js'
 import * as I from './insights.js'
-import { btn, confirmBox, count, data, draw, field, films, go, h, icon, live, open, seg, sheet, shareFile, sync, toast, toggle, totals, turnOff } from './app.js'
-import { SyncCode } from './sync.js'
+import { account, btn, cloud, confirmBox, count, data, draw, field, films, go, h, icon, live, open, seg, sheet, shareFile, sync, toast, toggle, totals, turnOff } from './app.js'
 import { began, pick } from './totals.js'
 import { canFilm, film, record } from './film.js'
 import { fileName, menu, page } from './pages.js'
 
 const quiet = t => h('p.sub', {}, t), panel = (...k) => h('div.panel.stack', {}, ...k)
 
-// ------------------------------------------------------------------ sync
+// ------------------------------------------------------------------ the copy in the account
 let line = null
-const state = () => sync.busy ? sync.total ? `Syncing ${sync.done} of ${sync.total}…` : 'Checking…' : sync.problem ?? (sync.state?.at ? `Up to date, ${U.day(sync.state.at)} ${U.time(sync.state.at)}` : 'Not synced yet')
+const on = () => !!sync?.code && !cloud.state.paused, trouble = () => sync.problem ?? cloud.problem
+export const cloudSays = () => cloud.state.paused || cloud.off ? 'Off' : trouble() ?? (sync.code ? 'On' : 'Getting ready…')
+const state = () => sync.busy ? sync.total ? `Syncing ${sync.done} of ${sync.total}…` : 'Checking…' : trouble() ?? (sync.state?.at ? `Up to date, ${U.day(sync.state.at)} ${U.time(sync.state.at)}` : 'Not synced yet')
 /** Called when something about sync changed. */
-export function syncChanged(on) { if (line?.isConnected) { if (line.on !== on) draw(); else { line.textContent = T(state()); line.className = 'small ' + (sync.problem ? 'amber' : 'accent') } } }
-const sendCode = () => { const text = sync.code; navigator.share ? navigator.share({ text }).catch(() => {}) : navigator.clipboard.writeText(text).then(() => toast('Code copied'), () => {}) }
-function join() {
-  const f = [], choose = code => async n => {
-    if (!n.all) return toast('Nothing is stored under that code. Check it, or start a new sync.')
-    let how = 'replace'; const box = h('div.stack'), show = () => box.replaceChildren(quiet(`The cloud copy has ${count(n.trips, 'trip')}. This phone has ${count(data.trips.length, 'trip')}.`), seg([['replace', "Use the cloud's"], ['join', 'Join both']], how, x => { how = x; show() }, 'What to keep'),
-      h('p.small.' + (how === 'replace' && data.trips.length ? 'amber' : 'muted'), {}, how === 'replace' ? "Trips, vehicles and costs on this phone are replaced by the cloud's. Settings stay." : 'Everything from both is kept, on all your phones.')); show()
-    sheet('Sync this phone', box, { ok: 'Start', save: () => { sync.start(code, how); draw() } })
-  }
-  sheet('Enter your sync code', h('div.stack', {}, field('Sync code', { autocapitalize: 'characters', placeholder: 'SXXX-XXXX-XXXX-XXXX' }, f), quiet('You find it on your other phone under Settings → Sync between phones.')), { ok: 'Next', save: () => { const code = SyncCode.find(f[0].value); if (!code) return "That isn't a sync code. It has 16 letters and numbers and starts with S."; toast('Looking…'); sync.look(code).then(choose(code), () => toast('No connection. Try again.')) } })
+export function syncChanged() { if (line?.isConnected && cloud) { if (line.on !== on()) draw(); else { line.textContent = T(state()); line.className = 'small ' + (trouble() ? 'amber' : 'accent') } } }
+/** On again, after it was switched off on this phone or the cloud copy was deleted. */
+function turnOn() {
+  const go = how => cloud.turnOn(how).then(draw, () => toast('No connection. Try again.'))
+  toast('Looking…'); cloud.look().then(n => {
+    if (!n || cloud.blank()) return go()
+    let how = 'join'; const box = h('div.stack'), show = () => box.replaceChildren(quiet(`Your account has ${count(n.trips, 'trip')}. This phone has ${count(data.trips.length, 'trip')}.`), seg([['join', 'Join both'], ['replace', "Use the account's"]], how, x => { how = x; show() }, 'What to keep'),
+      h('p.small.' + (how === 'replace' ? 'amber' : 'muted'), {}, how === 'replace' ? "Trips, vehicles and costs on this phone are replaced by the account's. Settings stay." : 'Everything from both is kept, on all your phones.')); show()
+    sheet('Turn on cloud sync', box, { ok: 'Turn on', save: () => { go(how) } })
+  }, () => toast('No connection. Try again.'))
 }
 export function syncPage(root) {
-  const able = 'CompressionStream' in window
-  if (!sync.code) { line = h('p.small.amber', {}, sync.problem ?? ''); line.on = false
-    return page(root, 'Sync between phones', 'Trips, vehicles, costs and places on all your phones', panel(sync.problem && line, quiet('Keep an Android phone and an iPhone the same, or have a copy ready if you lose your phone. Changes travel whenever indieTrip is open.'), able ? [btn('Start sync', () => confirmBox2(), 'main'), btn('I have a sync code', join)] : h('p.amber', {}, 'This needs iOS 16.4 or later.')),
-      panel(h('b', {}, 'Only you can read it'), quiet("Everything is encrypted on your phone with your sync code. The server can't read it, and neither can we. That also means nobody can help if you lose the code and all your phones.")), panel(quiet('Not included: trip photos, settings, live groups and your login.'))) }
-  line = h('p', {}, state()); line.on = true; line.className = 'small ' + (sync.problem ? 'amber' : 'accent')
-  page(root, 'Sync between phones', 'Sync is on', panel(h('span.label', {}, 'Your sync code'), h('b.code.num', {}, sync.code), line, btn('Sync now', () => sync.run(), 'main'), btn('Send the code to my other phone', sendCode)),
-    panel(h('b', {}, 'Keep this code safe'), quiet('Write it down somewhere. Anyone who has it can read and change your trips. On the other phone, choose "I have a sync code" on this page.')),
-    panel(btn('Stop on this phone', () => confirmBox('Stop syncing here?', 'Everything stays on this phone and in the cloud. You need the code to start again.', 'Stop', () => { sync.stop(); draw() })), btn('Delete the cloud copy', () => confirmBox('Delete the cloud copy?', 'Sync stops on all your phones. What is on the phones stays there.', 'Delete', () => sync.erase().then(() => { toast('The cloud copy is deleted'); draw() }, () => toast('No connection. Nothing was deleted.'))), 'danger')))
+  const able = 'CompressionStream' in window, live = on(), off = cloud.state.paused || cloud.off
+  line = h('p', {}, state()); line.on = live; line.className = 'small ' + (trouble() ? 'amber' : 'accent')
+  page(root, 'Cloud sync', off ? 'Off' : 'Your trips are saved in your account', panel(h('span.label', {}, 'Your account'), h('b.cut', {}, account.user?.email ?? ''), !able ? h('p.amber', {}, 'This needs iOS 16.4 or later.') : off ? [quiet(cloud.state.paused ? 'Cloud sync is off on this phone. New trips are only kept here.' : 'The cloud copy was deleted. New trips are only kept on your phones.'), btn('Turn on', turnOn, 'main')] : [line, btn('Sync now', () => cloud.link(), 'main')]),
+    panel(h('b', {}, 'The same on every phone'), quiet('Log in with this account on another phone, Android or iPhone, and your trips, vehicles, fuel, costs and places are there. Changes travel whenever indieTrip is open.')),
+    panel(h('b', {}, 'How it is kept'), quiet('Your trips are encrypted before they leave the phone. The key is kept with your account, so logging in is all you need.')),
+    panel(quiet('Not included: trip photos and videos, settings and live groups. They stay on this phone.')),
+    !off && panel(btn('Turn off on this phone', () => confirmBox('Turn off cloud sync here?', 'Everything stays on this phone and in your account. New trips are only kept on this phone.', 'Turn off', () => { cloud.pause(); draw() })), btn('Delete the cloud copy', () => confirmBox('Delete the cloud copy?', 'Sync stops on all your phones. What is on the phones stays there.', 'Delete', () => cloud.erase().then(() => { toast('The cloud copy is deleted'); draw() }, () => toast('No connection. Nothing was deleted.'))), 'danger')))
 }
-function confirmBox2() { sheet('Start sync?', quiet(`An encrypted copy of your ${count(data.trips.length, 'trip')}, vehicles, costs and places is stored on our server. You can delete it at any time.`), { ok: 'Start', save: () => { sync.start(SyncCode.make()); draw() } }) }
 
 // ------------------------------------------------------------------ friends' totals
 let span = 'week0', got = {}

@@ -8,6 +8,7 @@ import { Account, Trouble } from './account.js'
 import { Alerts, Rest, address, pushable } from './push.js'
 import { drawFace, colors } from './gauge.js'
 import { Sync } from './sync.js'
+import { Cloud } from './cloud.js'
 import { Totals } from './totals.js'
 import { syncChanged } from './more.js'
 import * as dash from './dash.js'
@@ -62,10 +63,10 @@ export async function shareFile(name, mime, text) {
 }
 function pickFile(accept, use) { const i = h('input', { type: 'file', accept, hidden: true, onchange: async () => { const f = i.files[0]; i.remove(); if (f) use(await f.text(), f.name) } }); document.body.append(i); i.click() }
 
-// ------------------------------------------------------------------ storage: everything stays in this browser
+// ------------------------------------------------------------------ storage in this browser; sync.js has a copy in the account
 const DB = {
   open: () => new Promise((ok, no) => { const r = indexedDB.open('indietrip', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(DB.db = r.result); r.onerror = () => no(r.error) }),
-  all: () => new Promise((ok, no) => { const s = DB.db.transaction('kv').objectStore('kv'), out = {}; for (const r of [IDBKeyRange.upperBound('photo:', true), IDBKeyRange.lowerBound('photo;')]) s.openCursor(r).onsuccess = e => { const c = e.target.result; if (c) { out[c.key] = c.value; c.continue() } }; s.transaction.oncomplete = () => ok(out); s.transaction.onerror = () => no(s.transaction.error) }),
+  all: () => new Promise((ok, no) => { const s = DB.db.transaction('kv').objectStore('kv'), out = {}; for (const r of [IDBKeyRange.upperBound('photo:', true), IDBKeyRange.bound('photo;', 'stash:', false, true), IDBKeyRange.lowerBound('stash;')]) s.openCursor(r).onsuccess = e => { const c = e.target.result; if (c) { out[c.key] = c.value; c.continue() } }; s.transaction.oncomplete = () => ok(out); s.transaction.onerror = () => no(s.transaction.error) }),
   get: k => new Promise((ok, no) => { const r = DB.db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) }),
   write(sets, dels = []) { return new Promise((ok, no) => { const t = DB.db.transaction('kv', 'readwrite'), s = t.objectStore('kv'); for (const k in sets) s.put(sets[k], k); dels.forEach(k => s.delete(k)); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error) }) },
 }
@@ -74,10 +75,10 @@ const failed = () => { if (!full) { full = true; toast('This phone could not sav
 let spoken = null
 /** Loads the words when the language was changed, also by a backup. */
 const speak = async () => { if (spoken === data.settings.language) return; spoken = data.settings.language; await useLanguage(spoken); if (begun) { tabs(); draw() } }
-function persist() {
-  speak();   nameLater(); syncLater(); const { trips, ...rest } = data, sets = { data: rest }, now = new Map()
+function persist(more = {}, less = []) {
+  speak();   nameLater(); syncLater(); const { trips, ...rest } = data, sets = { ...more, data: rest }, now = new Map()
   for (const t of trips) { now.set(t.id, t); if (savedTrips.get(t.id) !== t) sets['trip:' + t.id] = t }
-  const dels = [...savedTrips.keys()].filter(k => !now.has(k)).map(k => 'trip:' + k); savedTrips = now
+  const dels = [...savedTrips.keys()].filter(k => !now.has(k)).map(k => 'trip:' + k).concat(less); savedTrips = now
   return DB.write(sets, dels).then(() => { full = false; return true }, failed)      // true once it is really stored
 }
 export const store = { data: () => data, update(fn) { fn(data); persist(); if (tab !== 'speedo') draw() } }
@@ -102,13 +103,12 @@ export const photos = {
   async url(n) { if (!photos.urls.has(n)) { const b = await DB.get('photo:' + n).catch(() => null); if (!photos.urls.has(n)) photos.urls.set(n, b ? URL.createObjectURL(b) : null) } return photos.urls.get(n) },
   /** Deletes these unless a trip still shows them. */
   drop(l) { const kept = new Set(data.trips.flatMap(t => t.photos ?? [])), gone = l.filter(n => !kept.has(n)); for (const n of gone) { const u = photos.urls.get(n); if (u) URL.revokeObjectURL(u); photos.urls.delete(n) } if (gone.length) DB.write({}, gone.map(n => 'photo:' + n)).catch(() => {}) },
-  clear() { photos.urls.clear(); DB.write({}, [IDBKeyRange.bound('photo:', 'photo;', false, true)]).catch(() => {}) },
 }
 /** Place names arrive one by one. Only a list that shows them is drawn again, so nobody is interrupted. */
 const names = new Names({ store: { data: () => data, save(i, from, to) { data.trips = data.trips.map(t => t.id === i ? { ...t, from: from ?? t.from, to: to ?? t.to } : t); persist(); if (!document.querySelector('dialog')) pages.repaint?.() } } })
 let nameT; function nameLater() { clearTimeout(nameT); nameT = setTimeout(() => account?.ready && navigator.onLine && names.run(), 1500) }
 /** Sends changes a little after the last one. */
-let syncT, synced = 0; function syncLater(ms = 8000) { clearTimeout(syncT); syncT = setTimeout(() => { if (!account?.ready || !navigator.onLine) return; synced = Date.now(); sync?.run(); totals?.run() }, ms) }
+let syncT, synced = 0; function syncLater(ms = 8000) { clearTimeout(syncT); syncT = setTimeout(() => { if (!account?.ready || !navigator.onLine) return; synced = Date.now(); 'CompressionStream' in window && cloud?.link(); totals?.run() }, ms) }
 export const set = patch => store.update(d => Object.assign(d.settings, patch))
 const editTrip = (t, patch) => store.update(d => { d.trips = d.trips.map(x => x.id === t.id ? { ...x, ...patch } : x) })
 
@@ -120,7 +120,7 @@ export const rec = new Recorder(store, on => {
   if (rec.message) { toast(rec.message); rec.message = null }
   if (tab === 'speedo') paint()
 })
-export let account = null, live = null, sync = null, totals = null; let walkie = null, alerts = null, help = []
+export let account = null, live = null, sync = null, cloud = null, totals = null; let walkie = null, alerts = null, help = []
 const rest = new Rest(haversine)
 /** Driven on the trip that is still being recorded: the odometer only gets it at the end. */
 export const runKm = v => rec.status !== 'idle' && rec.vehicleId === v ? rec.distance / 1000 : 0
@@ -254,7 +254,7 @@ function speedo(root) {
   const askGps = () => { startGps(); draw() }
   const trouble = gps === 'denied' ? h('div.panel.stack', {}, h('b', {}, 'Location is blocked'), h('p.sub', {}, apple ? 'Open the iPhone Settings app → Privacy & Security → Location Services → Safari Websites, choose "While Using the App" and turn on Precise Location. Then come back and try again.' : 'Allow location for this site in your browser settings, then try again.'), btn('Try again', askGps, 'main'))
     : gps === 'none' ? h('div.panel', {}, 'This browser has no location service.')
-    : gps === 'off' ? h('div.panel.stack', {}, h('b', {}, 'Turn on GPS'), h('p.sub', {}, 'indieTrip needs your location for the speedometer and to record trips. It stays on this phone unless you share it live.'), btn('Allow location', askGps, 'main')) : null
+    : gps === 'off' ? h('div.panel.stack', {}, h('b', {}, 'Turn on GPS'), h('p.sub', {}, 'indieTrip needs your location for the speedometer and to record trips. Your trips are saved in your account. Others only see where you are when you share it live.'), btn('Allow location', askGps, 'main')) : null
   const hint = apple && !standalone && !localStorage.hint && installHint()
   root.replaceChildren(...[
     h('div.row', {}, h('h1.grow', {}, 'indieTrip'), iconBtn('turn', 'Landscape dashboard', dash.openDash), chip, h('button.chip', { type: 'button', onclick: pickVehicle }, h('span.cut', {}, v?.name ?? 'No vehicle'))),
@@ -439,12 +439,12 @@ function settings(root) {
     driving: h('div.panel', {}, toggle('Auto-start trips', 'Starts after about 15 s above the speed you pick, while indieTrip is open', s.autoStart, x => up({ autoStart: x })), s.autoStart && slide('Start above', U.speed(above, s), mi ? 3 : 5, mi ? 25 : 40, mi ? [3, 5, 10, 15, 20] : [5, 10, 15, 20, 30], k => up({ autoStartKmh: k })), s.autoStart && above < 8 && h('p.small.amber', {}, 'This is about walking speed, so a walk can start a trip too.'), toggle('Auto-stop when parked', 'Ends the trip after you stay still, and trims the parked time', s.autoStop, x => up({ autoStop: x })), s.autoStop && opt('Stop after', [2, 3, 5, 10].map(x => [x, x + ' min']), 'autoStopMinutes'), toggle('Ask at petrol pumps', "After a minute's stop at a pump on the map, offers to log the fill-up. indieTrip has to be open", s.pumpCheck, x => up({ pumpCheck: x }))),
     notify: pushPanel(false),
     data: h('div.panel.stack', {}, h('p.sub', {}, `${count(data.trips.length, 'trip')} · ${count(data.fuel.length, 'fill-up')} · ${count(data.expenses.length, 'expense')}. Backups work in the Android app too. Trip photos stay on this phone and are not in the backup file.`), btn('Back up everything', () => shareFile(`indietrip-backup-${day(Date.now())}.json`, 'application/json', JSON.stringify(data))),
-      btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.${sync.code ? ' Sync is turned off here; the cloud copy stays as it is.' : ''}`, 'Replace', () => { sync.stop(); data = d; persist().then(ok => ok && toast('Backup restored')); draw() }) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),
+      btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.${sync.code ? ' Cloud sync is turned off here; the cloud copy stays as it is.' : ''}`, 'Replace', () => { cloud.pause(); data = d; persist().then(ok => ok && toast('Backup restored')); draw() }) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),
       btn('Trip report (print or PDF)', () => pages.report(data.trips.filter(t => !t.imported))), btn('Work out all trip numbers again', () => confirmBox('Refresh all trips?', 'Distance, top speed and climb are worked out again from the GPS points. Trips with pauses may show slightly more distance than before.', 'Refresh', () => { store.update(d => Object.assign(d, refresh(d))); toast('Trips refreshed') }), 'plain'),
-      btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.' + (sync.code ? ' Sync is turned off here, but the cloud copy and your other phones keep everything.' : ''), 'Erase', () => { sync.stop(); data = emptyData(); photos.clear(); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')) })
-  pages.settingsMenu(root, [apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Trips and groups stay on this phone, but you need to log in to see them.', 'Log out', () => { quiet(); account.logOut() })),
-      btn('Delete account', () => confirmBox('Delete your account?', 'Your login is deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { account.remove().then(quiet, e => toast(e.message)) }), 'danger'))],
-    h('p.sub.gap', {}, 'indieTrip for the web 1.8.0 · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
+      btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.' + (sync.code ? ' Cloud sync is turned off here, but the cloud copy and your other phones keep everything.' : ''), 'Erase', () => { cloud.pause(); const pics = data.trips.flatMap(t => t.photos ?? []); data = emptyData(); photos.drop(pics); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')) })
+  pages.settingsMenu(root, [apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Your trips stay in your account and come back when you log in.', 'Log out', async () => { quiet(); if (navigator.onLine && sync.code) { toast('Saving to your account…'); await Promise.race([sync.run(), new Promise(r => setTimeout(r, 8000))]) } account.logOut() })),
+      btn('Delete account', () => confirmBox('Delete your account?', 'Your login and the cloud copy of your trips are deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { cloud.leave().then(() => account.remove()).then(() => { quiet(); cloud.save({ uid: null, paused: false }) }, e => toast(e instanceof Trouble ? e.message : 'No connection. Nothing was deleted.')) }), 'danger'))],
+    h('p.sub.gap', {}, 'indieTrip for the web 1.9.0 · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
 }
 
 // ------------------------------------------------------------------ login
@@ -485,7 +485,7 @@ function loginScreen(root) {
     tell(said)
   }
   root.replaceChildren(h('div.login.stack', {}, h('h1', {}, 'indieTrip'), h('p.sub', {}, 'Speedometer, trips and live location'), h('div.panel.stack', {}, body), apple && !standalone && h('div.note', {}, h('b', {}, 'On iPhone, do this first'), h('p', {}, 'Tap Share, then "Add to Home Screen", and open indieTrip from there. Notifications only work that way, and the Home Screen app has its own login.')),
-    h('p.sub', {}, (askJoin ? 'Your invite is waiting: log in to join. ' : '') + 'Your account holds only your name and email. Trips stay on this phone. You need the internet for this once, and stay logged in after that.')))
+    h('p.sub', {}, (askJoin ? 'Your invite is waiting: log in to join. ' : '') + 'Your trips are saved in your account and come back when you log in on another phone. You need the internet for this once, and stay logged in after that.')))
 }
 
 // ------------------------------------------------------------------ notifications and calls for help
@@ -547,13 +547,24 @@ async function main() {
   if (kv.data) { const t = Object.keys(kv).filter(k => k.startsWith('trip:')).map(k => kv[k]).sort((a, b) => b.startedAt - a.startedAt); data = complete({ ...emptyData(), ...kv.data, trips: t }); savedTrips = new Map(data.trips.map(x => [x.id, x])) }
   await speak(); help = kv.help ?? []; pushOn = kv.push ?? null
   let was = kv.account?.verified === true
-  account = new Account({ key: FIREBASE.key, load: kv.account, save: u => DB.write(u ? { account: u } : {}, u ? [] : ['account']).catch(failed), on: () => { if (account.ready !== was) { was = account.ready; begin() } else if (!was) draw() } })
+  account = new Account({ key: FIREBASE.key, load: kv.account, save: u => DB.write(u ? { account: u } : {}, u ? [] : ['account']).catch(failed), on: () => { if (account.ready !== was) { was = account.ready; cloud.enter().catch(failed).then(() => begin()) } else if (!was) draw() } })
   live = new Live({ url: LIVE_URL, load: kv.live, save: v => DB.write({ live: JSON.parse(JSON.stringify(v)) }).catch(failed), on: () => { tabs(); if (tab === 'live' && account.ready && !document.querySelector('dialog')) liveScreen.list?.() } })
   alerts = new Alerts({ live, server: PUSH_URL, bearer: () => account.token() }); live.key = pushOn?.token ?? null; live.tell = (c, k) => account.ready && alerts.tell(c, k)
   walkie = new Walkie({ live, sound: speaker, on: walkieChanged }); walkie.alert = c => alerts.talking(c); walkie.tidy(); walkie.sync(); restMode()
   // If this phone's data is gone but sync isn't, everything would look deleted: take it all from the cloud instead.
   sync = new Sync({ url: LIVE_URL, load: kv.sync && !kv.data ? { ...kv.sync, base: {}, mode: 'replace' } : kv.sync, save: v => { DB.write(v ? { sync: v } : {}, v ? [] : ['sync']).catch(failed) }, data: () => data, removed: l => photos.drop(l),
-    change: f => { f(data); return persist().then(ok => ok === true) }, on: () => { syncChanged(!!sync?.code); if (sync && !sync.busy && !document.querySelector('dialog')) pages.repaint?.() } })
+    change: f => { f(data); return persist().then(ok => ok === true) }, on: () => { syncChanged(); if (sync && !sync.busy && !document.querySelector('dialog')) pages.repaint?.() } })
+  cloud = new Cloud({ url: LIVE_URL, account, sync, load: kv.cloud, save: v => { DB.write({ cloud: v }).catch(failed) }, on: () => syncChanged(),
+    blank: () => !data.trips.length && !data.fuel.length && !data.expenses.length && !data.reminders.length && !data.docs.length && !data.places.length && !data.workshops.length && !data.segments.length && !data.rules.length && data.vehicles.length < 2,
+    // One step in the database, so a phone that dies halfway has either everything of the one or everything of the other.
+    swap: async (from, to) => {
+      if (rec.status !== 'idle') rec.stop()
+      const next = await DB.get('stash:' + to), old = { data, sync: sync.state && structuredClone(sync.state), paused: cloud.state.paused }; sync.state = null; sync.problem = null
+      data = complete(next?.data ? { ...next.data, settings: { ...data.settings, activeVehicleId: next.data.settings.activeVehicleId } } : (e => ({ ...e, settings: { ...data.settings, activeVehicleId: e.settings.activeVehicleId } }))(emptyData()))
+      sync.state = next?.sync ?? null; cloud.state = { uid: to, paused: next?.paused ?? false }
+      await persist({ ['stash:' + from]: old, cloud: cloud.state, ...(sync.state && { sync: sync.state }) }, ['stash:' + to, 'draft', ...(sync.state ? [] : ['sync'])])
+    } })
+  await cloud.enter().catch(failed)
   totals = new Totals({ url: LIVE_URL, live, trips: () => data.trips, load: kv.totals, save: v => { DB.write({ totals: structuredClone(v) }).catch(failed) } })
   pumps = new Pumps({ data: () => data, vehicle: () => rec.status === 'idle' ? activeVehicle(data) : data.vehicles.find(x => x.id === rec.vehicleId), load: kv.pumps, save: v => { DB.write({ pumps: v }).catch(failed) }, found: atPump })
   live.expire(); live.retry(); if (kv.draft) rec.restore(kv.draft)
