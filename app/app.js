@@ -412,7 +412,7 @@ function settings(root) {
       btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.' + (sync.code ? ' Sync is turned off here, but the cloud copy and your other phones keep everything.' : ''), 'Erase', () => { sync.stop(); data = emptyData(); photos.clear(); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')) })
   pages.settingsMenu(root, [apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Trips and groups stay on this phone, but you need to log in to see them.', 'Log out', () => { quiet(); account.logOut() })),
       btn('Delete account', () => confirmBox('Delete your account?', 'Your login is deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { account.remove().then(quiet, e => toast(e.message)) }), 'danger'))],
-    h('p.sub.gap', {}, 'indieTrip for the web 1.5.0 · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
+    h('p.sub.gap', {}, 'indieTrip for the web 1.6.0 · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
 }
 
 // ------------------------------------------------------------------ login

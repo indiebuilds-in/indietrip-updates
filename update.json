@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "1.9.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.9.0-direct.apk",
-  "sha256": "10b520c644d6b0b343617882b94a1ae3d91eabdd6a6749b9fc4af18b9525a8c4",
-  "notes": "Sync between phones: keep Android and iPhone the same with one private code. Friends' totals: see how far everyone in your group drove this week or month. Trip videos: your whole route, or your top speed moment, ready to share."
+  "versionCode": 21,
+  "versionName": "1.10.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.10.0-direct.apk",
+  "sha256": "e468d6c4ce83e158a61113d7b856f49e19ed408e4525c449a8698fc21aee94fa",
+  "notes": "Car adapter (OBD-II): engine speed, coolant temperature, fuel use and battery voltage while you drive, saved with each trip. Read and clear the codes behind the engine warning light. Works with ELM327-type Bluetooth and Wi-Fi adapters."
 }

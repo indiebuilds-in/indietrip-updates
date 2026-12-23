@@ -118,9 +118,15 @@ export function rolling(p, a, b) {
 }
 
 // ------------------------------------------------------------------ changing trips. These return new lists; `d` stays as it is.
+/** What the car said between two moments (only the Android app can record it). EngineLog.part does the same there. */
+export function enginePart(e, from, to) {
+  const l = e?.at.filter(x => x.t >= from && x.t <= to) ?? []; if (l.length < 2) return null; if (l.length === e.at.length) return e
+  const a = l[0], b = l.at(-1), less = (x, y) => x == null ? null : Math.round((x - (y ?? 0)) * 1000) / 1000, temps = l.map(x => x.temp).filter(x => x != null)
+  return { at: l.map(x => ({ ...x, fuel: less(x.fuel, a.fuel), km: less(x.km, a.km) })), maxRpm: Math.max(...l.map(x => x.rpm)), maxTemp: temps.length ? Math.max(...temps) : null, fuelL: less(b.fuel, a.fuel), km: less(b.km, a.km), idleS: Math.round(e.idleS * (b.t - a.t) / Math.max(1, e.at.at(-1).t - e.at[0].t)) }
+}
 function part(t, from, to) {
   const p = t.points.slice(from, to + 1), a = p[0].t, b = p.at(-1).t
-  return { ...t, ...stats(p), points: p, startedAt: a, endedAt: b, violations: t.violations.filter(v => v.t >= a && v.t <= b), from: from === 0 ? t.from : null, to: to === t.points.length - 1 ? t.to : null }
+  return { ...t, ...stats(p), points: p, startedAt: a, endedAt: b, violations: t.violations.filter(v => v.t >= a && v.t <= b), from: from === 0 ? t.from : null, to: to === t.points.length - 1 ? t.to : null, ...(t.engine ? { engine: enginePart(t.engine, a, b) } : {}) }
 }
 export const trim = (d, id, from, to) => ({ ...d, trips: d.trips.map(t => t.id === id && to - from >= 1 ? part(t, Math.max(0, from), Math.min(to, t.points.length - 1)) : t) })
 /** Point `at` ends the first trip and starts the second. */

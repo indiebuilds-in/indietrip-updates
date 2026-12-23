@@ -9,14 +9,14 @@ export const DEFAULTS = {
   speedDecimals: false, startTab: 'speedo', pip: true, brand: true,
 }
 /** Fields that came later get their usual value, so older data and backups keep working. */
-const NEW = { trips: { tag: 'personal', auto: false, imported: false, from: null, to: null, note: null, fav: false, skipStats: false }, fuel: { fuelType: null, paidWith: null }, expenses: { paidWith: null, workshopId: null } }
+const NEW = { trips: { tag: 'personal', auto: false, imported: false, from: null, to: null, note: null, fav: false, skipStats: false, engine: null }, fuel: { fuelType: null, paidWith: null }, expenses: { paidWith: null, workshopId: null } }
 export const LISTS = ['trips', 'sprints', 'fuel', 'expenses', 'reminders', 'places', 'docs', 'workshops', 'tags', 'rules', 'segments']
 /** The user's own names. null: the usual ones, see names() in insights.js. */
 export const NAMES = ['fuelTypes', 'payTypes', 'stations']
 export function complete(d) {
   const out = { vehicles: d.vehicles, settings: { ...DEFAULTS, ...d.settings } }
   for (const k of LISTS) out[k] = (Array.isArray(d[k]) ? d[k] : []).filter(Boolean).map(x => NEW[k] ? { ...NEW[k], ...x } : x)
-  for (const t of out.trips) { t.points ??= []; t.violations ??= []; t.tags ??= []; t.photos ??= [] }
+  for (const t of out.trips) { t.points ??= []; t.violations ??= []; t.tags ??= []; t.photos ??= []; t.engine ??= null }
   for (const k of NAMES) out[k] = Array.isArray(d[k]) ? d[k].filter(x => typeof x === 'string' && x) : null
   for (const r of out.rules) r.days ??= []
   return out
@@ -135,7 +135,7 @@ export class Recorder {
     if (pts.length >= 2 && !(this.auto && st.distanceM < min)) {
       trip = { id: this.tripId, vehicleId: this.vehicleId, name: (this.auto ? 'Drive' : 'Trip') + ' · ' + U.time(this.startedAt), tag: 'personal', startedAt: this.startedAt, endedAt: pts.at(-1).t,
         distanceM: st.distanceM, durationS: trimAfter != null ? st.durationS : this.activeMs / 1000, movingS: st.movingS, maxKmh: st.maxKmh, elevGainM: st.elevGainM, points: pts,
-        violations: this.viol.filter(v => trimAfter == null || v.t <= trimAfter), auto: this.auto, imported: false, from: null, to: null, note: null, fav: false, tags: [], skipStats: false }
+        violations: this.viol.filter(v => trimAfter == null || v.t <= trimAfter), auto: this.auto, imported: false, from: null, to: null, note: null, fav: false, tags: [], skipStats: false, engine: null }
       trip = tagged(this.store.data(), trip)
       this.store.update(d => { d.trips.unshift(trip); const v = d.vehicles.find(x => x.id === trip.vehicleId); if (v) v.odometerKm += st.distanceM / 1000 })
     }
@@ -388,7 +388,7 @@ export function tripFromPoints(raw, name, vehicleId) {
   const pts = raw.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng) && Number.isFinite(p.t)).sort((a, b) => a.t - b.t).filter((p, i, a) => !i || p.t > a[i - 1].t)
   if (pts.length < 2) return null
   pts.forEach((p, i) => { p.kmh = Number.isFinite(p.kmh) ? p.kmh : i ? Math.min(400, haversine(pts[i - 1].lat, pts[i - 1].lng, p.lat, p.lng) / (p.t - pts[i - 1].t) * 3600) : 0; p.alt = Number.isFinite(p.alt) ? p.alt : null })
-  return { id: id(), vehicleId, name: name || 'Imported trip', tag: 'personal', startedAt: pts[0].t, endedAt: pts.at(-1).t, ...stats(pts), points: pts, violations: [], auto: false, imported: true, from: null, to: null, note: null, fav: false, tags: [], skipStats: false }
+  return { id: id(), vehicleId, name: name || 'Imported trip', tag: 'personal', startedAt: pts[0].t, endedAt: pts.at(-1).t, ...stats(pts), points: pts, violations: [], auto: false, imported: true, from: null, to: null, note: null, fav: false, tags: [], skipStats: false, engine: null }
 }
 /** A backup from here or from the Android app. Returns null when it isn't one. */
 export function readBackup(text) {
