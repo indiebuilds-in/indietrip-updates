@@ -5,7 +5,7 @@ export const LOW = 12
 export const statNames = [['distance', 'Distance'], ['time', 'Time'], ['avg', 'Average'], ['max', 'Top speed'], ['alt', 'Altitude'], ['alerts', 'Alerts'], ['moving', 'Moving'], ['climb', 'Climb'], ['heading', 'Direction'], ['g', 'Acceleration'], ['clock', 'Clock'], ['odo', 'Odometer'], ['fuel', 'Fuel left'], ['range', 'Range']]
 
 /** `km`: the odometer now, with the trip that is being recorded. */
-export function tankOf(d, v, km) { const l = v && left(d.fuel.filter(f => f.vehicleId === v.id), v.tankL, v.tankKg, km); return l ? { percent: Math.min(100, Math.floor(l.amount / l.tank * 100)), km: l.km, kg: l.kg } : null }
+export function tankOf(d, v, km) { const l = v && left(d.fuel.filter(f => f.vehicleId === v.id), v, km); return l ? { percent: Math.min(100, Math.floor(l.amount / l.tank * 100 + 1e-6)), km: l.km, kg: l.kg } : null }
 
 export const LAMPS = [['fuel', 'Low fuel', 'amber', 'fuel'], ['limit', 'Over the speed limit', 'red', 'speedo'], ['service', 'Service is due', 'amber', 'tool'], ['papers', 'A document runs out', 'amber', 'note'], ['gps', 'No GPS', 'amber', 'nogps'], ['rec', 'Recording', 'red', 'rec']]
 export function lampsOn(d, v, km, { over, gps, recording }, now = Date.now()) {

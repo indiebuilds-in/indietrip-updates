@@ -15,12 +15,15 @@ export function mileage(fills) {
     return km > 0 ? { kg, km: km * energy(own) / (energy(own) + energy(other)), amount: sum(own), shared: other.length > 0 } : null
   }).filter(Boolean).sort((a, b) => b.km - a.km)
 }
-/** What should still be in the tank of the kind of fuel filled last: it was full once, and since then the vehicle burned its usual amount. Null when nobody can know. */
-export function left(fills, tankL, tankKg, odometerKm) {
-  const all = sorted(fills), last = all.at(-1); if (!last) return null
-  const kg = isKg(last.fuelType), tank = kg ? tankKg : tankL, start = all.findLastIndex(f => f.full && isKg(f.fuelType) === kg); if (!(tank > 0) || start < 0) return null
-  const after = all.slice(start + 1), m = mileage(fills).find(x => x.kg === kg); if (!m || after.some(f => isKg(f.fuelType) !== kg)) return null
-  const per = m.km / m.amount; let level = tank, at = all[start].odometerKm
+/** Kilometres on a litre or a kilogram: from the fill-ups, or else what the user says. */
+export const usual = (fills, v, kg) => { const m = mileage(fills).find(x => x.kg === kg); return m ? m.km / m.amount : (kg ? v.perKg : v.perL) || null }
+/** What should still be in the tank: it was full once, or the user read the gauge, and since then the vehicle burned its usual amount. For the kind that was filled or read last. Null when nobody can know. */
+export function left(fills, v, odometerKm) {
+  const all = sorted(fills), g = v.gauge, seen = g ? all.filter(f => f.odometerKm < g.km || f.odometerKm === g.km && f.date <= g.at).length : -1        // so many fill-ups came before the gauge was read
+  if (!g && !all.length) return null
+  const kg = g && seen === all.length ? g.kg : isKg(all.at(-1).fuelType), tank = kg ? v.tankKg : v.tankL, start = all.findLastIndex(f => f.full && isKg(f.fuelType) === kg), read = !!g && g.kg === kg && seen > start; if (!(tank > 0) || !read && start < 0) return null
+  const after = all.slice(read ? seen : start + 1), per = usual(fills, v, kg); if (!per || after.some(f => isKg(f.fuelType) !== kg)) return null
+  let level = read ? tank * g.percent / 100 : tank, at = read ? g.km : all[start].odometerKm
   for (const f of after) { level = Math.min(tank, Math.max(0, level - (f.odometerKm - at) / per) + f.liters); at = f.odometerKm }
   level = Math.max(0, level - Math.max(0, odometerKm - at) / per); return { kg, amount: level, tank, km: level * per }
 }

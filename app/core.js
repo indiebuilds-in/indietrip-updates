@@ -16,7 +16,7 @@ export const LISTS = ['trips', 'sprints', 'fuel', 'expenses', 'reminders', 'plac
 /** The user's own names. null: the usual ones, see names() in insights.js. */
 export const NAMES = ['fuelTypes', 'payTypes', 'stations']
 export function complete(d) {
-  const out = { vehicles: d.vehicles.map(v => ({ tankL: null, tankKg: null, ...v })), settings: { ...DEFAULTS, ...d.settings } }
+  const out = { vehicles: d.vehicles.map(v => ({ tankL: null, tankKg: null, perL: null, perKg: null, gauge: null, ...v })), settings: { ...DEFAULTS, ...d.settings } }
   for (const k of LISTS) out[k] = (Array.isArray(d[k]) ? d[k] : []).filter(Boolean).map(x => NEW[k] ? { ...NEW[k], ...x } : x)
   for (const t of out.trips) { t.points ??= []; t.violations ??= []; t.tags ??= []; t.photos ??= []; t.engine ??= null }
   for (const k of NAMES) out[k] = Array.isArray(d[k]) ? d[k].filter(x => typeof x === 'string' && x) : null
@@ -25,7 +25,7 @@ export function complete(d) {
 }
 export const id = () => crypto.randomUUID().slice(0, 12)
 export function emptyData() {
-  const v = { id: id(), name: 'My car', type: 'car', plate: null, odometerKm: 0, tankL: null, tankKg: null }
+  const v = { id: id(), name: 'My car', type: 'car', plate: null, odometerKm: 0, tankL: null, tankKg: null, perL: null, perKg: null, gauge: null }
   return complete({ vehicles: [v], settings: { activeVehicleId: v.id } })
 }
 
@@ -47,6 +47,8 @@ export const U = {
   economyUnit: (s, kg) => s.units !== 'metric' ? kg ? 'mi/kg' : 'MPG' : s.economy === 'per100' ? kg ? 'kg/100' : 'L/100' : kg ? 'km/kg' : 'km/L',
   /** The number and its unit; the amount is in litres, or in kilograms with `kg`. */
   economy(km, l, s, kg = false) { return [!(km > 0 && l > 0) ? '—' : (s.units !== 'metric' ? km / MI / (kg ? l : l / 3.78541) : s.economy === 'per100' ? l / km * 100 : km / l).toFixed(1), U.economyUnit(s, kg)] },
+  /** From km on a litre or kilogram to the number people use, and back: both ways are the same sum for L/100 km. */
+  perAmount(x, s, kg, back) { const k = MI / (kg ? 1 : 3.78541); return s.units !== 'metric' ? back ? x * k : x / k : s.economy === 'per100' ? 100 / x : x },
   money(v, s) { const n = v.toLocaleString('en-US', { minimumFractionDigits: s.currencyDecimals, maximumFractionDigits: s.currencyDecimals }); return s.currencyAfter ? `${n} ${s.currency}` : s.currency + n },
   coords(lat, lng, s) { const one = (v, a, b) => { const t = Math.round(Math.abs(v) * 36000); return `${Math.floor(t / 36000)}°${String(Math.floor(t / 600) % 60).padStart(2, '0')}′${(t % 600 / 10).toFixed(1).padStart(4, '0')}″${v < 0 ? b : a}` }; return s.coordStyle === 'dms' ? one(lat, 'N', 'S') + ' ' + one(lng, 'E', 'W') : `${lat.toFixed(5)}, ${lng.toFixed(5)}` },
   compass: d => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8],

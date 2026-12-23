@@ -334,7 +334,6 @@ Fault codes|फ़ॉल्ट कोड
 Favourite|पसंदीदा
 Favourites|पसंदीदा
 Fill in details|जानकारी भरें
-Fill up once to see it|देखने के लिए एक बार टंकी भरवाएँ
 Filled to full|टंकी फ़ुल की
 Filling up?|ईंधन भरवा रहे हैं?
 Find a Bluetooth adapter|ब्लूटूथ एडाप्टर ढूँढें
@@ -442,7 +441,6 @@ It appears when you leave indieTrip while a trip is being recorded. If it doesn'
 It asks after a minute's stop, while a trip is recorded or indieTrip is open. Some pumps are missing on OpenStreetMap. For those, save the place yourself in the Garage under Saved places, with "pump" or "CNG" in its name.|यह एक मिनट रुकने के बाद पूछता है, जब ट्रिप रिकॉर्ड हो रही हो या indieTrip खुला हो। कुछ पंप OpenStreetMap पर नहीं हैं। उनके लिए गैराज में सेव की गई जगहें में जगह खुद सेव करें और नाम में "pump" या "CNG" लिखें।
 It asks after a minute's stop, while indieTrip is open. Some pumps are missing on OpenStreetMap. For those, save the place yourself under Settings → Saved places, with "pump" or "CNG" in its name.|यह indieTrip खुला होने पर एक मिनट रुकने के बाद पूछता है। कुछ पंप OpenStreetMap पर नहीं हैं। उनके लिए सेटिंग → सेव की गई जगहें में जगह खुद सेव करें और नाम में "pump" या "CNG" लिखें।
 It was shorter than {} m.|यह {} m से छोटी थी।
-It works it out: tank size, your last full fill-up, your usual mileage and the distance since then. That is why it has a ~ in front. Set the tank size in the Garage and log two full fill-ups first. Browsers on the iPhone cannot talk to a car adapter.|यह हिसाब लगाता है: टंकी का साइज़, पिछली बार फ़ुल टंकी, आपका आम माइलेज और उसके बाद की दूरी। इसीलिए आगे ~ लगा है। पहले गैराज में टंकी का साइज़ लिखें और दो बार फ़ुल टंकी की एंट्री करें। iPhone के ब्राउज़र कार एडाप्टर से बात नहीं कर सकते।
 Its trips stay in your list.|इसकी ट्रिप आपकी सूची में रहेंगी।
 Join|जुड़ें
 Join a trip or friend|ट्रिप या दोस्त से जुड़ें
@@ -673,7 +671,6 @@ Open the app on|ऐप यहाँ खुले
 Open the iPhone Settings app → Notifications → indieTrip and allow them.|iPhone की Settings → Notifications → indieTrip खोलें और अनुमति दें।
 Open the iPhone Settings app → Privacy & Security → Location Services → Safari Websites, choose "While Using the App" and turn on Precise Location. Then come back and try again.|iPhone की Settings → Privacy & Security → Location Services → Safari Websites खोलें, "While Using the App" चुनें और Precise Location चालू करें। फिर यहाँ आकर दोबारा कोशिश करें।
 Open the phone's settings|फ़ोन की सेटिंग खोलें
-Optional. With the tank size, indieTrip can work out how much fuel is left after a full fill-up.|वैकल्पिक। टंकी का साइज़ पता हो तो indieTrip फ़ुल टंकी के बाद बचा ईंधन बता सकता है।
 Options|विकल्प
 Orange|नारंगी
 Orbit|ऑर्बिट
@@ -911,7 +908,6 @@ Tags|टैग
 Tags and rules|टैग और नियम
 Talk now… {} s|अब बोलें… {} s
 Talking… {} s|बोल रहे हैं… {} s
-Tank size not set|टंकी का साइज़ नहीं डाला
 Tap Share, then "Add to Home Screen", and open indieTrip from there. Notifications only work that way, and the Home Screen app has its own login.|Share पर टैप करें, फिर "Add to Home Screen" चुनें और indieTrip वहीं से खोलें। नोटिफ़िकेशन ऐसे ही चलते हैं, और होम स्क्रीन वाले ऐप का लॉग इन अलग होता है।
 Tap a day to see its distance|दूरी देखने के लिए दिन पर टैप करें
 Tap anywhere once, so your phone lets indieTrip play sound.|कहीं भी एक बार टैप करें ताकि फ़ोन indieTrip को आवाज़ चलाने दे।
@@ -978,7 +974,6 @@ Theme follows the phone|थीम फ़ोन के जैसी
 There is news in one of your groups|आपके एक ग्रुप में कुछ नया है
 There's no valid code in this text.|इसमें कोई सही कोड नहीं है।
 These numbers are made up. They aren't saved, except on a demo drive.|ये आँकड़े बनावटी हैं। डेमो ड्राइव के अलावा ये सेव नहीं होते।
-They appear in the order you tap them. Fuel left needs the tank size of your vehicle and full fill-ups.|जिस क्रम में टैप करेंगे उसी में दिखेंगे। बचे ईंधन के लिए गाड़ी की टंकी का साइज़ और फ़ुल टंकी की एंट्री चाहिए।
 They can see you until you turn it off|आपके बंद करने तक वे आपको देख सकते हैं
 They can see you until {}|वे आपको {} तक देख सकते हैं
 They can't see you|वे आपको नहीं देख सकते
@@ -1402,7 +1397,6 @@ Top of the scale (mph)|स्केल का अधिकतम (mph)
 {} Petrol|{} पेट्रोल
 {} Diesel|{} डीज़ल
 {} Electric|{} बिजली
-With a car adapter it shows the car's own level, if the car reports it. Otherwise it works it out from the tank size, your last full fill-up, your usual mileage and the distance since then, and puts a ~ in front. Set the tank size in the Garage and log two full fill-ups first.|कार एडाप्टर हो और कार बताए, तो कार का अपना लेवल दिखता है। नहीं तो यह टंकी का साइज़, पिछली बार फ़ुल टंकी, आपका आम माइलेज और उसके बाद की दूरी से हिसाब लगाता है और आगे ~ लगाता है। पहले गैराज में टंकी का साइज़ डालें और दो बार फ़ुल टंकी लिखें।
 Where are the turn signal and headlight lamps?|इंडिकेटर और हेडलाइट की बत्तियाँ कहाँ हैं?
 A standard OBD-II plug doesn't report them, so the dashboard only shows lamps it has real data for.|आम OBD-II प्लग इनकी जानकारी नहीं देता, इसलिए डैशबोर्ड सिर्फ़ वही बत्तियाँ दिखाता है जिनका असली डेटा मिलता है।
 Cloud sync|क्लाउड सिंक
@@ -1566,3 +1560,17 @@ Previous route|पिछला रास्ता
 Next route|अगला रास्ता
 Tap a route to see which trip it is|यात्रा देखने के लिए किसी रास्ते पर टैप करें
 Open trip|यात्रा खोलें
+Tap to set fuel level|ईंधन लेवल डालने के लिए टैप करें
+Set the fuel level|ईंधन लेवल डालें
+Fuel level|ईंधन लेवल
+Set what the gauge shows|मीटर जो दिखाए वह डालें
+The gauge shows|मीटर दिखाता है
+Petrol or diesel|पेट्रोल या डीज़ल
+Enter the tank size and the mileage|टंकी का साइज़ और माइलेज डालें
+Mileage ({})|माइलेज ({})
+Set it to what the gauge in your vehicle shows. From there the app counts down with every kilometre, until you fill up or set it again.|गाड़ी का मीटर जो दिखाए वही डालें। वहाँ से ऐप हर किलोमीटर के साथ घटाता है, जब तक आप ईंधन न भरवाएँ या फिर से न डालें।
+They appear in the order you tap them. For Fuel left, set the fuel level in the Garage once.|जिस क्रम में टैप करेंगे उसी में दिखेंगे। बचे ईंधन के लिए गैराज में एक बार ईंधन लेवल डालें।
+Optional. With the tank size, indieTrip can work out how much fuel is left.|ज़रूरी नहीं। टंकी का साइज़ हो तो indieTrip बचा ईंधन बता सकता है।
+With a car adapter it shows the car's own level, if the car reports it. Otherwise tap the fuel on the dashboard, or Fuel level in the Garage, and set what the gauge in your vehicle shows. From there the app counts down with the distance and your mileage, and puts a ~ in front. Logging a full tank sets it to full again.|कार एडाप्टर हो और कार बताए, तो कार का अपना लेवल दिखता है। नहीं तो डैशबोर्ड पर ईंधन पर, या गैराज में ईंधन लेवल पर टैप करें और गाड़ी का मीटर जो दिखाए वह डालें। वहाँ से ऐप दूरी और आपके माइलेज से घटाता है और आगे ~ लगाता है। फ़ुल टंकी लिखने पर यह फिर से फ़ुल हो जाता है।
+Tap the fuel on the dashboard, or Fuel level in the Garage, and set what the gauge in your vehicle shows. From there the app counts down with the distance and your mileage. That is why it has a ~ in front. Logging a full tank sets it to full again. Browsers on the iPhone cannot talk to a car adapter.|डैशबोर्ड पर ईंधन पर, या गैराज में ईंधन लेवल पर टैप करें और गाड़ी का मीटर जो दिखाए वह डालें। वहाँ से ऐप दूरी और आपके माइलेज से घटाता है, इसीलिए आगे ~ लगा है। फ़ुल टंकी लिखने पर यह फिर से फ़ुल हो जाता है। iPhone के ब्राउज़र कार एडाप्टर से बात नहीं कर सकते।
+Fuel type|ईंधन का प्रकार

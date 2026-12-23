@@ -6,7 +6,8 @@ import { colors, drawFace, gaugeMax, lineChart, prepare, ratioOf } from './gauge
 import { Camera, fingers, onScreen, place, world } from './camera.js'
 import { INK, drawNight, places, Wave } from './mapdash.js'
 import { LAMPS, LOW, lampsOn, speedoStat, statNames, tankOf } from './cluster.js'
-import { btn, confirmBox, count, data, films, fitButton, gpsState, h, head, icon, iconBtn, makeMap, open, rec, runKm, saveTrip, seg, set, shareFile, sheet, startTrip, stat, tab, toast, toggle, turnOff, zoneRuns, go, guide } from './app.js'
+import { isKg, left, usual } from './fuel.js'
+import { btn, confirmBox, count, data, field, films, number, fitButton, gpsState, h, head, icon, iconBtn, makeMap, open, rec, runKm, saveTrip, seg, set, shareFile, sheet, startTrip, stat, store, tab, toast, toggle, turnOff, zoneRuns, go, guide } from './app.js'
 import { menu, page, put } from './pages.js'
 import { rest as ways } from './guide.js'
 import { CAR, GREY, tintedTiles } from './tiles.js'
@@ -35,7 +36,23 @@ export function dashSync(leaving) {
   if (!box) { box = h('section.full', { id: 'dash', 'aria-label': 'Dashboard' }); document.body.append(box); document.body.style.overflow = 'hidden'; clearInterval(clock); clock = setInterval(dashPaint, 1000) }
   box.classList.toggle('turned', innerHeight > innerWidth); dashPaint()
 }
-const tankSays = (tank, v, s) => tank ? `~${tank.percent}% · ~${Math.round(U.distVal(tank.km * 1000, s))} ${U.distUnit(s)}` : v?.tankL || v?.tankKg ? 'Fill up once to see it' : 'Tank size not set'
+export const tankSays = (tank, s) => tank ? `~${tank.percent}% · ~${Math.round(U.distVal(tank.km * 1000, s))} ${U.distUnit(s)}` : 'Tap to set fuel level'
+/** What the fuel gauge in the vehicle shows now. With it, the size of the tank and the mileage, the app counts down from there; no full tank is needed. */
+export function fuelSheet() {
+  const s = data.settings, v = activeVehicle(data); if (!v) return
+  const fills = data.fuel.filter(f => f.vehicleId === v.id), now = odo(v), l = left(fills, v, now), last = [...fills].sort((a, b) => b.date - a.date)[0], gal = U.metric(s) ? 1 : 3.78541, small = x => x ? String(+x.toFixed(1)) : '', num = { inputMode: 'decimal' }
+  let kg = l?.kg ?? v.gauge?.kg ?? (last ? isKg(last.fuelType) : !!v.tankKg && !v.tankL), f, size, per; const kinds = h('div'), rest = h('div.row.top'), says = h('b.num'), level = h('input', { type: 'range', min: 0, max: 100, value: tankOf(data, v, now)?.percent ?? 50, 'aria-label': 'Fuel level', oninput: () => { says.textContent = level.value + '%' } })
+  const show = k => {
+    kg = k; f = []; size = kg ? v.tankKg : v.tankL / gal; per = usual(fills, v, kg); per &&= U.perAmount(per, s, kg); kinds.replaceChildren(seg([[false, 'Petrol or diesel'], [true, 'CNG']], kg, show, 'Fuel type'))
+    rest.replaceChildren(field(kg ? 'CNG cylinder (kg)' : `Fuel tank (${U.metric(s) ? 'L' : 'gal'})`, { ...num, value: small(size) }, f), field(`Mileage (${U.economyUnit(s, kg)})`, { ...num, value: small(per) }, f))
+  }
+  show(kg); says.textContent = level.value + '%'
+  sheet('Fuel level', h('div.stack', {}, kinds, h('div.row', {}, h('span.grow', {}, 'The gauge shows'), says), level, rest, h('p.sub', {}, 'Set it to what the gauge in your vehicle shows. From there the app counts down with every kilometre, until you fill up or set it again.')), { save: () => {
+    const [a, b] = f.map(number); if (!(a > 0 && b > 0)) return 'Enter the tank size and the mileage'
+    // What wasn't changed keeps its exact value
+    store.update(d => { const x = d.vehicles.find(q => q.id === v.id); if (f[0].value !== small(size)) x[kg ? 'tankKg' : 'tankL'] = kg ? a : a * gal; if (f[1].value !== small(per)) x[kg ? 'perKg' : 'perL'] = U.perAmount(b, s, kg, true); x.gauge = { kg, percent: +level.value, km: odo(x), at: Date.now() } }); dashPaint()
+  } })
+}
 const shut = () => iconBtn('x', 'Close the dashboard', () => { mode = sideways() ? 'off' : 'auto'; hide() })
 export const DASHES = [['map', 'Car screen'], ['mine', 'My speedometer'], ['dials', 'Two dials']]
 const change = () => { const i = DASHES.findIndex(d => d[0] === data.settings.dashStyle), b = iconBtn('speedo', 'Change the dashboard', () => { const n = DASHES[(i + 1) % 3]; set({ dashStyle: n[0] }); toast(n[1]) }); b.classList.add('other'); return b }
@@ -63,8 +80,8 @@ function night() {
   const mine = s.dashStyle === 'mine', c = mine && colors(), ink = mine ? { back: c.bg, deep: c.surface, line: c.border, dim: c.muted, text: c.text, blue: c.accent, cyan: c.accent, orange: c.accent, red: c.red, green: c.green, amber: c.amber } : INK
   box.classList.add('night'); box.classList.toggle('mine', mine)
   if (!parts) {
-    parts = { style: s.dashStyle, map: h('div.dmap'), clip: h('div.dclip'), car: h('div.car', { 'aria-hidden': 'true' }), north: h('button.north', { type: 'button', onclick: () => { if (parts.cam.free) { parts.cam.northUp(); return film() } const n = !data.settings.dashNorth; set({ dashNorth: n }); toast(n ? 'North is up' : 'The way you drive is up'); dashPaint() } }), centre: h('button.centre', { type: 'button', onclick: () => { parts.cam.recentre(); film() } }, icon('aim'), h('span', {}, 'Re-centre')), cam: new Camera(), face: mine && h('canvas.face', { role: 'img' }), turn: h('div.turn'), art: h('canvas', { role: 'img' }), tops: h('div.tops'), lamps: h('div.lit'), clock: h('b.num'), way: h('b.num'), act: h('div'), was: null }
-    box.replaceChildren(h('div.stage', {}, parts.clip, parts.art, parts.face, parts.tops, parts.turn, parts.lamps, h('span.osm', { translate: 'no' }, '© OpenStreetMap contributors'), h('div.foot', {}, parts.clock, parts.act, parts.way), parts.north, parts.centre, change(), shut())); parts.clip.append(parts.map, parts.car); fingers(parts.art, parts.cam, e => { const r = parts.art.getBoundingClientRect(), [x, y] = box.classList.contains('turned') ? [e.clientY - r.top, r.right - e.clientX] : [e.clientX - r.left, e.clientY - r.top], c = places(parts.art.clientWidth, parts.art.clientHeight).car; return [x - c[0], y - c[1]] }, film)
+    parts = { style: s.dashStyle, map: h('div.dmap'), clip: h('div.dclip'), car: h('div.car', { 'aria-hidden': 'true' }), north: h('button.north', { type: 'button', onclick: () => { if (parts.cam.free) { parts.cam.northUp(); return film() } const n = !data.settings.dashNorth; set({ dashNorth: n }); toast(n ? 'North is up' : 'The way you drive is up'); dashPaint() } }), centre: h('button.centre', { type: 'button', onclick: () => { parts.cam.recentre(); film() } }, icon('aim'), h('span', {}, 'Re-centre')), cam: new Camera(), face: mine && h('canvas.face', { role: 'img' }), turn: h('div.turn'), art: h('canvas', { role: 'img' }), tops: h('div.tops'), lamps: h('div.lit'), fuel: h('button.level', { type: 'button', 'aria-label': 'Set the fuel level', onclick: fuelSheet }), clock: h('b.num'), way: h('b.num'), act: h('div'), was: null }
+    box.replaceChildren(h('div.stage', {}, parts.clip, parts.art, parts.face, parts.tops, parts.turn, parts.lamps, h('span.osm', { translate: 'no' }, '© OpenStreetMap contributors'), h('div.foot', {}, parts.clock, parts.act, parts.way), parts.north, parts.centre, parts.fuel, change(), shut())); parts.clip.append(parts.map, parts.car); fingers(parts.art, parts.cam, e => { const r = parts.art.getBoundingClientRect(), [x, y] = box.classList.contains('turned') ? [e.clientY - r.top, r.right - e.clientX] : [e.clientX - r.left, e.clientY - r.top], c = places(parts.art.clientWidth, parts.art.clientHeight).car; return [x - c[0], y - c[1]] }, film)
     parts.car.innerHTML = '<svg viewBox="0 0 40 40"><defs><radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="20" cy="20" r="58"><stop offset=".2" stop-color="#35d8ff" stop-opacity=".75"/><stop offset="1" stop-color="#35d8ff" stop-opacity="0"/></radialGradient></defs><path d="M20 20L-6-32A58 58 0 0 1 46-32z" fill="url(#beam)"/><circle cx="20" cy="20" r="19" fill="#35d8ff" opacity=".28"/><path d="M20 5l11 28-11-6-11 6z" fill="#fff" stroke="#0b63c9" stroke-width="2" stroke-linejoin="round"/></svg>'
     parts.north.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5l6 15H14z" fill="#ff5a5a"/><path d="M20 35l6-15H14z" fill="var(--ink)"/></svg>'
     parts.clip.style.display = parts.north.style.display = 'none'; parts.drop = () => { parts.L?.remove(); parts.L = null }
@@ -73,7 +90,7 @@ function night() {
   const w = parts.art.clientWidth, H = parts.art.clientHeight, p = prepare(parts.art); if (!p) return
   const last = rec.points.length ? null : data.trips.find(t => t.points.length)?.points.at(-1), here = at.lat != null ? at : rec.points.at(-1) ?? last
   const stage = box.firstChild, safe = parseFloat(getComputedStyle(stage).scrollPaddingLeft) || 0, spot = places(w, H, safe)
-  if (parts.size !== [w, H, safe].join()) { parts.size = [w, H, safe].join(); const [cx, cy] = spot.car, px = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v + 'px'])), side = 2 * Math.ceil(Math.hypot(Math.max(cx, w - cx), Math.max(cy, H - cy))); parts.spot = [cx, cy]; Object.assign(parts.map.style, px({ left: cx - side / 2, top: cy - side / 2, width: side, height: side })); parts.north.style.left = spot.north + 'px'; stage.style.setProperty('--mid', spot.between(H * .25) + 'px'); parts.L?.invalidateSize({ pan: false }); film() }
+  if (parts.size !== [w, H, safe].join()) { parts.size = [w, H, safe].join(); const [cx, cy] = spot.car, px = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v + 'px'])), side = 2 * Math.ceil(Math.hypot(Math.max(cx, w - cx), Math.max(cy, H - cy))); parts.spot = [cx, cy]; Object.assign(parts.map.style, px({ left: cx - side / 2, top: cy - side / 2, width: side, height: side })); parts.north.style.left = spot.north + 'px'; Object.assign(parts.fuel.style, px({ left: spot.right[0] - spot.r * .7, top: spot.right[1] + spot.r * .34, width: spot.r * 1.4, height: spot.r * .54 })); stage.style.setProperty('--mid', spot.between(H * .25) + 'px'); parts.L?.invalidateSize({ pan: false }); film() }
   if (here) {
     if (!parts.L) {
       parts.clip.style.display = parts.north.style.display = ''; const day = mine && document.documentElement.dataset.theme === 'light', m = parts.L = makeMap(parts.map, day ? L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, updateWhenIdle: false }) : tintedTiles(mine ? GREY : CAR)); parts.map.classList.remove('night'); m.attributionControl.remove(); for (const x of ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard']) m[x]?.disable()
@@ -91,11 +108,11 @@ function night() {
   parts.turn.replaceChildren(...(n ? [n.turn && turnIcon(n.turn), h('div.grow', {}, n.turn ? h('b', {}, n.far && h('span.num', {}, n.far + '  '), h('span', {}, n.say)) : h('span', {}, n.wait), n.road && h('div.cut', { translate: 'no' }, n.road))] : [h('button', { type: 'button', onclick: () => go('live') }, icon('way'), h('span', {}, 'Where to?'))]).filter(Boolean))
   box.firstChild.classList.toggle('guided', !!n); parts.lamps.replaceChildren(...LAMPS.filter(([id]) => lit.has(id)).map(([, t, col, ic]) => h('span.' + col, { role: 'img', 'aria-label': t }, icon(ic))))
   parts.clock.textContent = U.time(now); parts.way.textContent = n?.left ? n.left : at.heading == null ? '—' : T(U.compass(at.heading)); action()
-  const speed = U.speed(k, s), says = tankSays(tank, v, s); parts.art.setAttribute('aria-label', `${T(on ? U.spd(k, s) : 'No speed yet')}. ${T(tank?.kg ? 'CNG' : 'Fuel')} ${T(says)}`)
+  const speed = U.speed(k, s), says = tankSays(tank, s); parts.art.setAttribute('aria-label', `${T(on ? U.spd(k, s) : 'No speed yet')}. ${tank ? T(tank.kg ? 'CNG' : 'Fuel') + ' ' : ''}${T(says)}`)
   if (mine) { const [cx, cy] = spot.left, r = spot.r, q = ratioOf(s.gaugeStyle), fw = Math.round(q > 1.2 ? r * 2.1 : r * 2.02), f = parts.face; Object.assign(f.style, { width: fw + 'px', left: Math.round(cx - fw / 2) + 'px', top: Math.round(cy - fw / q / 2) + 'px' }); f.setAttribute('aria-label', T(on ? U.spd(k, s) : 'No speed yet')); drawFace(f, s.gaugeStyle, k, s, v?.type, on, q) }
   drawNight(p.x, p.w, p.h, { ink, mine, safe, speed, text: !on ? '—' : s.speedDecimals ? speed.toFixed(1) : String(Math.round(speed)), unit: U.speedUnit(s), max: gaugeMax(s, v?.type), limit: s.alertsOn ? U.speed(s.speedLimitKmh, s) : null, over: rec.over, live: on, foot: v ? U.odo(odo(v), s) : '',
     wave: l, now, top: Math.max(60, s.alertsOn ? s.speedLimitKmh : 0, ...l.map(q => q.v)) * 1.05, value: l.length > 1 ? `${Math.round(U.speed(avg, s))} ${U.speedUnit(s)}` : '—', label: T('Avg, last 2 minutes'),
-    arc: tank ? tank.percent / 100 : null, arcColor: tank && tank.percent <= LOW ? 'amber' : 'green', arcText: tank ? T(`Range ~${Math.round(U.distVal(tank.km * 1000, s))} ${U.distUnit(s)}`) : T(says) })
+    arc: tank ? tank.percent / 100 : null, arcColor: tank && tank.percent <= LOW ? 'amber' : 'green', arcText: tank ? `${T(tank.kg ? 'CNG' : 'Fuel')} ${says}` : T(says) })
 }
 export const openDash = () => { mode = 'on'; dashSync() }
 export function dashPaint() {
@@ -104,10 +121,10 @@ export function dashPaint() {
   if (data.settings.dashStyle !== 'dials') return night()
 
   box.classList.remove('night', 'mine'); const s = data.settings, v = activeVehicle(data), on = gpsState() === 'ok', k = rec.live.kmh, tank = tankOf(data, v, odo(v)), lit = lampsOn(data, v, odo(v), { over: rec.over, gps: gpsState(), recording: rec.status === 'recording' })
-  const says = tankSays(tank, v, s)
+  const says = tankSays(tank, s)
   // Buttons stay in place while they do the same thing, or a tap could be lost between two rounds.
   if (!parts) {
-    parts = { style: s.dashStyle, lamps: h('div.lit'), face: h('canvas', { role: 'img' }), mid: h('div.middle'), act: h('div'), nums: h('div.grid.large'), under: h('div.under'), was: null }
+    parts = { style: s.dashStyle, lamps: h('div.lit'), face: h('canvas', { role: 'img' }), mid: h('div.middle'), act: h('div'), nums: h('div.grid.large'), under: h('div.under', { onclick: fuelSheet }), was: null }
     box.replaceChildren(h('div.lamps', {}, parts.lamps, change(), shut()), h('div.cluster', {}, h('div.dial', {}, parts.face), h('div.middle', {}, parts.mid, parts.act), parts.nums), parts.under)
   }
   action()
@@ -166,7 +183,7 @@ function watch(f, name) { const url = URL.createObjectURL(f.blob), d = sheet(nam
 // ------------------------------------------------------------------ settings and sharing
 export function numberSettings(up) {
   const s = data.settings, flip = k => up({ stats: s.stats.includes(k) ? s.stats.filter(x => x !== k) : [...s.stats, k] })
-  return [h('div', {}, h('span.label', {}, 'Numbers on the Speedo tab'), h('div.wrap', {}, statNames.map(([k, n]) => { const i = s.stats.indexOf(k); return h('button.chip' + (i < 0 ? '' : '.on'), { type: 'button', 'aria-pressed': String(i >= 0), onclick: () => flip(k) }, i >= 0 && h('span', {}, `${i + 1} `), h('span', {}, n)) })), h('p.sub', {}, 'They appear in the order you tap them. Fuel left needs the tank size of your vehicle and full fill-ups.')),
+  return [h('div', {}, h('span.label', {}, 'Numbers on the Speedo tab'), h('div.wrap', {}, statNames.map(([k, n]) => { const i = s.stats.indexOf(k); return h('button.chip' + (i < 0 ? '' : '.on'), { type: 'button', 'aria-pressed': String(i >= 0), onclick: () => flip(k) }, i >= 0 && h('span', {}, `${i + 1} `), h('span', {}, n)) })), h('p.sub', {}, 'They appear in the order you tap them. For Fuel left, set the fuel level in the Garage once.')),
     h('div', {}, h('span.label', {}, 'Size of the numbers'), seg([[false, 'Normal'], [true, 'Large']], s.statsBig, x => up({ statsBig: x }), 'Size of the numbers')),
     toggle('Dashboard when turned', 'Turn the phone sideways on the Speedo tab for a full-screen dashboard. The button at the top opens it too', s.dashTurn, x => up({ dashTurn: x })),
     h('div', {}, h('span.label', {}, 'Landscape dashboard'), seg(DASHES, s.dashStyle, x => up({ dashStyle: x }), 'Landscape dashboard'), h('p.sub', {}, 'Car screen: its own look, always dark. My speedometer: the style and colours you chose above. Both have the map, the next turn and the graph.')), toggle('North at the top of the map', 'Off: the map turns, so the way you drive is always up. The compass on the dashboard switches it too', s.dashNorth, x => up({ dashNorth: x }))]

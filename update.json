@@ -1,7 +1,7 @@
 {
-  "versionCode": 29,
-  "versionName": "1.18.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.18.0-direct.apk",
-  "sha256": "4e385b5d98661e54382deb82d25ca9d868a4a60d4019a1c31ef1cedb86e4aa49",
-  "notes": "All routes in Stats now opens over the whole screen. Drag and zoom the map, tap a route to see which trip it is, and step through your routes with the arrows. Open trip takes you to its details."
+  "versionCode": 30,
+  "versionName": "1.19.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.19.0-direct.apk",
+  "sha256": "542c9bd1a4d2c0622d33e502fa256a4da2692cf78a43901ba77942d70d1eabcc",
+  "notes": "You can now set the fuel level yourself. Tap the fuel on the dashboard, or Fuel level in the Garage, and choose what the gauge in your vehicle shows, for petrol, diesel or CNG. The app counts down from there and shows the level and the range. No full tank needed."
 }
