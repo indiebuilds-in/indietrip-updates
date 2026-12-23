@@ -4,6 +4,7 @@ import { T, locale } from './lang.js'
 import * as I from './insights.js'
 import { FACES, TINTS, bars, colors, drawFace, lineChart, prepare } from './gauge.js'
 import { fullReplay, numberSettings, old, shareApp, videosPage } from './dash.js'
+import { routesMap } from './routes.js'
 import { cloudSays, friendsPage, syncPage, videoSheet } from './more.js'
 import { $, TABS, account, apple, btn, confirmBox, count, data, day, draw, field, fitButton, fromDay, go, h, head, icon, iconBtn, importGpx, makeMap, mapLink, number, open, photos, rec, seg, set, sheet, sync, shareFile, stat, store, sub, toast, toggle, tripId, zoneRuns } from './app.js'
 
@@ -288,7 +289,7 @@ function overview(root) {
 }
 function allRoutes(l) {
   const lines = l.slice(0, 200).map(t => { const e = Math.max(1, Math.floor(t.points.length / 100)); return t.points.filter((_, i) => i % e === 0 || i === t.points.length - 1) }).filter(p => p.length > 1)
-  return still('mid', lines.flat().map(p => [p.lat, p.lng]), (x, at) => { x.strokeStyle = '#1f63d6b3'; x.lineWidth = 3; x.lineJoin = 'round'; for (const p of lines) { x.beginPath(); p.forEach((q, i) => i ? x.lineTo(...at(q.lat, q.lng)) : x.moveTo(...at(q.lat, q.lng))); x.stroke() } })
+  return h('div.opens', { onclick: () => routesMap(l) }, still('mid', lines.flat().map(p => [p.lat, p.lng]), (x, at) => { x.strokeStyle = '#1f63d6b3'; x.lineWidth = 3; x.lineJoin = 'round'; for (const p of lines) { x.beginPath(); p.forEach((q, i) => i ? x.lineTo(...at(q.lat, q.lng)) : x.moveTo(...at(q.lat, q.lng))); x.stroke() } }), lines.length > 0 && h('button.fit', { type: 'button', 'aria-label': 'Open the map' }, icon('wide')))
 }
 function heat(e, share) { if (share > 0) { const k = Math.round(25 + 75 * share); e.style.background = `color-mix(in srgb, var(--f2) ${k}%, var(--surface2))`; if (k > 35 && document.documentElement.dataset.theme === 'dark') e.style.color = '#12160a' } return e }
 function monthGrid(r, metres) {

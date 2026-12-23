@@ -79,3 +79,8 @@ export function fingers(el, cam, point, on) {
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up)
   el.addEventListener('wheel', e => { e.preventDefault(); if (!cam.goal) return; const p = point(e); cam.touch(); cam.drag(p, p, 2 ** (-Math.max(-60, Math.min(60, e.deltaY)) / 120), 0); on() }, { passive: false })
 }
+
+/** Which lines (lists of places on the world map) pass within `reach` of a place, the nearest first. */
+export const nearLines = (lines, [x, y], reach) => lines.map((l, n) => { let best = Infinity; for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], dx = l[i][0] - a, dy = l[i][1] - b, long = dx * dx + dy * dy, k = long ? Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) / long)) : 0; best = Math.min(best, Math.hypot(x - a - dx * k, y - b - dy * k)) } return [n, best] }).filter(q => q[1] <= reach).sort((a, b) => a[1] - b[1]).map(q => q[0])
+/** What a tap picks: the nearest one, and with another tap the next of those that share the road. */
+export const pickLine = (hits, now) => { if (!hits.includes(now)) return hits[0] ?? null; const l = [...hits].sort((a, b) => a - b); return l[(l.indexOf(now) + 1) % l.length] }

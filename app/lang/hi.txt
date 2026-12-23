@@ -1560,3 +1560,9 @@ Re-centre|मुझ पर लाएँ
 Show my location|मेरी जगह दिखाएँ
 How do I move the dashboard map?|डैशबोर्ड का नक्शा कैसे खिसकाएँ?
 Drag it with one finger, pinch to zoom, turn it with two fingers, or tap twice to zoom in. The map then stays where you put it. Tap Re-centre and it follows you again. Only do this when you stand still, or let someone else do it.|एक उंगली से खिसकाएँ, दो उंगलियों से ज़ूम करें या घुमाएँ, या दो बार टैप करके पास लाएँ। नक्शा वहीं रहता है जहाँ आपने रखा। "मुझ पर लाएँ" पर टैप करें तो वह फिर आपके साथ चलता है। यह केवल गाड़ी रुकी होने पर करें, या किसी और से करवाएँ।
+Open the map|नक्शा खोलें
+Show all routes|सभी रास्ते दिखाएँ
+Previous route|पिछला रास्ता
+Next route|अगला रास्ता
+Tap a route to see which trip it is|यात्रा देखने के लिए किसी रास्ते पर टैप करें
+Open trip|यात्रा खोलें
