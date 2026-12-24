@@ -1,0 +1,71 @@
+// What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
+// # Android version|web version|date      - both apps   a only Android   w only the web app
+// [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.21.0|1.17.0|2026-12-24
+- [[What's new>settings/changes]]: every update in one list. Tap a marked word and you are there. || [[नया क्या है>settings/changes]]: हर अपडेट एक ही सूची में। रंगीन शब्द पर टैप करें और वही जगह खुल जाएगी।
+- [[Alerts tab>alerts]]: all notifications of your rides in one place, also the ones you did not see. || [[अलर्ट टैब>alerts]]: आपकी यात्राओं के सभी नोटिफ़िकेशन एक जगह, जो आपने नहीं देखे वे भी।
+# 1.20.0|1.16.0|2026-12-23
+- CNG and petrol have a level each. Set both under [[Fuel level>garage/fuel]]. || CNG और पेट्रोल का अलग-अलग लेवल। दोनों को [[ईंधन लेवल>garage/fuel]] में सेट करें।
+- A CNG / Petrol button on the [[dashboard>dash]]: only the fuel in use goes down. || [[डैशबोर्ड>dash]] पर CNG / पेट्रोल बटन: जो ईंधन चल रहा है वही घटता है।
+# 1.19.0|1.15.0|2026-12-23
+- Set the [[fuel level>garage/fuel]] yourself, as the gauge in your vehicle shows it. No full tank needed. || [[ईंधन लेवल>garage/fuel]] खुद सेट करें, जैसा गाड़ी का मीटर दिखाता है। टैंक फुल करना ज़रूरी नहीं।
+# 1.18.0|1.14.0|2026-12-23
+- [[All routes>stats/routes]] opens over the whole screen. Drag, zoom, and tap a route to see its trip. || [[सभी रास्ते>stats/routes]] पूरी स्क्रीन पर खुलते हैं। खिसकाएँ, ज़ूम करें, और रास्ते पर टैप करके उसकी ट्रिप देखें।
+# 1.17.0|1.13.0|2026-12-23
+- The [[dashboard>dash]] fills the whole screen, with bigger dials and no outline. || [[डैशबोर्ड>dash]] पूरी स्क्रीन भरता है, डायल बड़े हैं और बॉर्डर नहीं है।
+# 1.16.0|1.12.0|2026-12-23
+- The [[dashboard map>dash]] moves with your fingers: drag, pinch, turn. Re-centre follows you again. || [[डैशबोर्ड का मैप>dash]] उँगलियों से चलता है: खिसकाएँ, ज़ूम करें, घुमाएँ। बीच में लाने वाला बटन फिर आपके साथ चलता है।
+- A button on the [[Live map>live]] shows your own location. || [[लाइव मैप>live]] का एक बटन आपकी अपनी लोकेशन दिखाता है।
+# 1.15.0|1.11.0|2026-12-23
+- The [[dashboard map>dash]] is bigger and turns with you. Tap the compass to put north at the top. || [[डैशबोर्ड का मैप>dash]] बड़ा है और आपके साथ घूमता है। उत्तर को ऊपर रखने के लिए कंपास पर टैप करें।
+a CNG mileage in km/kg while you drive, with a [[car adapter>settings/car]]. || [[कार एडाप्टर>settings/car]] के साथ चलते हुए CNG का माइलेज km/kg में।
+# 1.14.0|1.10.0|2026-12-23
+- Three [[dashboard looks>settings/speedo]]: Car screen, My speedometer and Two dials. || [[डैशबोर्ड के तीन रूप>settings/speedo]]: कार स्क्रीन, मेरा स्पीडोमीटर और दो डायल।
+- [[From and To>live]] on the Live map: share the route with your group and see the next turn. || लाइव मैप पर [[कहाँ से और कहाँ तक>live]]: रास्ता ग्रुप को भेजें और अगला मोड़ देखें।
+- [[Ride buttons>live]]: Need fuel, Wait for me, Danger on the road and more. || [[राइड के बटन>live]]: ईंधन चाहिए, मेरा इंतज़ार करें, सड़क पर ख़तरा और भी।
+# 1.13.0|1.9.0|2026-12-23
+- [[Cloud sync>settings/sync]]: log in on any phone and your trips, vehicles and costs are there. || [[क्लाउड सिंक>settings/sync]]: किसी भी फ़ोन पर लॉग इन करें, आपकी ट्रिप, गाड़ियाँ और ख़र्च वहीं मिलेंगे।
+- A new [[landscape dashboard>dash]] with speed, live map, speed graph and range. || स्पीड, लाइव मैप, स्पीड ग्राफ़ और रेंज वाला नया [[आड़ा डैशबोर्ड>dash]]।
+# 1.12.0|1.8.0|2026-12-23
+- Six car-style [[speedometers>settings/speedo]], and you choose the numbers below them. || गाड़ी जैसे छह [[स्पीडोमीटर>settings/speedo]], और नीचे के नंबर आप चुनते हैं।
+- The app in [[Hindi>settings/display]]. || ऐप [[हिन्दी>settings/display]] में।
+a Choose the [[app icon>settings/display]]. || [[ऐप का आइकन>settings/display]] चुनें।
+- A page for your [[trip videos>stats/videos]]. || आपके [[ट्रिप वीडियो>stats/videos]] का पेज।
+# 1.11.0|1.7.0|2026-12-23
+- CNG: [[fill-ups>garage]] in kilograms and mileage in km/kg. || CNG: [[ईंधन भरने का हिसाब>garage]] किलोग्राम में और माइलेज km/kg में।
+- [[Asks at petrol pumps>settings/driving]] whether you want to log the fuel. || [[पेट्रोल पंप पर पूछता है>settings/driving]] कि ईंधन लिखना है या नहीं।
+- Mileage in km/L. Change it under [[Units and format>settings/units]]. || माइलेज km/L में। इसे [[इकाइयाँ और फ़ॉर्मैट>settings/units]] में बदलें।
+# 1.10.0|1.6.0|2026-12-23
+a [[Car adapter (OBD-II)>settings/car]]: engine speed, temperature, fuel use and fault codes. || [[कार एडाप्टर (OBD-II)>settings/car]]: इंजन की स्पीड, तापमान, ईंधन की खपत और फ़ॉल्ट कोड।
+w [[Trips>trips]] recorded with a car adapter on Android show their engine data here too. || Android पर कार एडाप्टर से रिकॉर्ड की गई [[ट्रिप>trips]] का इंजन डेटा यहाँ भी दिखता है।
+# 1.9.0|1.5.0|2026-12-22
+- [[Friends' totals>stats/friends]]: how far everyone in your group drove. || [[दोस्तों का कुल>stats/friends]]: ग्रुप में किसने कितना चलाया।
+- [[Trip videos>trip]]: open a trip and make a video of the route or your top speed. || [[ट्रिप वीडियो>trip]]: कोई ट्रिप खोलें और रास्ते या सबसे तेज़ पल का वीडियो बनाएँ।
+# 1.8.0|1.4.0|2026-12-22
+- Six more [[speedometers>settings/speedo]], and speed with one decimal. || छह और [[स्पीडोमीटर>settings/speedo]], और दशमलव वाली स्पीड।
+- [[Photos>trip]] for your trips, and a photo card to share. || आपकी ट्रिप के लिए [[फ़ोटो>trip]], और शेयर करने के लिए फ़ोटो कार्ड।
+- [[Segments>stats/segments]]: compare the same road over many trips. || [[सेगमेंट>stats/segments]]: एक ही सड़क की कई ट्रिप में तुलना।
+# 1.7.1|-|2026-12-22
+a [[Place names>settings/privacy]] on old trips too. || पुरानी ट्रिप पर भी [[जगहों के नाम>settings/privacy]]।
+# 1.7.0|1.3.0|2026-12-22
+- [[Trips>trips]] show a small map and place names, with search, split, trim and compare. || [[ट्रिप>trips]] में छोटा मैप और जगहों के नाम, साथ में खोज, बाँटना, काटना और तुलना।
+- [[Tags and rules>settings/tags]] and [[saved places>settings/places]]. || [[टैग और नियम>settings/tags]] और [[सेव की गई जगहें>settings/places]]।
+- [[Towns visited>stats/cities]], [[badges>stats/badges]], [[records>stats/records]] and [[trends>stats/trends]]. || [[घूमे हुए शहर>stats/cities]], [[बैज>stats/badges]], [[रिकॉर्ड>stats/records]] और [[रुझान>stats/trends]]।
+- A [[page for each vehicle>garage/vehicle]], and all [[costs>garage/costs]]. || [[हर गाड़ी का पेज>garage/vehicle]], और सारे [[ख़र्च>garage/costs]]।
+# 1.6.0|1.2|2026-12-22
+- Log in with Google or email. || Google या ईमेल से लॉग इन।
+- [[Notifications>settings/notify]] for calls, joining, and someone who has stopped. || कॉल, जुड़ने और किसी के रुक जाने के [[नोटिफ़िकेशन>settings/notify]]।
+- [["I need help">live]] alerts everyone in your groups with your location. || [["मुझे मदद चाहिए">live]] आपके ग्रुप में सबको आपकी लोकेशन के साथ अलर्ट भेजता है।
+# 1.5.0|1.1|2026-12-22
+- [[Walkie-talkie>live]]: hold the button and talk to your group. || [[वॉकी-टॉकी>live]]: बटन दबाकर अपने ग्रुप से बात करें।
+# 1.4.0|1.0|2026-12-22
+a [[Live location>live]]: travel together and see each other on the map. || [[लाइव लोकेशन>live]]: साथ चलें और एक-दूसरे को मैप पर देखें।
+w The web app for iPhone: [[record trips>speedo]], [[costs>garage]] and [[live location>live]]. || iPhone के लिए वेब ऐप: [[ट्रिप रिकॉर्ड करें>speedo]], [[ख़र्च>garage]] और [[लाइव लोकेशन>live]]।
+# 1.3.0|-|2026-12-22
+a Four new [[speedometers>settings/speedo]]. || चार नए [[स्पीडोमीटर>settings/speedo]]।
+# 1.2.4|-|2026-12-22
+a [[Auto-start>settings/driving]] in slow traffic, with the app closed, and from 5 km/h (1.2.1 to 1.2.4). || धीमे ट्रैफ़िक में, ऐप बंद होने पर और 5 km/h से [[ऑटो-स्टार्ट>settings/driving]] (1.2.1 से 1.2.4)।
+# 1.2.0|-|2026-12-21
+a [[Light and dark theme>settings/display]]. || [[हल्की और गहरी थीम>settings/display]]।
+# 1.1.2|-|2026-12-21
+a [[Trip details>trip]] with elevation and speed charts, sharing, and updates inside the app. || ऊँचाई और स्पीड के चार्ट वाली [[ट्रिप की जानकारी>trip]], शेयर करना, और ऐप के अंदर अपडेट।

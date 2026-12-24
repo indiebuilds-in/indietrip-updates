@@ -149,7 +149,7 @@ export class Recorder {
     this.reset(); this.status = 'idle'
     this.message = !trip ? 'Trip too short — not saved' : (trimAfter != null ? 'Parked — trip saved automatically' : 'Trip saved') +
       (gap ? `. GPS was off for ${U.durShort(gap)} while the screen was off or the app was closed, so part of the route is a straight line.` : '')
-    this.on('stop'); return trip?.id ?? null
+    this.done = trip; this.on('stop'); return trip?.id ?? null
   }
 
   fix(lat, lng, mps, alt, acc, t) {
@@ -217,7 +217,7 @@ export class Recorder {
     const lim = this.s.speedLimitKmh
     if (!this.s.alertsOn) { this.over = null; return }
     if (!this.over) { if (p.kmh > lim + 1) { this.over = p; this.overPeak = p.kmh; this.on('alert') } }
-    else { this.overPeak = Math.max(this.overPeak, p.kmh); if (p.kmh < lim - 2) { if (this.status === 'recording') this.viol.push({ t: this.over.t, lat: this.over.lat, lng: this.over.lng, peakKmh: this.overPeak, limitKmh: lim }); this.over = null } }
+    else { this.overPeak = Math.max(this.overPeak, p.kmh); if (p.kmh < lim - 2) { if (this.status === 'recording') this.viol.push({ t: this.over.t, lat: this.over.lat, lng: this.over.lng, peakKmh: this.overPeak, limitKmh: lim }); this.over = null; if (this.status === 'recording') { this.fast = { peak: this.overPeak, limit: lim }; this.on('calm') } } }
   }
   draft() { return this.status === 'idle' || !this.points.length ? null : { tripId: this.tripId, vehicleId: this.vehicleId, startedAt: this.startedAt, activeMs: this.elapsed() * 1000, auto: this.auto, points: this.points, viol: this.viol } }
   restore(d) {

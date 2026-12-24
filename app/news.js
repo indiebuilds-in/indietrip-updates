@@ -1,0 +1,83 @@
+// The Alerts tab (every notification of the rides, kept on this phone), the list of what changed in each version, and the way to the place a word stands for.
+// The Android app has the same in data/Notices.kt, ui/NoticesPage.kt, ui/WhatsNew.kt and ui/Goto.kt.
+import { U, activeVehicle } from './core.js'
+import * as I from './insights.js'
+import { account, btn, confirmBox, data, draw, go, h, head, icon, mapLink, open, seg, store, tab } from './app.js'
+import { page, put } from './pages.js'
+import { fuelSheet, openDash } from './dash.js'
+import { routesMap } from './routes.js'
+
+export const VERSION = '1.17.0'
+
+// ------------------------------------------------------------------ going there
+/** Where a marked word or a notification can lead. "trip" is the newest one, "trip/ID" a certain one. */
+export const PLACES = ['speedo', 'dash', 'trips', 'trip', 'live', 'garage', 'garage/fuel', 'garage/vehicle', 'garage/costs', 'stats', 'stats/routes', 'stats/cities', 'stats/badges', 'stats/records', 'stats/trends', 'stats/segments', 'stats/videos', 'stats/friends', 'alerts', 'settings',
+  ...['changes', 'driving', 'alerts', 'speedo', 'display', 'units', 'places', 'tags', 'privacy', 'notify', 'sync', 'data', 'help'].map(p => 'settings/' + p)]
+export function goTo(where) {
+  const [to, sub] = where.split('/')
+  if (to === 'dash') { go('speedo'); return openDash() }
+  if (to === 'trip') { const t = sub ? data.trips.find(x => x.id === sub) : data.trips[0]; return go('trips', t?.id ?? null) }
+  go(to); if (!sub) return
+  if (where === 'garage/fuel') { const v = activeVehicle(data); return v && v.type !== 'bicycle' ? fuelSheet() : undefined }
+  if (where === 'stats/routes') return routesMap(I.counted(data.trips))
+  open(sub)
+}
+
+// ------------------------------------------------------------------ what changed
+/** [{version, date, items: [{parts: [{text, to?}]}]}], only what is in this app. */
+export function readChanges(text, column, only, hindi) {
+  const out = []
+  for (const l of text.split('\n')) {
+    if (l.startsWith('# ')) { const [a, w, date] = l.slice(2).trim().split('|'); out.push({ version: [a, w][column], date, items: [] }) }
+    else if (l.startsWith('- ') || l.startsWith(only + ' ')) { const [en, hi] = l.slice(2).split(' || '); out.at(-1).items.push(marked((hindi && hi || en).trim())) }
+  }
+  return out.filter(v => v.version !== '-' && v.items.length)
+}
+export const marked = s => s.split(/\[\[(.+?)>([\w/]+)\]\]/).reduce((l, x, i, all) => { if (i % 3 === 0) { if (x) l.push({ text: x }) } else if (i % 3 === 1) l.push({ text: x, to: all[i + 1] }); return l }, [])
+let file = null
+export function changesPage(root) {
+  const hindi = document.documentElement.lang === 'hi', box = h('div'), fill = () => box.replaceChildren(...readChanges(file, 1, 'w', hindi).map(v => h('section.panel.version', {}, h('div.row.between', {}, h('h2', {}, v.version), v.version === VERSION ? h('span.tagged', {}, 'Installed') : h('span.sub', {}, U.date(+new Date(v.date + 'T12:00')))),
+    h('ul', {}, v.items.map(parts => h('li', {}, parts.map(p => p.to ? h('button.go', { type: 'button', onclick: () => goTo(p.to) }, p.text) : p.text)))))))
+  page(root, "What's new", 'Tap a marked word to open it', box)
+  if (file) fill(); else fetch('lang/changes.txt').then(r => { if (!r.ok) throw 0; return r.text() }).then(t => { file = t; fill() }, () => box.replaceChildren(h('p.sub', {}, 'No connection. Try again.')))
+}
+
+// ------------------------------------------------------------------ notifications
+const MOST = 300, GROUP = ['talk', 'join', 'leave', 'share', 'rest', 'plan', 'say', 'sos'], ICON = { start: 'play', saved: 'check', short: 'x', speed: 'bell', pump: 'fuel', talk: 'mic', join: 'invite', leave: 'leave', share: 'live', rest: 'pause', plan: 'road', say: 'loud', sos: 'sos', update: 'star' }
+let db = null, all = [], seen = 0, which = 'all', changed = () => {}
+/** `on` hears that the number of unread ones may have changed. */
+export function startNotices(database, kv, on) { db = database; all = kv.notices ?? []; seen = kv.noticesSeen ?? 0; changed = on }
+const mine = () => all.filter(n => (n.u ?? null) === (account?.user?.uid ?? null))
+export const unread = () => mine().filter(n => n.at > seen).length
+/** The service worker adds to the same list, so it is read and written in one step. */
+const edit = fn => new Promise((ok, no) => { const t = db.transaction('kv', 'readwrite'), s = t.objectStore('kv'), r = s.get('notices'); r.onsuccess = () => { all = fn(r.result ?? []); s.put(all, 'notices') }; t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error) }).catch(() => {})
+const fresh = () => { if (tab === 'alerts' && !document.querySelector('dialog')) draw(); else changed() }
+export function note(k, title, text = '', more = {}) {
+  const n = { at: Date.now(), k, title, text, u: account?.user?.uid ?? null, ...more }
+  if (!db) { all = [n, ...all].slice(0, MOST); fresh(); return Promise.resolve() }
+  return edit(l => [n, ...l].slice(0, MOST)).then(fresh)
+}
+/** One came in while the app was closed or in the background. */
+export const lookNotices = () => db ? edit(l => l).then(fresh) : Promise.resolve()
+const markSeen = () => { const at = mine()[0]?.at ?? 0; if (at <= seen) return; seen = at; if (db) db.transaction('kv', 'readwrite').objectStore('kv').put(seen, 'noticesSeen') }
+export const clearNotices = () => db ? edit(() => []).then(fresh) : (all = [], fresh())
+let showNew = 0
+/** Which ones were new when the tab was opened stays visible until it is opened again. */
+export const enterNotices = () => { showNew = seen; which = 'all' }
+export function alertsPage(root, permission) {
+  const l = mine().filter(n => which === 'all' || GROUP.includes(n.k) === (which === 'group')), fresh = mine().filter(n => n.at > showNew).length; markSeen(); changed()
+  const rows = []; let last = null
+  for (const n of l) {
+    const d = U.day(n.at); if (d !== last) { last = d; const today = U.day(Date.now()), yest = U.day(Date.now() - 864e5); rows.push(h('h2', {}, d === today ? 'Today' : d === yest ? 'Yesterday' : d)) }
+    const to = n.to ?? (GROUP.includes(n.k) ? 'live' : null)
+    rows.push(h('div.notice' + (n.at > showNew ? '.new' : '') + (n.k === 'sos' ? '.urgent' : ''), {}, h(to ? 'button.row.grow' : 'div.row.grow', { ...(to && { type: 'button', onclick: () => goTo(to) }) }, h('span.pic', {}, icon(ICON[n.k] ?? 'ring')), h('span.grow', {}, h('div.what', {}, n.title), n.text && h('div.sub', {}, n.text)), h('span.sub.when', {}, U.time(n.at))),
+      n.lat != null && h('a.icon', { href: mapLink(n, true), target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Directions' }, icon('way'))))
+  }
+  put(root, head('Notifications', fresh ? `${fresh} new` : 'Everything from your rides'), permission, seg([['all', 'All'], ['ride', 'My rides'], ['group', 'Group']], which, x => { which = x; draw() }, 'Notifications'), rows.length ? rows : h('div.panel.muted', {}, 'Nothing here yet. Trips, petrol stops, speed alerts and messages from your groups are listed here.'),
+    l.length > 0 && btn('Clear all', () => confirmBox('Clear all notifications?', 'The list on this phone is emptied. Your trips stay.', 'Clear all', () => { clearNotices() }), 'plain'), h('p.sub.gap', {}, `The newest ${MOST} are kept, only on this phone.`))
+}
+/** Once after an update. */
+export function saidUpdate(old) {
+  const was = localStorage.version; localStorage.version = VERSION
+  if (was ? was !== VERSION : old) note('update', `indieTrip is now ${VERSION}`, "See what's new", { to: 'settings/changes' })
+}

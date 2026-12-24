@@ -1,7 +1,7 @@
 {
-  "versionCode": 31,
-  "versionName": "1.20.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.20.0-direct.apk",
-  "sha256": "064c8213fc825dc6e7c08fb04f1128e8b34efdcc9f6b21a8351b8c4e8b887bd6",
-  "notes": "CNG and petrol now have a level each. Set both once under Garage, Fuel level. Tap the CNG or Petrol button on the dashboard when you change the fuel: only the one in use goes down. A car with a CNG cylinder starts on CNG."
+  "versionCode": 32,
+  "versionName": "1.21.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.21.0-direct.apk",
+  "sha256": "a73e05d771c38525f8b3a92eb602510f9e1dd130906d5ab342e5535b067559af",
+  "notes": "New Alerts tab: every notification of your rides in one place, with the time, and a tap opens the trip or the group. New in Settings: What is new, a list of every update. Tap a marked word and that feature opens right away."
 }

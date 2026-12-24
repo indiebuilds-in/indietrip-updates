@@ -1579,3 +1579,22 @@ Running on petrol|पेट्रोल पर चल रही है
 Change to petrol|पेट्रोल पर बदलें
 Change to CNG|CNG पर बदलें
 Change this when you flip the switch of your kit. Only the fuel in use goes down.|किट का स्विच बदलने पर इसे भी बदलें। सिर्फ़ चल रहा ईंधन घटता है।
+What's new|नया क्या है
+What changed in each update|हर अपडेट में क्या बदला
+Tap a marked word to open it|खोलने के लिए रंगीन शब्द पर टैप करें
+Installed|यह वाला
+{} new|{} नए
+{} new notifications|{} नए नोटिफ़िकेशन
+Everything from your rides|आपकी यात्राओं की सारी सूचनाएँ
+My rides|मेरी यात्राएँ
+Group|ग्रुप
+Nothing here yet. Trips, petrol stops, speed alerts and messages from your groups are listed here.|अभी यहाँ कुछ नहीं है। ट्रिप, पेट्रोल पंप, स्पीड अलर्ट और आपके ग्रुप के संदेश यहाँ दिखेंगे।
+Clear all|सब हटाएँ
+Clear all notifications?|सभी नोटिफ़िकेशन हटाएँ?
+The list on this phone is emptied. Your trips stay.|इस फ़ोन की सूची खाली हो जाएगी। आपकी ट्रिप बनी रहेंगी।
+The newest {} are kept, only on this phone.|सबसे नए {} रखे जाते हैं, सिर्फ़ इसी फ़ोन पर।
+You reached {}. Your limit is {}.|आप {} तक पहुँचे। आपकी लिमिट {} है।
+Recording started by hand.|रिकॉर्डिंग हाथ से शुरू की गई।
+It was too short.|यह बहुत छोटी थी।
+indieTrip is now {}|indieTrip अब {} है
+See what's new|देखें नया क्या है

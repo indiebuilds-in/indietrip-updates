@@ -1,6 +1,6 @@
 importScripts('lang/translate.js')
-const CACHE = 'indietrip-18'
-const FILES = ['./', 'app.js', 'core.js', 'insights.js', 'pages.js', 'names.js', 'fuel.js', 'account.js', 'push.js', 'walkie.js', 'mic.js', 'gauge.js', 'cluster.js', 'lang.js', 'lang/translate.js', 'lang/hi.txt', 'dash.js', 'mapdash.js', 'guide.js', 'ride.js', 'tiles.js', 'camera.js', 'routes.js', 'sync.js', 'cloud.js', 'totals.js', 'film.js', 'more.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/leaflet.js', 'vendor/leaflet.css']
+const CACHE = 'indietrip-19'
+const FILES = ['./', 'app.js', 'core.js', 'insights.js', 'pages.js', 'names.js', 'fuel.js', 'account.js', 'push.js', 'walkie.js', 'mic.js', 'gauge.js', 'cluster.js', 'lang.js', 'lang/translate.js', 'lang/hi.txt', 'lang/changes.txt', 'news.js', 'dash.js', 'mapdash.js', 'guide.js', 'ride.js', 'tiles.js', 'camera.js', 'routes.js', 'sync.js', 'cloud.js', 'totals.js', 'film.js', 'more.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/leaflet.js', 'vendor/leaflet.css']
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('indietrip-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())))
 self.addEventListener('fetch', e => {
@@ -25,11 +25,11 @@ async function open(circles, { g, m, d }) {
 }
 const WORDS = { fuel: 'Need fuel', food: 'Food break', rest: 'Need a short break', wait: 'Wait for me', slow: 'Slow down', trouble: 'Vehicle problem', hazard: 'Danger on the road', ok: 'All OK' }
 async function received(msg) {
-  const x = await db(), get = k => ask(x, 'readonly', s => s.get(k)), found = (await get('account'))?.verified ? await open((await get('live'))?.circles ?? [], msg) : null
+  const x = await db(), get = k => ask(x, 'readonly', s => s.get(k)), user = await get('account'), found = user?.verified ? await open((await get('live'))?.circles ?? [], msg) : null
   if (!found || found.c.me === msg.m) return null
   const { c, note: n } = found, who = String(n.n ?? '').slice(0, 24) || 'Someone', at = Number.isFinite(n.lat) && Number.isFinite(n.lng) && Math.abs(n.lat) <= 90 && Math.abs(n.lng) <= 180 ? { lat: n.lat, lng: n.lng } : null
   if (Date.now() - n.at > 3600000) return null
-  const make = (title, body, more) => ({ title, body, tag: msg.m + n.k, ...more })
+  const make = (title, body, more) => ({ title, body, tag: msg.m + n.k, keep: { k: n.k, title, text: body, at: Date.now(), u: user.uid ?? null, ...(['sos', 'say', 'rest'].includes(n.k) && at) }, ...more })
   switch (n.k) {
     case 'talk': return make(`${who} is talking`, `${c.name} · Open indieTrip to listen`, { passing: true })
     case 'join': return make(`${who} joined`, c.name)
@@ -45,6 +45,8 @@ async function received(msg) {
     }
   }
 }
+/** For the Alerts tab. news.js writes to the same list. */
+const remember = async n => { const t = (await db()).transaction('kv', 'readwrite'), s = t.objectStore('kv'), r = s.get('notices'); await new Promise((ok, no) => { r.onsuccess = () => s.put([n, ...r.result ?? []].slice(0, 300), 'notices'); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error) }) }
 /** The words for notifications, in the language the app shows. */
 async function tongue() {
   try { const l = languageOf((await ask(await db(), 'readonly', s => s.get('data')))?.settings?.language, navigator.language); return l === 'en' ? s => s : translator(await (await caches.match(`lang/${l}.txt`) ?? await fetch(`lang/${l}.txt`)).text()) } catch { return s => s }
@@ -52,11 +54,12 @@ async function tongue() {
 self.addEventListener('push', e => e.waitUntil((async () => {
   let n = null; try { n = await received(e.data.json().data) } catch {}
   // Something must always be shown: an iPhone stops delivering to apps that stay silent.
-  const { title, body, passing, sos, plan, word, ...rest } = n ?? { title: 'indieTrip', body: 'There is news in one of your groups', tag: 'news' }
+  const { title, body, passing, sos, plan, word, keep, ...rest } = n ?? { title: 'indieTrip', body: 'There is news in one of your groups', tag: 'news' }
   const seen = (await self.clients.matchAll({ type: 'window' })).filter(c => c.visibilityState === 'visible')
   const t = await tongue(); await self.registration.showNotification(t(title), { body: t(body), icon: 'icon-180.png', silent: !!passing && seen.length > 0, ...rest })
   if (sos) seen.forEach(c => c.postMessage({ help: title }))
   if (plan || word) seen.forEach(c => c.postMessage({ said: t(title), plan: !!plan }))
+  if (keep) { try { await remember(keep) } catch {} (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage({ news: true })) }
   if (passing && seen.length) { await new Promise(r => setTimeout(r, 1500)); (await self.registration.getNotifications({ tag: rest.tag })).forEach(x => x.close()) }      // they hear it anyway
 })()))
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil((async () => {
