@@ -21,15 +21,16 @@ export function numbers(ids, ink) {
 }
 
 // ------------------------------------------------------------------ the dashboard
-// auto: it comes when the phone is turned. on: opened with the button. off: closed until the phone is upright or another tab is opened.
+// auto: it comes when the phone is turned. on: opened with the button. off: closed until the screen is upright again. A car screen never is, and its user wants the tabs.
 let mode = 'auto', box = null, parts = null, clock = 0
 const wave = new Wave()
 const hide = () => { parts?.drop?.(); box?.remove(); box = parts = null; clearInterval(clock); document.body.style.overflow = '' }
-const sideways = () => innerWidth > innerHeight && innerHeight < 560 && (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches)
+// Phones, tablets and car screens. A computer with a mouse keeps the page with the tabs.
+const sideways = () => innerWidth > innerHeight && (matchMedia('(pointer: coarse)').matches || (innerHeight < 560 && navigator.maxTouchPoints > 0))
 /** Fits a face into the space there is. */
 function dial(cv, style) { const w = cv.parentNode.clientWidth, H = cv.parentNode.clientHeight, r = ratioOf(style); cv.style.width = Math.floor(Math.min(w, H * r)) + 'px'; return cv }
 export function dashSync(leaving) {
-  if (leaving && mode !== 'auto') mode = 'auto'
+  if (leaving && mode === 'on') mode = 'auto'
   if (mode === 'off' && !sideways()) mode = 'auto'
   const want = tab === 'speedo' && !leaving && (mode === 'on' || (mode === 'auto' && data.settings.dashTurn && sideways())) && !document.querySelector('dialog')
   if (!want) return box && hide()

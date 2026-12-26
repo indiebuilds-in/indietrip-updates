@@ -6,7 +6,7 @@ import * as pages from './pages.js'
 import { Walkie, RATE } from './walkie.js'
 import { Account, Trouble } from './account.js'
 import { Alerts, Rest, WORDS, address, pushable } from './push.js'
-import { drawFace, colors } from './gauge.js'
+import { drawFace, colors, faceRatio } from './gauge.js'
 import { Sync } from './sync.js'
 import { Cloud } from './cloud.js'
 import { Totals } from './totals.js'
@@ -251,6 +251,13 @@ let leaveScreen = null
 export const open = page => { sub = page; $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
 export function go(k, trip = null, play = false) { if (k !== 'speedo') dash.dashSync(true); leaveScreen?.(); leaveScreen = null; pages.leave(); if (k === 'alerts') news.enterNotices(); tab = k; tripId = trip; sub = null; playing = play; tabs(); $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
 export function draw() { if (!account?.ready) { theme(); return loginScreen($('#view')) } if (walkie?.air.mine) { redraw = true; return } theme(); ({ speedo, trips, live: liveScreen, garage, stats: pages.statsScreen, alerts: r => news.alertsPage(r, pushPanel(true)), settings })[tab]($('#view')); dash.dashSync() }
+/** Car screens have few dots per inch and are looked at from an arm's length: the page is laid out for a smaller window and so comes out bigger. */
+function carSize() {
+  const side = Math.min(screen.width, screen.height), big = matchMedia('(pointer: coarse)').matches && devicePixelRatio <= 1.5 && side >= 540 && screen.width > screen.height
+  $('meta[name=viewport]').content = (big ? 'width=' + Math.round(screen.width / Math.min(1.6, side / 480)) : 'width=device-width,initial-scale=1') + ',viewport-fit=cover'
+}
+carSize(); screen.orientation?.addEventListener?.('change', carSize)
+const wide = () => matchMedia('(orientation:landscape) and (min-width:540px)').matches
 let sizing; addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(() => account?.ready && tab !== 'live' && !document.querySelector('dialog') && draw(), 150) })
 
 // ------------------------------------------------------------------ speedo
@@ -264,13 +271,13 @@ function speedo(root) {
     : gps === 'none' ? h('div.panel', {}, 'This browser has no location service.')
     : gps === 'off' ? h('div.panel.stack', {}, h('b', {}, 'Turn on GPS'), h('p.sub', {}, 'indieTrip needs your location for the speedometer and to record trips. Your trips are saved in your account. Others only see where you are when you share it live.'), btn('Allow location', askGps, 'main')) : null
   const hint = apple && !standalone && !localStorage.hint && installHint()
-  root.replaceChildren(...[
-    h('div.row', {}, h('h1.grow', {}, 'indieTrip'), iconBtn('turn', 'Landscape dashboard', dash.openDash), chip, h('button.chip', { type: 'button', onclick: pickVehicle }, h('span.cut', {}, v?.name ?? 'No vehicle'))),
-    gps !== 'ok' && hint, trouble, strip, face, way,
-    h('div.row', {}, h('button.sign' + (s.alertsOn ? '' : '.off'), { type: 'button', 'aria-label': 'Speed alerts ' + (s.alertsOn ? 'on' : 'off'), onclick: () => { set({ alertsOn: !s.alertsOn }); draw() } }, Math.round(U.speed(s.speedLimitKmh, s))), info),
-    h('div.row', {}, idle ? btn('Start trip', startTrip, 'main big') : [rec.status === 'recording' ? btn('Pause', () => rec.pause(), 'big', 'pause') : btn('Resume', () => rec.resume(), 'main big', 'play'), btn('Stop & save', saveTrip, 'stop big')]), live?.circles.filter(c => c.talk).map(c => talkButton(c, true)), grid,
-    h('p.sub', {}, 'Keep indieTrip open with the screen on. GPS stops when the phone is locked or you use another app.'), gps === 'ok' && hint,
-  ].flat().filter(Boolean))
+  // Upright one under the other; on a wide screen the dial on the left and the rest on the right (style.css)
+  const kids = l => l.flat().filter(Boolean)
+  root.replaceChildren(h('div.drive', {}, h('div.top1', {}, kids([h('div.row', {}, h('h1.grow', {}, 'indieTrip'), iconBtn('turn', 'Landscape dashboard', dash.openDash), chip, h('button.chip', { type: 'button', onclick: pickVehicle }, h('span.cut', {}, v?.name ?? 'No vehicle'))), gps !== 'ok' && hint, trouble])),
+    h('div.dials', {}, strip, h('div.facebox', {}, face), way),
+    h('div.side', {}, kids([h('div.row', {}, h('button.sign' + (s.alertsOn ? '' : '.off'), { type: 'button', 'aria-label': 'Speed alerts ' + (s.alertsOn ? 'on' : 'off'), onclick: () => { set({ alertsOn: !s.alertsOn }); draw() } }, Math.round(U.speed(s.speedLimitKmh, s))), info),
+      h('div.row', {}, idle ? btn('Start trip', startTrip, 'main big') : [rec.status === 'recording' ? btn('Pause', () => rec.pause(), 'big', 'pause') : btn('Resume', () => rec.resume(), 'main big', 'play'), btn('Stop & save', saveTrip, 'stop big')]), live?.circles.filter(c => c.talk).map(c => talkButton(c, true)), grid,
+      h('p.sub', {}, 'Keep indieTrip open with the screen on. GPS stops when the phone is locked or you use another app.'), gps === 'ok' && hint]))))
   root.querySelectorAll('.btn.big').forEach(b => { b.parentNode.style.marginTop = '14px' }); grid.nextSibling.style.marginTop = '12px'
   paint = () => {
     const s = data.settings, c = colors(), on = gps === 'ok', k = rec.live.kmh
@@ -280,6 +287,7 @@ function speedo(root) {
       : [h('span.sub', {}, !s.autoStart ? 'Ready' : rec.pending > 0 ? `Drive detected… starting in ${Math.max(0, Math.round(15 - rec.pending))} s` : 'Auto-start above ' + U.spd(startAbove(s, v?.type), s))]
     strip.replaceChildren(h('div.row', {}, st.filter(Boolean)), h('span'))
     strip.style.minHeight = '40px'
+    const fb = face.parentNode; face.style.width = wide() ? Math.floor(Math.min(fb.clientWidth, fb.clientHeight * faceRatio(s.gaugeStyle))) + 'px' : ''
     drawFace(face, s.gaugeStyle, k, s, v?.type, on); face.setAttribute('aria-label', T(on ? U.spd(k, s) : 'No speed yet'))
     const L = rec.live, facts = [s.showCompass && L.heading != null && `${U.compass(L.heading)} ${Math.round(L.heading) % 360}°`, s.showG && on && `${L.g < 0 ? '−' : '+'}${Math.abs(L.g ?? 0).toFixed(2)} g`, s.showCoords && L.lat != null && U.coords(L.lat, L.lng, s)].filter(Boolean); way.textContent = facts.join('  ·  '); way.hidden = !facts.length
     info.replaceChildren(...[rec.over ? h('b.red', {}, 'Over the limit') : h('div.sub', {}, s.alertsOn ? 'Alert above ' + U.spd(s.speedLimitKmh, s) : 'Speed alerts off. Tap the sign.'),

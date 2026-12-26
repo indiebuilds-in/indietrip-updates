@@ -1,7 +1,7 @@
 {
-  "versionCode": 32,
-  "versionName": "1.21.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.21.0-direct.apk",
-  "sha256": "a73e05d771c38525f8b3a92eb602510f9e1dd130906d5ab342e5535b067559af",
-  "notes": "New Alerts tab: every notification of your rides in one place, with the time, and a tap opens the trip or the group. New in Settings: What is new, a list of every update. Tap a marked word and that feature opens right away."
+  "versionCode": 33,
+  "versionName": "1.22.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.22.0-direct.apk",
+  "sha256": "48fcc6e337266c3c3cc18ed3cbaf46e5180a57bdc4a1a2887ae9ad4eda16da26",
+  "notes": "New look on wide screens: car screens and phones on their side get the whole dial, your numbers and the tabs side by side, all in readable sizes. The dashboard opens by itself on car screens too."
 }

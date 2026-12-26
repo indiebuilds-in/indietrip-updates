@@ -23,8 +23,10 @@ export const tint = s => TINTS[s.gaugeColor]?.[document.documentElement.dataset.
 export const gaugeMax = (s, type) => { if (s.gaugeMaxKmh) return Math.max(20, Math.round(U.speed(s.gaugeMaxKmh, s) / 20) * 20); const m = { bicycle: 60, truck: 160 }[type] ?? 220; return U.metric(s) ? m : { 60: 40, 160: 100, 220: 140 }[m] }
 
 export const ratioOf = k => ['digital', 'tape', 'half', 'bars', 'seven', 'grid', 'volt'].includes(k) ? 1.6 : 1.08
+/** Width to height of a face on the Speedo tab. */
+export const faceRatio = style => ({ digital: 1.7, tape: 1.7, needle: 1.25, halo: 1.25, half: 1.7, bars: 1.7, seven: 1.7, grid: 1.7, column: 1.32, orbit: 1.25, sport: 1.25, cockpit: 1.25, lounge: 1.25, track: 1.25, classic: 1.25, volt: 1.7 }[style] ?? 1.32)
 export function drawFace(cv, style, kmh, s, type, live, ratio) {
-  const p = prepare(cv, ratio ?? ({ digital: 1.7, tape: 1.7, needle: 1.25, halo: 1.25, half: 1.7, bars: 1.7, seven: 1.7, grid: 1.7, column: 1.32, orbit: 1.25, sport: 1.25, cockpit: 1.25, lounge: 1.25, track: 1.25, classic: 1.25, volt: 1.7 }[style] ?? 1.32)); if (!p) return
+  const p = prepare(cv, ratio ?? faceRatio(style)); if (!p) return
   const { x, w, h } = p, c = colors(), own = tint(s); if (own) { c.fills = [own, own, own, c.fills[3]]; c.texts = [own, own, own, c.red] }
   const v = U.speed(kmh, s), max = gaugeMax(s, type), z = U.zone(kmh, s.speedLimitKmh)
   const limit = s.alertsOn ? U.speed(s.speedLimitKmh, s) : null, step = max <= 60 ? 10 : max <= 240 ? 20 : 40, frac = Math.min(1, Math.max(0, v / max))

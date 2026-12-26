@@ -1,6 +1,10 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.22.0|1.18.0|2026-12-26
+- New look on wide screens, such as car screens and a phone on its side: the whole dial on the left, your numbers on the right, and the tabs at the side. See the [[Speedo tab>speedo]]. || चौड़ी स्क्रीन पर नया रूप, जैसे कार की स्क्रीन या लेटा हुआ फ़ोन: बाईं ओर पूरा मीटर, दाईं ओर आपके आँकड़े और किनारे पर टैब। [[स्पीडो टैब>speedo]] देखें।
+- Text and buttons are bigger on car screens. || कार की स्क्रीन पर अक्षर और बटन बड़े दिखते हैं।
+- The [[dashboard>dash]] now opens by itself on car screens too. Once you close it, it stays closed until you tap its button. || [[डैशबोर्ड>dash]] अब कार की स्क्रीन पर भी अपने आप खुलता है। बंद करने पर, बटन दबाने तक बंद रहता है।
 # 1.21.0|1.17.0|2026-12-24
 - [[What's new>settings/changes]]: every update in one list. Tap a marked word and you are there. || [[नया क्या है>settings/changes]]: हर अपडेट एक ही सूची में। रंगीन शब्द पर टैप करें और वही जगह खुल जाएगी।
 - [[Alerts tab>alerts]]: all notifications of your rides in one place, also the ones you did not see. || [[अलर्ट टैब>alerts]]: आपकी यात्राओं के सभी नोटिफ़िकेशन एक जगह, जो आपने नहीं देखे वे भी।
