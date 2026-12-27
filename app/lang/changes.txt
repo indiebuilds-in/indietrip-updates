@@ -1,6 +1,9 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.23.0|1.19.0|2026-12-27
+- Safer [[live sharing>live]]: your phone now shows its login each time it talks to our server. Please update every phone in your group; older versions will stop working for live sharing and cloud sync. || ज़्यादा सुरक्षित [[लाइव शेयरिंग>live]]: आपका फ़ोन अब हमारे सर्वर से हर बार अपने लॉगिन के साथ बात करता है। अपने ग्रुप के हर फ़ोन को अपडेट करें; पुराने वर्शन में लाइव शेयरिंग और क्लाउड सिंक बंद हो जाएँगे।
+- When you log out, your place is taken off the server first. || लॉग आउट करने पर पहले आपकी लोकेशन सर्वर से हटाई जाती है।
 # 1.22.0|1.18.0|2026-12-26
 - New look on wide screens, such as car screens and a phone on its side: the whole dial on the left, your numbers on the right, and the tabs at the side. See the [[Speedo tab>speedo]]. || चौड़ी स्क्रीन पर नया रूप, जैसे कार की स्क्रीन या लेटा हुआ फ़ोन: बाईं ओर पूरा मीटर, दाईं ओर आपके आँकड़े और किनारे पर टैब। [[स्पीडो टैब>speedo]] देखें।
 - Text and buttons are bigger on car screens. || कार की स्क्रीन पर अक्षर और बटन बड़े दिखते हैं।

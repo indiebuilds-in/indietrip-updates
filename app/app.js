@@ -1,4 +1,4 @@
-import { U, complete, emptyData, id, Recorder, Live, Codes, FOREVER, activeVehicle, startAbove, haversine, tripsCsv, tripFromPoints, readBackup } from './core.js'
+import { U, complete, emptyData, id, Recorder, Live, Codes, FOREVER, activeVehicle, startAbove, haversine, tripsCsv, tripFromPoints, readBackup, door } from './core.js'
 import { refresh } from './insights.js'
 import { Names } from './names.js'
 import { Pumps, changed, isKg, mileage, nextType, since } from './fuel.js'
@@ -461,8 +461,8 @@ function settings(root) {
       btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.${sync.code ? ' Cloud sync is turned off here; the cloud copy stays as it is.' : ''}`, 'Replace', () => { cloud.pause(); data = d; persist().then(ok => ok && toast('Backup restored')); draw() }) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),
       btn('Trip report (print or PDF)', () => pages.report(data.trips.filter(t => !t.imported))), btn('Work out all trip numbers again', () => confirmBox('Refresh all trips?', 'Distance, top speed and climb are worked out again from the GPS points. Trips with pauses may show slightly more distance than before.', 'Refresh', () => { store.update(d => Object.assign(d, refresh(d))); toast('Trips refreshed') }), 'plain'),
       btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.' + (sync.code ? ' Cloud sync is turned off here, but the cloud copy and your other phones keep everything.' : ''), 'Erase', () => { cloud.pause(); const pics = data.trips.flatMap(t => t.photos ?? []); data = emptyData(); photos.drop(pics); news.clearNotices(); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')) })
-  pages.settingsMenu(root, [apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Your trips stay in your account and come back when you log in.', 'Log out', async () => { quiet(); if (navigator.onLine && sync.code) { toast('Saving to your account…'); await Promise.race([sync.run(), new Promise(r => setTimeout(r, 8000))]) } account.logOut() })),
-      btn('Delete account', () => confirmBox('Delete your account?', 'Your login and the cloud copy of your trips are deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { cloud.leave().then(() => account.remove()).then(() => { quiet(); cloud.save({ uid: null, paused: false }) }, e => toast(e instanceof Trouble ? e.message : 'No connection. Nothing was deleted.')) }), 'danger'))],
+  pages.settingsMenu(root, [apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Your trips stay in your account and come back when you log in.', 'Log out', async () => { quiet(); if (navigator.onLine && sync.code) { toast('Saving to your account…'); await Promise.race([sync.run(), new Promise(r => setTimeout(r, 8000))]) } await told(); account.logOut() })),
+      btn('Delete account', () => confirmBox('Delete your account?', 'Your login and the cloud copy of your trips are deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { cloud.leave().then(() => { quiet(); return told() }).then(() => account.remove()).then(() => { cloud.save({ uid: null, paused: false }) }, e => toast(e instanceof Trouble ? e.message : 'No connection. Nothing was deleted.')) }), 'danger'))],
     h('p.sub.gap', {}, 'indieTrip for the web ' + news.VERSION + ' · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
 }
 
@@ -518,6 +518,8 @@ async function startPush(asked) {
   DB.write({ push: { ...a } }).catch(() => {})
 }
 function stopPush() { pushOn = null; live.key = null; DB.write({}, ['push']).catch(() => {}); navigator.serviceWorker?.getRegistration().then(r => r?.pushManager?.getSubscription()).then(s => s?.unsubscribe()).catch(() => {}) }
+/** Waits a little until the server knows that we stopped: after logging out it no longer listens to us. */
+const told = () => Promise.race([live.queue, new Promise(r => setTimeout(r, 5000))])
 function quiet() { live.stopAll(); live.circles.filter(c => c.talk).forEach(c => live.talk(c.code, false)); stopPush(); live.announce(); walkie.sync(); restMode(); keepAwake() }
 function pushPanel(onlyIfOff) {
   const on = !!pushOn && pushable() && Notification.permission === 'granted'
@@ -567,13 +569,14 @@ async function main() {
   news.startNotices(DB.db, kv, tabs); await speak(); help = kv.help ?? []; pushOn = kv.push ?? null
   let was = kv.account?.verified === true; old = !!kv.data
   account = new Account({ key: FIREBASE.key, load: kv.account, save: u => DB.write(u ? { account: u } : {}, u ? [] : ['account']).catch(failed), on: () => { if (account.ready !== was) { was = account.ready; cloud.enter().catch(failed).then(() => begin()) } else if (!was) draw() } })
-  live = new Live({ url: LIVE_URL, load: kv.live, save: v => DB.write({ live: JSON.parse(JSON.stringify(v)) }).catch(failed), on: () => { tabs(); if (tab === 'live') redrawLive() } })
+  const ours = door(LIVE_URL, async () => account.user ? account.token() : null)
+  live = new Live({ url: LIVE_URL, ...ours, load: kv.live, save: v => DB.write({ live: JSON.parse(JSON.stringify(v)) }).catch(failed), on: () => { tabs(); if (tab === 'live') redrawLive() } })
   alerts = new Alerts({ live, server: PUSH_URL, bearer: () => account.token() }); live.key = pushOn?.token ?? null; live.tell = (c, k) => account.ready && alerts.tell(c, k)
-  guide = new Guide({ url: LIVE_URL, live, load: kv.guide, save: v => { DB.write({ guide: v }).catch(failed) }, tell: (c, to) => account.ready && alerts.tell(c, 'plan', null, to || 'Point on the map'), kind: () => activeVehicle(data)?.type === 'bicycle' ? 'bike' : 'car', on: () => { if (tab === 'live') redrawLive(); else if (tab === 'speedo') dash.dashPaint() } })
+  guide = new Guide({ url: LIVE_URL, fetch: ours.fetch, live, load: kv.guide, save: v => { DB.write({ guide: v }).catch(failed) }, tell: (c, to) => account.ready && alerts.tell(c, 'plan', null, to || 'Point on the map'), kind: () => activeVehicle(data)?.type === 'bicycle' ? 'bike' : 'car', on: () => { if (tab === 'live') redrawLive(); else if (tab === 'speedo') dash.dashPaint() } })
   let beat = 0; setInterval(() => { if (account.ready && document.visibilityState === 'visible' && live.circles.length && (tab === 'live' || (guide.plan || live.active) && beat++ % 3 === 0)) guide.look() }, 20000)
   walkie = new Walkie({ live, sound: speaker, on: walkieChanged }); walkie.alert = c => alerts.talking(c); walkie.tidy(); walkie.sync(); restMode()
   // If this phone's data is gone but sync isn't, everything would look deleted: take it all from the cloud instead.
-  sync = new Sync({ url: LIVE_URL, load: kv.sync && !kv.data ? { ...kv.sync, base: {}, mode: 'replace' } : kv.sync, save: v => { DB.write(v ? { sync: v } : {}, v ? [] : ['sync']).catch(failed) }, data: () => data, removed: l => photos.drop(l),
+  sync = new Sync({ url: LIVE_URL, fetch: ours.fetch, load: kv.sync && !kv.data ? { ...kv.sync, base: {}, mode: 'replace' } : kv.sync, save: v => { DB.write(v ? { sync: v } : {}, v ? [] : ['sync']).catch(failed) }, data: () => data, removed: l => photos.drop(l),
     change: f => { f(data); return persist().then(ok => ok === true) }, on: () => { syncChanged(); if (sync && !sync.busy && !document.querySelector('dialog')) pages.repaint?.() } })
   cloud = new Cloud({ url: LIVE_URL, account, sync, load: kv.cloud, save: v => { DB.write({ cloud: v }).catch(failed) }, on: () => syncChanged(),
     blank: () => !data.trips.length && !data.fuel.length && !data.expenses.length && !data.reminders.length && !data.docs.length && !data.places.length && !data.workshops.length && !data.segments.length && !data.rules.length && data.vehicles.length < 2,
@@ -586,7 +589,7 @@ async function main() {
       await persist({ ['stash:' + from]: old, cloud: cloud.state, ...(sync.state && { sync: sync.state }) }, ['stash:' + to, 'draft', ...(sync.state ? [] : ['sync'])])
     } })
   await cloud.enter().catch(failed)
-  totals = new Totals({ url: LIVE_URL, live, trips: () => data.trips, load: kv.totals, save: v => { DB.write({ totals: structuredClone(v) }).catch(failed) } })
+  totals = new Totals({ url: LIVE_URL, fetch: ours.fetch, live, trips: () => data.trips, load: kv.totals, save: v => { DB.write({ totals: structuredClone(v) }).catch(failed) } })
   pumps = new Pumps({ data: () => data, vehicle: () => rec.status === 'idle' ? activeVehicle(data) : data.vehicles.find(x => x.id === rec.vehicleId), load: kv.pumps, save: v => { DB.write({ pumps: v }).catch(failed) }, found: atPump })
   live.expire(); live.retry(); if (kv.draft) rec.restore(kv.draft)
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})

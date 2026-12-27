@@ -270,6 +270,31 @@ export function merge(all, event, text) {
 export const FOREVER = 4102444800000
 const OLD = 7 * 86400000
 const SAID = 1800000
+/**
+ * Shows our database who we are; it only lets people in who are logged in. Other servers never get to see that.
+ * Gives a `fetch` and an `EventSource` that do it by themselves. `token()` gives the proof, or null when nobody is logged in.
+ */
+export function door(url, token, get = (...a) => fetch(...a), Native = globalThis.EventSource) {
+  const sign = async u => { if (!u.startsWith(url + '/')) return u; const t = await token(); return t ? u + (u.includes('?') ? '&' : '?') + 'auth=' + encodeURIComponent(t) : u }
+  return {
+    fetch: async (u, o) => get(await sign(String(u)), o),
+    Source: class {
+      constructor(u) {
+        this.readyState = 0; this.heard = []
+        const over = () => { this.src?.close(); if (this.readyState !== 2) { this.readyState = 2; this.onerror?.() } }
+        sign(u).then(at => {
+          if (this.readyState === 2) return
+          const s = this.src = new Native(at); this.heard.forEach(l => s.addEventListener(...l))
+          s.addEventListener('auth_revoked', over)      // the proof lasts an hour; whoever listens opens a new one
+          s.onerror = () => { if (s.readyState === 2) over(); else this.onerror?.() }
+        }).catch(over)
+      }
+      addEventListener(...l) { this.heard.push(l); this.src?.addEventListener(...l) }
+      close() { this.readyState = 2; this.src?.close() }
+    },
+  }
+}
+
 export class Live {
   constructor({ url, load, save, on, fetch: f = (...a) => fetch(...a), Source = globalThis.EventSource, now = () => Date.now() }) {
     this.url = url; this.persist = save; this.on = on; this.fetch = f; this.Source = Source; this.now = now

@@ -1,7 +1,7 @@
 {
-  "versionCode": 33,
-  "versionName": "1.22.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.22.0-direct.apk",
-  "sha256": "48fcc6e337266c3c3cc18ed3cbaf46e5180a57bdc4a1a2887ae9ad4eda16da26",
-  "notes": "New look on wide screens: car screens and phones on their side get the whole dial, your numbers and the tabs side by side, all in readable sizes. The dashboard opens by itself on car screens too."
+  "versionCode": 34,
+  "versionName": "1.23.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.23.0-direct.apk",
+  "sha256": "ff2289e488a4c2e68c4bed0d7b89bebb8b0a8a78702bc172b31ef263104e217f",
+  "notes": "Safer live sharing: your phone now shows its login to our server. Please update every phone in your group."
 }
