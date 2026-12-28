@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Get indieTrip: speedometer, trips and live group rides</title>
+<meta name="description" content="Speedometer, trip recorder, live group map and fuel log. For Android, and as a web app for iPhone.">
+<meta name="theme-color" content="#0c0e10">
+<meta property="og:title" content="indieTrip: your phone is now a smart speedometer">
+<meta property="og:description" content="Speedometer, trip recorder, live group map and fuel log. For Android, and as a web app for iPhone.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://indiebuilds-in.github.io/indietrip-updates/">
+<meta property="og:image" content="https://indiebuilds-in.github.io/indietrip-updates/page/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="app/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="app/icon-180.png">
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}
+:root{--bg:#0c0e10;--panel:#15191c;--line:#2a3035;--text:#f1f3f4;--dim:#a7afb6;--lime:#c8f53c}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:max(20px,env(safe-area-inset-top)) 20px 48px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:32px}header img{border-radius:11px}header b{flex:1;font-size:1.15rem}
+#lang{background:none;border:1px solid var(--line);color:var(--text);border-radius:99px;padding:10px 16px;font:600 .95rem system-ui,sans-serif;cursor:pointer}
+h1{font-size:clamp(2rem,9vw,2.9rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+html[lang=hi] h1{letter-spacing:0;line-height:1.3}
+h2{font-size:1.3rem;margin:44px 0 12px}
+p{margin:0 0 12px}.dim{color:var(--dim)}
+.go{display:flex;flex-direction:column;gap:12px;margin:26px 0 14px}
+.go a{display:block;text-align:center;padding:16px;border-radius:16px;font-weight:700;font-size:1.1rem;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.go a.main{order:-1;background:var(--lime);border-color:var(--lime);color:#14180a}
+.go small{display:block;font-weight:500;font-size:.88rem;opacity:.8}
+a{color:var(--lime)}a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.tip{background:#23290f;border-radius:14px;padding:12px 16px}
+img{max-width:100%;height:auto}.wide{display:block;width:100%;border-radius:18px;border:1px solid var(--line);margin-top:32px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.shots img{border-radius:14px;border:1px solid var(--line);display:block}
+ul,ol{margin:0;padding-left:1.3rem}li{margin:8px 0}li::marker{color:var(--lime)}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:.88rem;color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+<header><img src="app/icon.svg" alt="" width="48" height="48"><b translate="no">indieTrip</b><button id="lang" type="button" lang="hi">हिन्दी</button></header>
+<h1 data-hi="आपका फ़ोन अब स्मार्ट स्पीडोमीटर">Your phone is now a smart speedometer</h1>
+<p class="dim" data-hi="स्पीडोमीटर, ट्रिप रिकॉर्डर, लाइव ग्रुप मैप और ईंधन का हिसाब, एक ही ऐप में।">Speedometer, trip recorder, live group map and fuel log, in one app.</p>
+<p class="tip" id="inapp" hidden data-hi="डाउनलोड शुरू न हो, तो ऊपर मेनू (⋮ या …) से यह पेज अपने ब्राउज़र में खोलें।">If the download doesn't start, open this page in your browser from the menu at the top (⋮ or …).</p>
+<div class="go">
+<a id="android" class="main" href="https://github.com/indiebuilds-in/indietrip-updates"><span data-hi="Android ऐप डाउनलोड करें">Download for Android</span><small id="version" hidden></small></a>
+<a id="web" href="app/"><span data-hi="वेब ऐप खोलें">Open the web app</span><small data-hi="iPhone और दूसरे ब्राउज़र के लिए, बिना डाउनलोड">For iPhone and other browsers, no download</small></a>
+</div>
+<p class="dim" id="ios" hidden data-hi="Safari में Share दबाएँ, फिर “Add to Home Screen” चुनें। इससे indieTrip ऐप की तरह खुलता है।">In Safari tap Share, then “Add to Home Screen”. indieTrip then opens like an app.</p>
+<img class="wide" src="page/dashboard.webp" width="1200" height="554" alt="The sideways dashboard: speed, a map with the next turn, and fuel left" data-hi-alt="आड़ा डैशबोर्ड: स्पीड, अगले मोड़ के साथ मैप और बचा हुआ ईंधन">
+<div class="shots"><img src="page/speedo.webp" width="540" height="1169" alt="The speedometer while recording a trip" data-hi-alt="ट्रिप रिकॉर्ड करता स्पीडोमीटर"><img src="page/trip.webp" width="540" height="1169" alt="A saved trip on the map" data-hi-alt="मैप पर सेव की हुई ट्रिप"><img src="page/live.webp" width="540" height="1169" alt="Friends on the live map" data-hi-alt="लाइव मैप पर दोस्त"></div>
+<h2 data-hi="इसमें क्या है">What it does</h2>
+<ul>
+<li data-hi="18 स्पीडोमीटर स्टाइल, और फ़ोन घुमाने पर पूरा डैशबोर्ड">18 speedometer styles, and a full dashboard when you turn the phone</li>
+<li data-hi="गाड़ी चलते ही ट्रिप की रिकॉर्डिंग अपने आप शुरू">Trips start recording by themselves when you drive</li>
+<li data-hi="आपकी तय की हुई लिमिट पर स्पीड अलर्ट">Speed alerts at the limit you set</li>
+<li data-hi="ग्रुप के लिए लाइव मैप, वॉकी-टॉकी और मदद का बटन">Live map, walkie-talkie and a help button for your group</li>
+<li data-hi="ईंधन, माइलेज और खर्च का हिसाब">Fuel, mileage and costs</li>
+<li data-hi="हिन्दी और अंग्रेज़ी में">In English and Hindi</li>
+</ul>
+<section id="steps">
+<h2 data-hi="Android पर कैसे इंस्टॉल करें">How to install on Android</h2>
+<ol>
+<li data-hi="ऊपर “Android ऐप डाउनलोड करें” दबाएँ।">Tap “Download for Android” above.</li>
+<li data-hi="डाउनलोड हुई फ़ाइल खोलें।">Open the downloaded file.</li>
+<li data-hi="फ़ोन पूछे, तो अपने ब्राउज़र को ऐप इंस्टॉल करने की अनुमति दें। Android यह हर उस ऐप के लिए पूछता है जो Play Store से नहीं आता।">If your phone asks, allow your browser to install apps. Android asks this for every app that doesn't come from the Play Store.</li>
+</ol>
+<p class="dim" data-hi="आगे के अपडेट ऐप के अंदर ही मिलते हैं।">After that, updates arrive inside the app.</p>
+</section>
+<footer><p data-hi="सुरक्षित चलाएँ। फ़ोन को माउंट पर लगाएँ और स्पीड लिमिट मानें।">Drive safely. Mount your phone and obey the speed limits.</p><p><span data-hi="तस्वीरों में नमूना ट्रिप हैं।">The pictures show sample trips.</span> Maps © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id), ua = navigator.userAgent
+const apple = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+if (apple) { $('web').className = 'main'; $('android').className = ''; $('ios').hidden = false; $('steps').hidden = true }
+$('inapp').hidden = apple || !/Instagram|FBAN|FBAV/.test(ua)
+
+// Always the newest version: update.json is what the app itself reads. Without it the button leads to the repository.
+let version = null
+const label = () => { if (version) { $('version').textContent = (document.documentElement.lang === 'hi' ? 'वर्शन ' : 'Version ') + version; $('version').hidden = false } }
+fetch('update.json', { cache: 'no-cache' }).then(r => r.json()).then(u => {
+  const file = /\/(indieTrip-[\w.-]+\.apk)$/.exec(u.apkUrl)?.[1]; if (!file) return
+  $('android').href = file; version = u.versionName; label()
+}).catch(() => {})
+
+// English and Hindi. #hi opens the page in Hindi.
+const words = [...document.querySelectorAll('[data-hi]')].map(e => [e, e.textContent]), alts = [...document.querySelectorAll('[data-hi-alt]')].map(e => [e, e.alt])
+function speak(hi) {
+  document.documentElement.lang = hi ? 'hi' : 'en'; words.forEach(([e, en]) => { e.textContent = hi ? e.dataset.hi : en }); alts.forEach(([e, en]) => { e.alt = hi ? e.dataset.hiAlt : en })
+  $('lang').textContent = hi ? 'English' : 'हिन्दी'; $('lang').lang = hi ? 'en' : 'hi'; label()
+}
+$('lang').onclick = () => speak(document.documentElement.lang !== 'hi')
+speak(location.hash === '#hi' || (location.hash !== '#en' && /^hi\b/i.test(navigator.language)))
+</script>
+</body>
+</html>
