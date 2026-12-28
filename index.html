@@ -27,6 +27,7 @@ p{margin:0 0 12px}.dim{color:var(--dim)}
 .go a.main{order:-1;background:var(--lime);border-color:var(--lime);color:#14180a}
 .go small{display:block;font-weight:500;font-size:.88rem;opacity:.8}
 a{color:var(--lime)}a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.count{text-align:center;font-variant-numeric:tabular-nums}
 .tip{background:#23290f;border-radius:14px;padding:12px 16px}
 img{max-width:100%;height:auto}.wide{display:block;width:100%;border-radius:18px;border:1px solid var(--line);margin-top:32px}
 .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.shots img{border-radius:14px;border:1px solid var(--line);display:block}
@@ -44,6 +45,7 @@ footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-si
 <a id="android" class="main" href="https://github.com/indiebuilds-in/indietrip-updates"><span data-hi="Android ऐप डाउनलोड करें">Download for Android</span><small id="version" hidden></small></a>
 <a id="web" href="app/"><span data-hi="वेब ऐप खोलें">Open the web app</span><small data-hi="iPhone और दूसरे ब्राउज़र के लिए, बिना डाउनलोड">For iPhone and other browsers, no download</small></a>
 </div>
+<p class="dim count" id="count" hidden></p>
 <p class="dim" id="ios" hidden data-hi="Safari में Share दबाएँ, फिर “Add to Home Screen” चुनें। इससे indieTrip ऐप की तरह खुलता है।">In Safari tap Share, then “Add to Home Screen”. indieTrip then opens like an app.</p>
 <img class="wide" src="page/dashboard.webp" width="1200" height="554" alt="The sideways dashboard: speed, a map with the next turn, and fuel left" data-hi-alt="आड़ा डैशबोर्ड: स्पीड, अगले मोड़ के साथ मैप और बचा हुआ ईंधन">
 <div class="shots"><img src="page/speedo.webp" width="540" height="1169" alt="The speedometer while recording a trip" data-hi-alt="ट्रिप रिकॉर्ड करता स्पीडोमीटर"><img src="page/trip.webp" width="540" height="1169" alt="A saved trip on the map" data-hi-alt="मैप पर सेव की हुई ट्रिप"><img src="page/live.webp" width="540" height="1169" alt="Friends on the live map" data-hi-alt="लाइव मैप पर दोस्त"></div>
@@ -74,11 +76,18 @@ if (apple) { $('web').className = 'main'; $('android').className = ''; $('ios').
 $('inapp').hidden = apple || !/Instagram|FBAN|FBAV/.test(ua)
 
 // Always the newest version: update.json is what the app itself reads. Without it the button leads to the repository.
-let version = null
-const label = () => { if (version) { $('version').textContent = (document.documentElement.lang === 'hi' ? 'वर्शन ' : 'Version ') + version; $('version').hidden = false } }
+let version = null, file = null, downloads = 0
+const label = () => { if (version) { $('version').textContent = (document.documentElement.lang === 'hi' ? 'वर्शन ' : 'Version ') + version; $('version').hidden = false }
+  if (downloads) { const hi = document.documentElement.lang === 'hi', n = downloads.toLocaleString('en-IN'); $('count').textContent = hi ? `28 दिसंबर 2026 से अब तक ${n} Android डाउनलोड` : `${n} Android download${downloads === 1 ? '' : 's'} since 28 December 2026`; $('count').hidden = false } }
 fetch('update.json', { cache: 'no-cache' }).then(r => r.json()).then(u => {
-  const file = /\/(indieTrip-[\w.-]+\.apk)$/.exec(u.apkUrl)?.[1]; if (!file) return
+  file = /\/(indieTrip-[\w.-]+\.apk)$/.exec(u.apkUrl)?.[1]; if (!file) return
   $('android').href = file; version = u.versionName; label()
+  // GitHub counts downloads of files in a release, so take the APK from there once it is attached. Without an answer the button keeps the plain file.
+  return fetch('https://api.github.com/repos/indiebuilds-in/indietrip-updates/releases?per_page=100').then(r => r.ok ? r.json() : []).then(all => {
+    const apks = all.flatMap(r => r.assets).filter(a => a.name.endsWith('.apk'))
+    const now = apks.find(a => a.name === file); if (now) $('android').href = now.browser_download_url
+    downloads = apks.reduce((n, a) => n + a.download_count, 0); label()
+  })
 }).catch(() => {})
 
 // English and Hindi. #hi opens the page in Hindi.

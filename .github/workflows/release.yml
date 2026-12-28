@@ -1,0 +1,28 @@
+# Attaches the APK named in update.json to a GitHub release, because GitHub counts downloads only there.
+# The download page adds the counts up. Runs by itself when a new version is pushed.
+name: Release for the download count
+on:
+  push:
+    branches: [main]
+    paths: [update.json, .github/workflows/release.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          name=$(jq -r .versionName update.json)
+          apk=$(basename "$(jq -r .apkUrl update.json)")
+          [[ $name =~ ^[0-9.]+$ && $apk =~ ^indieTrip-[A-Za-z0-9.-]+\.apk$ ]]
+          echo "$(jq -r .sha256 update.json)  $apk" | sha256sum -c
+          jq -r '.notes // ""' update.json > /tmp/notes
+          gh release view "v$name" > /dev/null 2>&1 || gh release create "v$name" --target "$GITHUB_SHA" --title "indieTrip $name" --notes-file /tmp/notes
+          # Never replace a file that is there: that would set its count back to 0.
+          gh release view "v$name" --json assets --jq '.assets[].name' | grep -qxF "$apk" || gh release upload "v$name" "$apk"
