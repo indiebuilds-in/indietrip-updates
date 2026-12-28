@@ -2,12 +2,12 @@
 // The Android app has the same in data/Notices.kt, ui/NoticesPage.kt, ui/WhatsNew.kt and ui/Goto.kt.
 import { U, activeVehicle } from './core.js'
 import * as I from './insights.js'
-import { account, btn, confirmBox, data, draw, go, h, head, icon, mapLink, open, seg, store, tab } from './app.js'
+import { account, btn, confirmBox, data, draw, go, h, head, icon, iconBtn, mapLink, open, seg, store, tab } from './app.js'
 import { page, put } from './pages.js'
 import { fuelSheet, openDash } from './dash.js'
 import { routesMap } from './routes.js'
 
-export const VERSION = '1.20.0'
+export const VERSION = '1.21.0'
 
 // ------------------------------------------------------------------ going there
 /** Where a marked word or a notification can lead. "trip" is the newest one, "trip/ID" a certain one. */
@@ -52,8 +52,8 @@ export const unread = () => mine().filter(n => n.at > seen).length
 /** The service worker adds to the same list, so it is read and written in one step. */
 const edit = fn => new Promise((ok, no) => { const t = db.transaction('kv', 'readwrite'), s = t.objectStore('kv'), r = s.get('notices'); r.onsuccess = () => { all = fn(r.result ?? []); s.put(all, 'notices') }; t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error) }).catch(() => {})
 const fresh = () => { if (tab === 'alerts' && !document.querySelector('dialog')) draw(); else changed() }
-export function note(k, title, text = '', more = {}) {
-  const n = { at: Date.now(), k, title, text, u: account?.user?.uid ?? null, ...more }
+export function note(k, title, text = '', { calm, ...more } = {}) {
+  const n = { at: Date.now(), k, title, text, u: account?.user?.uid ?? null, ...more }; if (!calm) pop(n)
   if (!db) { all = [n, ...all].slice(0, MOST); fresh(); return Promise.resolve() }
   return edit(l => [n, ...l].slice(0, MOST)).then(fresh)
 }
@@ -76,6 +76,23 @@ export function alertsPage(root, permission) {
   put(root, head('Notifications', fresh ? `${fresh} new` : 'Everything from your rides'), permission, seg([['all', 'All'], ['ride', 'My rides'], ['group', 'Group']], which, x => { which = x; draw() }, 'Notifications'), rows.length ? rows : h('div.panel.muted', {}, 'Nothing here yet. Trips, petrol stops, speed alerts and messages from your groups are listed here.'),
     l.length > 0 && btn('Clear all', () => confirmBox('Clear all notifications?', 'The list on this phone is emptied. Your trips stay.', 'Clear all', () => { clearNotices() }), 'plain'), h('p.sub.gap', {}, `The newest ${MOST} are kept, only on this phone.`))
 }
+// ------------------------------------------------------------------ popups
+export const popups = { get on() { return localStorage.popups !== 'off' }, set on(x) { x ? localStorage.removeItem('popups') : localStorage.popups = 'off' } }
+/** Shows a notification over whatever is open. A call for help is always shown, and stays until it is closed. */
+export function pop(n) {
+  const sos = n.k === 'sos'; if (!account?.ready || document.visibilityState !== 'visible' || Date.now() - n.at > 60000 || !popups.on && !sos) return false
+  let box = document.querySelector('#pops'); if (!box) document.body.append(box = h('div', { id: 'pops', popover: 'manual', role: 'status' }))
+  const key = n.k + n.title, to = n.to ?? (GROUP.includes(n.k) ? 'live' : 'alerts'), one = h('div.pop' + (sos ? '.urgent' : ''), { 'data-key': key }, h('button.row.grow', { type: 'button', onclick: () => { close(); goTo(to) } }, h('span.pic', {}, icon(ICON[n.k] ?? 'ring')), h('span.grow', {}, h('div.what', {}, n.title), n.text && h('div.sub', {}, n.text))),
+    n.lat != null && h('a.icon', { href: mapLink(n, true), target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Directions' }, icon('way')), iconBtn('x', 'Close', () => close()))
+  const close = () => { one.remove(); if (!box.children.length && opened(box)) box.hidePopover() }
+  for (const x of [...box.children]) if (x.dataset.key === key) x.remove()
+  box.prepend(one); const calm = [...box.querySelectorAll('.pop:not(.urgent)')]; calm.slice(document.querySelector('#dash') ? 1 : 2).forEach(x => x.remove())
+  box.className = document.querySelector('#dash.turned:not([hidden])') ? 'turned' : ''
+  if (box.showPopover) { if (opened(box)) box.hidePopover(); box.showPopover() }      // again, so that it lies over a dialog opened since
+  if (!sos) setTimeout(close, 7000); return true
+}
+const opened = b => !!b.showPopover && b.matches(':popover-open')
+export const clearPops = () => document.querySelector('#pops')?.remove()
 /** Once after an update. */
 export function saidUpdate(old) {
   const was = localStorage.version; localStorage.version = VERSION

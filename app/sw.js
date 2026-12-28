@@ -1,5 +1,5 @@
 importScripts('lang/translate.js')
-const CACHE = 'indietrip-22'
+const CACHE = 'indietrip-23'
 const FILES = ['./', 'app.js', 'core.js', 'insights.js', 'pages.js', 'names.js', 'fuel.js', 'account.js', 'push.js', 'walkie.js', 'mic.js', 'gauge.js', 'cluster.js', 'lang.js', 'lang/translate.js', 'lang/hi.txt', 'lang/changes.txt', 'news.js', 'dash.js', 'mapdash.js', 'guide.js', 'ride.js', 'tiles.js', 'camera.js', 'routes.js', 'sync.js', 'cloud.js', 'totals.js', 'film.js', 'more.js', 'safe.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/leaflet.js', 'vendor/leaflet.css']
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('indietrip-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())))
@@ -56,10 +56,10 @@ self.addEventListener('push', e => e.waitUntil((async () => {
   // Something must always be shown: an iPhone stops delivering to apps that stay silent.
   const { title, body, passing, sos, plan, word, keep, ...rest } = n ?? { title: 'indieTrip', body: 'There is news in one of your groups', tag: 'news' }
   const seen = (await self.clients.matchAll({ type: 'window' })).filter(c => c.visibilityState === 'visible')
-  const t = await tongue(); await self.registration.showNotification(t(title), { body: t(body), icon: 'icon-180.png', silent: !!passing && seen.length > 0, ...rest })
+  const t = await tongue(); await self.registration.showNotification(t(title), { body: t(body), icon: 'icon-180.png', silent: seen.length > 0 && !rest.vibrate, ...rest })
   if (sos) seen.forEach(c => c.postMessage({ help: title }))
   if (plan || word) seen.forEach(c => c.postMessage({ said: t(title), plan: !!plan }))
-  if (keep) { try { await remember(keep) } catch {} (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage({ news: true })) }
+  if (keep) { try { await remember(keep) } catch {} (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage({ news: true, note: keep })) }
   if (passing && seen.length) { await new Promise(r => setTimeout(r, 1500)); (await self.registration.getNotifications({ tag: rest.tag })).forEach(x => x.close()) }      // they hear it anyway
 })()))
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil((async () => {

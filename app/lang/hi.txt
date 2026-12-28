@@ -1623,3 +1623,5 @@ Send a message with your phone model and version, and write what happened.|अ�
 Send a message with your phone and version, and write what happened.|अपने फ़ोन और वर्शन के साथ संदेश भेजें और लिखें कि क्या हुआ।
 Send the last crash report. It has no trips, places or names.|पिछली क्रैश रिपोर्ट भेजें। इसमें कोई ट्रिप, जगह या नाम नहीं है।
 Send the last error report. It has no trips, places or names.|पिछली गड़बड़ी की रिपोर्ट भेजें। इसमें कोई ट्रिप, जगह या नाम नहीं है।
+Popups in the app|ऐप में पॉपअप
+A message at the top while indieTrip is open. Calls for help are always shown.|indieTrip खुला होने पर ऊपर दिखने वाला संदेश। मदद की पुकार हमेशा दिखती है।

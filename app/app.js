@@ -5,7 +5,7 @@ import { Pumps, changed, isKg, mileage, nextType, since } from './fuel.js'
 import * as pages from './pages.js'
 import { Walkie, RATE } from './walkie.js'
 import { Account, Trouble } from './account.js'
-import { Alerts, Rest, WORDS, address, pushable } from './push.js'
+import { Alerts, Rest, WORDS, address, changesIn, pushable } from './push.js'
 import { drawFace, colors, faceRatio } from './gauge.js'
 import { Sync } from './sync.js'
 import { Cloud } from './cloud.js'
@@ -127,10 +127,10 @@ let gps = 'off', watchId = null, lock = null, audio = null
 export const rec = new Recorder(store, on => {
   if (on === 'alert') beep()
   if (on === 'calm') return void news.note('speed', 'Over the speed limit', `You reached ${U.spd(rec.fast.peak, data.settings)}. Your limit is ${U.spd(rec.fast.limit, data.settings)}.`)
-  if (on === 'start') news.note('start', 'Trip started', rec.auto ? "indieTrip noticed you're moving and is recording." : 'Recording started by hand.')
-  if (on === 'stop') { const t = rec.done; news.note(t ? 'saved' : 'short', t ? 'Trip saved' : 'Trip not saved', t ? `${U.dist(t.distanceM, data.settings)} · ${U.durShort(t.durationS)}` : 'It was too short.', t ? { to: 'trip/' + t.id } : {}) }
+  if (on === 'start') news.note('start', 'Trip started', rec.auto ? "indieTrip noticed you're moving and is recording." : 'Recording started by hand.', { calm: !rec.auto })
+  if (on === 'stop') { const t = rec.done; news.note(t ? 'saved' : 'short', t ? 'Trip saved' : 'Trip not saved', t ? `${U.dist(t.distanceM, data.settings)} · ${U.durShort(t.durationS)}` : 'It was too short.', t ? { to: 'trip/' + t.id, calm: !t.auto } : {}) }
   if (on !== 'fix' && on !== 'alert') { saveDraft(); keepAwake(); tabs(); if (tab === 'speedo') draw() }
-  if (rec.message) { toast(rec.message); rec.message = null }
+  if (rec.message) { if (on !== 'start' || !news.popups.on) toast(rec.message); rec.message = null }
   if (tab === 'speedo') paint()
 })
 export let account = null, live = null, sync = null, cloud = null, totals = null, alerts = null, guide = null; let walkie = null, help = []
@@ -141,7 +141,7 @@ let pumps = null, fillAt = null
 function atPump(at) {
   const text = `You stopped at ${at.name || 'a petrol pump'} at ${U.time(at.at)}`, note = r => r?.getNotifications?.({ tag: 'pump' }).then(l => l.forEach(n => n.close())).catch(() => {})
   if (window.Notification?.permission === 'granted') navigator.serviceWorker?.ready.then(r => r.showNotification('Filling up?', { body: text + '. Tap to log the fuel.', tag: 'pump', icon: 'icon-180.png', data: { pump: true } })).catch(() => {})
-  news.note('pump', 'Filling up?', text + '.', { to: 'garage' })
+  news.note('pump', 'Filling up?', text + '.', { to: 'garage', calm: true })
   document.querySelector('dialog.pump')?.remove()
   const d = sheet('Filling up?', h('p.muted', {}, text + '. Fill in the fuel details to keep your log complete.'), { ok: 'Fill in details', cancel: 'Not now', save: () => { fillAt = at; shelf = 'fuel'; if (data.vehicles.some(v => v.id === at.vehicleId)) set({ activeVehicleId: at.vehicleId }); go('garage') } })
   d.classList.add('pump'); turnOff(d, () => navigator.serviceWorker?.ready.then(note))
@@ -240,10 +240,10 @@ document.addEventListener('visibilitychange', () => {
   if (!account?.ready) { if (account?.user) account.checked().catch(() => {}); return }
   readHelp()
   if (localStorage.gps) startGps()       // iPhones stop location updates while the app is away
-  if (Date.now() - synced > 60000) syncLater(500); keepAwake(); if (tab === 'live') live?.watch(true); live?.retry(); walkie?.sync(true); audio?.resume().catch(() => {}); draw()
+  if (Date.now() - synced > 60000) syncLater(500); keepAwake(); follow(true); live?.retry(); walkie?.sync(true); audio?.resume().catch(() => {}); draw()
 })
 addEventListener('pagehide', () => rec.status !== 'idle' && saveDraft())
-addEventListener('online', () => { nameLater(); syncLater(1500); live?.retry(); walkie?.sync(true); if (tab === 'live') live?.watch(true) })
+addEventListener('online', () => { nameLater(); syncLater(1500); live?.retry(); walkie?.sync(true); follow(true) })
 
 // ------------------------------------------------------------------ theme and tabs
 const wantsLight = matchMedia('(prefers-color-scheme: light)')
@@ -254,6 +254,16 @@ export let tripId = null, sub = null      // sub: the page inside a tab
 export const TABS = [['speedo', 'Speedo'], ['trips', 'Trips'], ['live', 'Live'], ['garage', 'Garage'], ['stats', 'Stats'], ['alerts', 'Alerts'], ['settings', 'Settings']]
 function tabs() { $('#tabs').hidden = !account?.ready; $('#tabs').replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', 'aria-current': k === tab ? 'page' : null, onclick: () => go(k) }, h('span' + ((k === 'speedo' && rec.status !== 'idle') || (k === 'live' && live?.active) ? '.badge' : ''), {}, icon(k === 'alerts' ? 'ring' : k), k === 'alerts' && news.unread() > 0 && h('i.number', { 'aria-label': `${news.unread()} new` }, news.unread() > 9 ? '9+' : String(news.unread()))), t))) }
 let leaveScreen = null
+/** Listens to the groups on the Live tab, and on the others too when no notifications would tell us. */
+export function follow(again) {
+  if (!account?.ready || !live) return live?.unwatch()
+  if (tab === 'live' && again) live.watch(true)
+  else if (!live.key && news.popups.on && live.circles.length && document.visibilityState === 'visible') live.watch(!!again); else live.unwatch()
+}
+function heard(c, before, list) {
+  if (live.key || document.visibilityState !== 'visible') return
+  for (const x of changesIn(before, list, Date.now())) { news.note(x.k, x.title, c.name, { lat: x.lat, lng: x.lng }); if (x.k === 'say') beep() }
+}
 export const open = page => { sub = page; $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
 export function go(k, trip = null, play = false) { if (k !== 'speedo') dash.dashSync(true); leaveScreen?.(); leaveScreen = null; pages.leave(); if (k === 'alerts') news.enterNotices(); tab = k; tripId = trip; sub = null; playing = play; tabs(); $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
 export function draw() { if (!account?.ready) { theme(); return loginScreen($('#view')) } if (walkie?.air.mine) { redraw = true; return } theme(); ({ speedo, trips, live: liveScreen, garage, stats: pages.statsScreen, alerts: r => news.alertsPage(r, pushPanel(true)), settings })[tab]($('#view')); dash.dashSync() }
@@ -399,7 +409,7 @@ function liveScreen(root) {
       list.lastChild.style.marginTop = '14px'
     }
     live.watch(true); guide.look(); const timer = setInterval(() => { guide.work(); if (!document.querySelector('dialog')) liveScreen.list() }, 5000)
-    leaveScreen = () => { clearInterval(timer); live.unwatch(); map.remove(); ride.forget(); liveScreen.places = liveScreen.list = null }
+    leaveScreen = () => { clearInterval(timer); follow(); map.remove(); ride.forget(); liveScreen.places = liveScreen.list = null }
   }
   liveScreen.list()
 }
@@ -520,11 +530,11 @@ async function startPush(asked) {
   if (!pushable() || (Notification.permission !== 'granted' && !asked)) return
   const reg = await navigator.serviceWorker.ready, was = pushOn?.token
   const a = await address(reg, FIREBASE, pushOn); if (!account.ready) return
-  const day = Date.now() - (a.told ?? 0) > 864e5; pushOn = a; live.key = a.token
+  const day = Date.now() - (a.told ?? 0) > 864e5; pushOn = a; live.key = a.token; if (tab !== 'live') follow()
   if (a.token !== was || day) { a.told = Date.now(); live.announce() }       // also once a day, so our place in a group isn't tidied away
   DB.write({ push: { ...a } }).catch(() => {})
 }
-function stopPush() { pushOn = null; live.key = null; DB.write({}, ['push']).catch(() => {}); navigator.serviceWorker?.getRegistration().then(r => r?.pushManager?.getSubscription()).then(s => s?.unsubscribe()).catch(() => {}) }
+function stopPush() { pushOn = null; live.key = null; follow(); DB.write({}, ['push']).catch(() => {}); navigator.serviceWorker?.getRegistration().then(r => r?.pushManager?.getSubscription()).then(s => s?.unsubscribe()).catch(() => {}) }
 /** Waits a little until the server knows that we stopped: after logging out it no longer listens to us. */
 const told = () => Promise.race([live.queue, new Promise(r => setTimeout(r, 5000))])
 function quiet() { live.stopAll(); live.circles.filter(c => c.talk).forEach(c => live.talk(c.code, false)); stopPush(); live.announce(); walkie.sync(); restMode(); keepAwake() }
@@ -555,16 +565,16 @@ function sosSheet() {
   box.replaceChildren(h('h2', {}, 'Ask for help?'), h('p.muted', {}, `Everyone in ${to.map(c => c.name).join(', ')} gets an alert with your location.`), call, h('div.row', {}, btn('Cancel', close), btn('Send alert', send, 'stop')))
   d.addEventListener('cancel', e => { e.preventDefault(); close() }); document.body.append(d); d.showModal()
 }
-navigator.serviceWorker?.addEventListener('message', e => { if (!account?.ready) return; if (e.data?.news) news.lookNotices(); if (e.data?.said) { toast(e.data.said); if (e.data.plan) guide.look() } if (e.data?.help) { toast(e.data.help); beep(); readHelp() } if (e.data?.live) readHelp().then(() => { if (!document.querySelector('dialog')) go('live') }) })
+navigator.serviceWorker?.addEventListener('message', e => { if (!account?.ready) return; if (e.data?.news) { if (e.data.note) news.pop(e.data.note); news.lookNotices() } if (e.data?.said) { if (!news.popups.on) toast(e.data.said); if (e.data.plan) guide.look() } if (e.data?.help) { beep(); readHelp() } if (e.data?.live) readHelp().then(() => { if (!document.querySelector('dialog')) go('live') }) })
 
 // ------------------------------------------------------------------ start
 let begun = false, old = false
 /** Everything that waits for the login. */
 function begin(first) {
-  if (!account.ready) { if (begun) { rec.pause(); if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; gps = 'off'; document.querySelectorAll('dialog').forEach(d => d.remove()); go('speedo') } else { tabs(); draw() } return }
+  if (!account.ready) { news.clearPops(); live.unwatch(); if (begun) { rec.pause(); if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; gps = 'off'; document.querySelectorAll('dialog').forEach(d => d.remove()); go('speedo') } else { tabs(); draw() } return }
   if (localStorage.gps) startGps()
   begun = true; way = 'in'; go(first ?? (askJoin ? 'live' : rec.status === 'idle' && TABS.some(x => x[0] === data.settings.startTab && x[0] !== 'alerts') ? data.settings.startTab : 'speedo')); if (askJoin) { joinForm('join', askJoin); askJoin = null }
-  news.saidUpdate(old); startPush().catch(() => {}); guide.look(); keepAwake(); nameLater(); syncLater(1500)
+  news.saidUpdate(old); startPush().catch(() => {}); if (tab !== 'live') follow(); guide.look(); keepAwake(); nameLater(); syncLater(1500)
 }
 /** Notes the last thing that went wrong, for "Send report" in Help. */
 const wrong = e => { if (!minor(e)) try { localStorage.wrong = report(e, news.VERSION, navigator.userAgent, new Date().toString().slice(0, 21)) } catch {} }
@@ -583,7 +593,7 @@ async function main() {
   account = new Account({ key: FIREBASE.key, load: kv.account, save: u => DB.write(u ? { account: u } : {}, u ? [] : ['account']).catch(failed), on: () => { if (account.ready !== was) { was = account.ready; cloud.enter().catch(failed).then(() => begin()) } else if (!was) draw() } })
   const ours = door(LIVE_URL, async () => account.user ? account.token() : null)
   live = new Live({ url: LIVE_URL, ...ours, load: kv.live, save: v => DB.write({ live: JSON.parse(JSON.stringify(v)) }).catch(failed), on: () => { tabs(); if (tab === 'live') redrawLive() } })
-  alerts = new Alerts({ live, server: PUSH_URL, bearer: () => account.token() }); live.key = pushOn?.token ?? null; live.tell = (c, k) => account.ready && alerts.tell(c, k)
+  alerts = new Alerts({ live, server: PUSH_URL, bearer: () => account.token() }); live.key = pushOn?.token ?? null; live.heard = heard; live.tell = (c, k) => account.ready && alerts.tell(c, k)
   guide = new Guide({ url: LIVE_URL, fetch: ours.fetch, live, load: kv.guide, save: v => { DB.write({ guide: v }).catch(failed) }, tell: (c, to) => account.ready && alerts.tell(c, 'plan', null, to || 'Point on the map'), kind: () => activeVehicle(data)?.type === 'bicycle' ? 'bike' : 'car', on: () => { if (tab === 'live') redrawLive(); else if (tab === 'speedo') dash.dashPaint() } })
   let beat = 0; setInterval(() => { if (account.ready && document.visibilityState === 'visible' && live.circles.length && (tab === 'live' || (guide.plan || live.active) && beat++ % 3 === 0)) guide.look() }, 20000)
   walkie = new Walkie({ live, sound: speaker, on: walkieChanged }); walkie.alert = c => alerts.talking(c); walkie.tidy(); walkie.sync(); restMode()

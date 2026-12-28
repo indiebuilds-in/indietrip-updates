@@ -1,6 +1,9 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# -|1.21.0|2026-12-28
+w Notifications now pop up at the top while the app is open: trips, speed, and messages from your [[group>live]]. Tap one to open it. || ऐप खुला होने पर सूचनाएँ अब ऊपर पॉपअप में दिखती हैं: ट्रिप, स्पीड और आपके [[ग्रुप>live]] के संदेश। खोलने के लिए टैप करें।
+w Group messages pop up even when phone notifications are off. You can turn popups off in [[Notifications>settings/notify]]. || फ़ोन की सूचनाएँ बंद हों, तब भी ग्रुप के संदेश पॉपअप में दिखते हैं। पॉपअप [[सूचनाएँ>settings/notify]] में बंद कर सकते हैं।
 # 1.24.0|1.20.0|2026-12-28
 - Deleted a trip by mistake? It now stays in [[Recently deleted>settings/deleted]] for 30 days and comes back with one tap. || ग़लती से ट्रिप हटा दी? अब वह 30 दिन तक [[हाल ही में हटाए गए>settings/deleted]] में रहती है और एक टैप में वापस आ जाती है।
 - indieTrip keeps a copy of your data every day. Find the last 7 under [[Your data>settings/data]]. || indieTrip हर दिन आपके डेटा की एक कॉपी रखता है। पिछली 7 कॉपी [[आपका डेटा>settings/data]] में देखें।

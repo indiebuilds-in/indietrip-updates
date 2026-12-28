@@ -300,7 +300,7 @@ export class Live {
   constructor({ url, load, save, on, fetch: f = (...a) => fetch(...a), Source = globalThis.EventSource, now = () => Date.now() }) {
     this.url = url; this.persist = save; this.on = on; this.fetch = f; this.Source = Source; this.now = now
     const s = load ?? {}; this.name = s.name ?? ''; this.circles = s.circles ?? []; this.pending = s.pending ?? []
-    this.people = {}; this.here = null; this.key = null; this.tell = () => {}; this.joined = {}; this.sent = null; this.sentAt = 0; this.triedAt = 0; this.problem = null; this.lead = 0
+    this.people = {}; this.here = null; this.key = null; this.tell = () => {}; this.joined = {}; this.sent = null; this.sentAt = 0; this.triedAt = 0; this.problem = null; this.lead = 0; this.heard = () => {}
     this.seals = {}; this.queue = Promise.resolve(); this.sources = new Map()
   }
   save() { this.persist({ name: this.name, circles: this.circles, pending: this.pending }) }
@@ -388,7 +388,7 @@ export class Live {
       const hear = async e => {
         all = merge(all, e.type, e.data); const mine = ++turn, list = await this.read(all, s, c.me)
         if (mine !== turn || this.sources.get(c.code) !== src) return
-        this.people[c.code] = list
+        const before = this.people[c.code]; this.people[c.code] = list; if (before) this.heard(c, before, list)
         if (c.name !== list[0]?.name && Codes.isFriend(c.code) && list.length === 1) { c.name = list[0].name; this.save() }
         this.on()
       }
@@ -405,7 +405,7 @@ export class Live {
       const text = typeof r.d === 'string' ? await s.open(r.d, id) : null; if (!text) continue
       let p; try { p = JSON.parse(text) } catch { continue }
       const ok = p.until > now && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180
-      out.push({ id, name: String(p.n ?? '').slice(0, 24) || '?', lat: ok ? p.lat : null, lng: ok ? p.lng : null, kmh: Number(p.kmh) || 0, at, talk: p.w === true, key: typeof p.k === 'string' && p.k.length <= 400 ? p.k : null, said: typeof p.s === 'string' && Number.isFinite(p.st) && Math.abs(now - p.st) < SAID ? { what: p.s, at: Math.min(p.st, now) } : null })
+      out.push({ id, name: String(p.n ?? '').slice(0, 24) || '?', lat: ok ? p.lat : null, lng: ok ? p.lng : null, kmh: Number(p.kmh) || 0, at, talk: p.w === true, key: typeof p.k === 'string' && p.k.length <= 400 ? p.k : null, said: typeof p.s === 'string' && Number.isFinite(p.st) && Math.abs(now - p.st) < SAID ? { what: p.s, at: Math.min(p.st, now), st: p.st } : null })
     }
     return out.sort((a, b) => a.name.localeCompare(b.name))
   }

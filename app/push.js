@@ -46,5 +46,16 @@ export class Alerts {
     return { people: sum('people'), phones: sum('phones'), failed: all.includes(null), at }
   }
 }
+/** What changed in a group between two looks at it, for phones without notifications. The words are those of sw.js. */
+export function changesIn(before, list, now) {
+  const out = [], was = new Map(before.map(p => [p.id, p])), is = new Set(list.map(p => p.id))
+  for (const p of list) {
+    const o = was.get(p.id), at = p.lat != null ? { lat: p.lat, lng: p.lng } : {}
+    if (!o) out.push({ k: 'join', title: `${p.name} joined` }); else if (o.lat == null && p.lat != null) out.push({ k: 'share', title: `${p.name} is sharing their location` })
+    if (p.said && Object.hasOwn(WORDS, p.said.what) && p.said.st > (o?.said?.st ?? 0) && now - p.said.at < 120000) out.push({ k: 'say', title: `${p.name}: ${WORDS[p.said.what][0]}`, ...at })
+  }
+  for (const o of before) if (!is.has(o.id) && now - o.at < 43200000) out.push({ k: 'leave', title: `${o.name} left the group` })      // the others were only silent for a week
+  return out
+}
 /** The buttons for the ride: what they say, and their pictures. sw.js and live/Alerts.kt know the same words. */
 export const WORDS = { fuel: ['Need fuel', 'fuel'], food: ['Food break', 'plate'], rest: ['Need a short break', 'pause'], wait: ['Wait for me', 'clock'], slow: ['Slow down', 'speedo'], trouble: ['Vehicle problem', 'tool'], hazard: ['Danger on the road', 'bell'], ok: ['All OK', 'check'] }
