@@ -3,6 +3,7 @@ import { refresh } from './insights.js'
 import { Names } from './names.js'
 import { Pumps, changed, isKg, mileage, nextType, since } from './fuel.js'
 import * as pages from './pages.js'
+import { blockedPeople, personMenu } from './block.js'
 import { Walkie, RATE } from './walkie.js'
 import { Account, Trouble } from './account.js'
 import { Alerts, Rest, WORDS, address, changesIn, pushable } from './push.js'
@@ -398,8 +399,9 @@ function liveScreen(root) {
               const vis = p.lat != null, age = Math.max(0, now - p.at) / 1000, old = age * 1000 > STALE
               const line = !vis ? 'Not sharing now' + (p.talk ? ' · walkie-talkie on' : '') : [live.here && U.dist(haversine(live.here.lat, live.here.lng, p.lat, p.lng), s) + ' away', !old && (p.kmh >= 3 ? U.spd(p.kmh, s) : 'stopped'), age < 75 ? 'now' : age < 3600 ? `seen ${Math.floor(age / 60)} min ago` : `seen ${Math.floor(age / 3600)} h ago`, p.talk && 'walkie-talkie on'].filter(Boolean).join(' · ')
               return h('div.line', {}, h('button.row.grow', { type: 'button', disabled: !vis, onclick: () => liveScreen.focus(p) }, h('span.who' + (vis ? '' : '.off'), { bg: whoColor(p.id) }, p.name[0].toUpperCase()), h('span.grow', {}, h('div.cut', {}, p.name), p.said && Object.hasOwn(WORDS, p.said.what) && h('div.said', {}, h('b', {}, WORDS[p.said.what][0]), ' ', h('span', {}, now - p.said.at < 60000 ? 'now' : `${Math.floor((now - p.said.at) / 60000)} min ago`)), h('div.small' + (vis && old ? '.amber' : '.muted'), {}, line))),
-                vis && h('a.icon', { href: apple ? `https://maps.apple.com/?daddr=${p.lat},${p.lng}` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Directions to ' + p.name }, icon('way')))
-            }) : h('p.sub', {}, fr ? 'Waiting for them to join' : 'Nobody else has joined yet'),
+                vis && h('a.icon', { href: apple ? `https://maps.apple.com/?daddr=${p.lat},${p.lng}` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Directions to ' + p.name }, icon('way')),
+                iconBtn('more', 'Block or report ' + p.name, () => personMenu(c, p, forget)))
+            }) : h('p.sub', {}, fr ? 'Waiting for them to join' : 'Nobody else has joined yet'), blockedPeople(c),
             toggle('Walkie-talkie', !c.talk ? 'Hold a button to talk to everyone here' : !who.length || who.some(p => p.talk) ? 'On. You hear them while this app is open' : "On. The others haven't turned it on yet", !!c.talk, x => setTalk(c, x)), c.talk && talkButton(c, false),
             h('div', {}, h('span.label', {}, 'Share my location'), seg([[0, 'Off'], [1, '1 h'], [4, '4 h'], [8, '8 h'], [-1, 'On']], on ? c.hours : 0, v => { if (v) startGps(); live.share(c.code, v); keepAwake() }, 'Share my location'),
               h('p.small.' + (on ? 'accent' : 'muted'), {}, !on ? "They can't see you" : c.until >= FOREVER ? 'They can see you until you turn it off' : 'They can see you until ' + U.time(c.until)), on && !live.here && h('p.small.amber', {}, 'Waiting for GPS…')))
@@ -548,6 +550,8 @@ function pushPanel(onlyIfOff) {
 }
 export const mapLink = (p, dir) => apple ? `https://maps.apple.com/?${dir ? 'daddr' : 'q'}=${p.lat},${p.lng}` : dir ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}` : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`
 const readHelp = async () => { try { help = (await DB.all()).help ?? [] } catch {} if (tab === 'live') liveScreen.list?.() }
+/** Takes away what a blocked person sent. */
+const forget = p => { help = help.filter(x => !x.id.endsWith(p.id)); DB.write({ help }).catch(() => {}); totals.run(); walkie.sync(); restMode(); keepAwake() }
 const helpCards = () => help.toSorted((a, b) => b.at - a.at).map(x => h('div.help.row', {}, h('div.grow', {}, h('b', {}, x.name + ' needs help!'), h('div.small', {}, `${x.circle} · ${U.day(x.at)}, ${U.time(x.at)}${x.lat == null ? ' · location not known' : ''}`)),
   x.lat != null && h('a.icon', { href: mapLink(x, true), target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Directions to ' + x.name }, icon('way')), iconBtn('x', 'Dismiss', () => { help = help.filter(o => o !== x); DB.write({ help }).catch(() => {}); liveScreen.list() })))
 /** The live position, or a new one if that is old. */

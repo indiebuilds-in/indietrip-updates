@@ -1,7 +1,7 @@
 {
-  "versionCode": 36,
-  "versionName": "1.25.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.25.0-direct.apk",
-  "sha256": "403def4ed5dc2c509f81e24112a2f84e5f09f84cf7d43b05ee94f6278ca4fa4c",
-  "notes": "The privacy policy is now on the login page and in Settings. It says what is kept and how to delete it."
+  "versionCode": 37,
+  "versionName": "1.26.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.26.0-direct.apk",
+  "sha256": "f91498e8abb5e10c44d4423e12ecb79f72aa1adb68ddcd3cb6de878db4c0cd88",
+  "notes": "You can now block or report someone in a group: on the Live page, tap the three dots next to their name."
 }

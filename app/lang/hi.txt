@@ -1627,3 +1627,26 @@ Popups in the app|ऐप में पॉपअप
 A message at the top while indieTrip is open. Calls for help are always shown.|indieTrip खुला होने पर ऊपर दिखने वाला संदेश। मदद की पुकार हमेशा दिखती है।
 Privacy policy|गोपनीयता नीति
 What is kept, and how to delete it|क्या रखा जाता है, और उसे कैसे हटाएँ
+Block|ब्लॉक करें
+Report|रिपोर्ट करें
+Unblock|अनब्लॉक करें
+Blocked: {}|ब्लॉक किया: {}
+Block or report {}|{} को ब्लॉक या रिपोर्ट करें
+Block {}?|{} को ब्लॉक करें?
+Report {}?|{} की रिपोर्ट करें?
+They are removed: you both stop seeing and hearing each other. You need a new code to connect again.|वे हटा दिए जाते हैं: आप दोनों एक-दूसरे को देखना और सुनना बंद कर देते हैं। फिर से जुड़ने के लिए नया कोड चाहिए।
+You no longer see or hear them here, and get no messages or calls for help from them. They still see you while you share your location with this group. To stop that, leave the group.|वे यहाँ आपको दिखाई या सुनाई नहीं देंगे, और उनके संदेश या मदद की पुकार नहीं आएगी। जब तक आप इस ग्रुप में अपनी लोकेशन शेयर करते हैं, वे आपको देख सकते हैं। इसे रोकने के लिए ग्रुप छोड़ें।
+Threats or bullying|धमकी या परेशान करना
+Sexual or hateful content|यौन या नफ़रत भरी बातें
+Misuses my location|मेरी लोकेशन का ग़लत इस्तेमाल
+I don't know this person|मैं इस व्यक्ति को नहीं जानता/जानती
+Something else|कुछ और
+What is it about?|यह किस बारे में है?
+Block them too|उन्हें ब्लॉक भी करें
+Write the email|ईमेल लिखें
+This opens an email to the makers of indieTrip. It has the person's name and number and the group's number, but no locations. You can add what happened. In an emergency, call the police.|यह indieTrip बनाने वालों के लिए एक ईमेल खोलता है। इसमें व्यक्ति का नाम और नंबर और ग्रुप का नंबर होता है, पर कोई लोकेशन नहीं। आप लिख सकते हैं कि क्या हुआ। आपात स्थिति में पुलिस को कॉल करें।
+If no email opened, write to {}|अगर ईमेल नहीं खुला, तो {} पर लिखें
+No email app found. The report is copied. Send it to {}|कोई ईमेल ऐप नहीं मिला। रिपोर्ट कॉपी हो गई है। इसे {} पर भेजें
+A message from someone you blocked was hidden|आपके ब्लॉक किए व्यक्ति का संदेश छिपाया गया
+How do I block or report someone?|मैं किसी को ब्लॉक या रिपोर्ट कैसे करूँ?
+Open the Live tab and tap the three dots next to their name. After blocking you no longer see or hear them. In a group they still see you while you share your location there, so leave the group to stop that. A report is an email to the makers of indieTrip.|लाइव टैब खोलें और उनके नाम के पास तीन बिंदुओं पर टैप करें। ब्लॉक करने के बाद वे आपको दिखाई या सुनाई नहीं देते। ग्रुप में लोकेशन शेयर करते समय वे आपको फिर भी देखते हैं, इसलिए उसे रोकने के लिए ग्रुप छोड़ें। रिपोर्ट indieTrip बनाने वालों को भेजा गया एक ईमेल है।

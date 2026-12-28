@@ -32,7 +32,7 @@ export class Totals {
   /** Everyone's reports in a group, ours first. */
   async look(code) {
     const s = await this.live.seal(code), me = this.mine[code]?.me, l = [{ ...report(this.live.name, this.trips(), this.now()), me: true }]
-    for (const [id, r] of Object.entries(await this.ask(code) ?? {})) if (id !== me && typeof r?.d === 'string' && this.now() - r.t < 70 * DAY) try { const o = JSON.parse(await s.open(r.d, id)); if (o) l.push({ ...o, n: String(o.n ?? '').slice(0, 24) || 'Friend' }) } catch {}
+    for (const [id, r] of Object.entries(await this.ask(code) ?? {})) if (id !== me && !this.live.blocks(code, id) && typeof r?.d === 'string' && this.now() - r.t < 70 * DAY) try { const o = JSON.parse(await s.open(r.d, id)); if (o) l.push({ ...o, n: String(o.n ?? '').slice(0, 24) || 'Friend' }) } catch {}
     return l
   }
 }

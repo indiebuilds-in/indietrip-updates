@@ -1,6 +1,6 @@
 importScripts('lang/translate.js')
-const CACHE = 'indietrip-24'
-const FILES = ['./', 'app.js', 'core.js', 'insights.js', 'pages.js', 'names.js', 'fuel.js', 'account.js', 'push.js', 'walkie.js', 'mic.js', 'gauge.js', 'cluster.js', 'lang.js', 'lang/translate.js', 'lang/hi.txt', 'lang/changes.txt', 'news.js', 'dash.js', 'mapdash.js', 'guide.js', 'ride.js', 'tiles.js', 'camera.js', 'routes.js', 'sync.js', 'cloud.js', 'totals.js', 'film.js', 'more.js', 'safe.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/leaflet.js', 'vendor/leaflet.css']
+const CACHE = 'indietrip-25'
+const FILES = ['./', 'app.js', 'core.js', 'insights.js', 'pages.js', 'names.js', 'fuel.js', 'account.js', 'push.js', 'walkie.js', 'mic.js', 'gauge.js', 'cluster.js', 'lang.js', 'lang/translate.js', 'lang/hi.txt', 'lang/changes.txt', 'news.js', 'dash.js', 'mapdash.js', 'guide.js', 'ride.js', 'tiles.js', 'camera.js', 'routes.js', 'sync.js', 'cloud.js', 'totals.js', 'film.js', 'more.js', 'block.js', 'safe.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/leaflet.js', 'vendor/leaflet.css']
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('indietrip-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())))
 self.addEventListener('fetch', e => {
@@ -27,6 +27,7 @@ const WORDS = { fuel: 'Need fuel', food: 'Food break', rest: 'Need a short break
 async function received(msg) {
   const x = await db(), get = k => ask(x, 'readonly', s => s.get(k)), user = await get('account'), found = user?.verified ? await open((await get('live'))?.circles ?? [], msg) : null
   if (!found || found.c.me === msg.m) return null
+  if (found.c.blocked?.some(b => b.id === msg.m)) return { title: 'indieTrip', body: 'A message from someone you blocked was hidden', tag: 'hidden', silent: true, hide: true }
   const { c, note: n } = found, who = String(n.n ?? '').slice(0, 24) || 'Someone', at = Number.isFinite(n.lat) && Number.isFinite(n.lng) && Math.abs(n.lat) <= 90 && Math.abs(n.lng) <= 180 ? { lat: n.lat, lng: n.lng } : null
   if (Date.now() - n.at > 3600000) return null
   const make = (title, body, more) => ({ title, body, tag: msg.m + n.k, keep: { k: n.k, title, text: body, at: Date.now(), u: user.uid ?? null, ...(['sos', 'say', 'rest'].includes(n.k) && at) }, ...more })
@@ -54,9 +55,10 @@ async function tongue() {
 self.addEventListener('push', e => e.waitUntil((async () => {
   let n = null; try { n = await received(e.data.json().data) } catch {}
   // Something must always be shown: an iPhone stops delivering to apps that stay silent.
-  const { title, body, passing, sos, plan, word, keep, ...rest } = n ?? { title: 'indieTrip', body: 'There is news in one of your groups', tag: 'news' }
+  const { title, body, passing, sos, plan, word, keep, hide, ...rest } = n ?? { title: 'indieTrip', body: 'There is news in one of your groups', tag: 'news' }
   const seen = (await self.clients.matchAll({ type: 'window' })).filter(c => c.visibilityState === 'visible')
   const t = await tongue(); await self.registration.showNotification(t(title), { body: t(body), icon: 'icon-180.png', silent: seen.length > 0 && !rest.vibrate, ...rest })
+  if (hide) return (await self.registration.getNotifications({ tag: rest.tag })).forEach(x => x.close())
   if (sos) seen.forEach(c => c.postMessage({ help: title }))
   if (plan || word) seen.forEach(c => c.postMessage({ said: t(title), plan: !!plan }))
   if (keep) { try { await remember(keep) } catch {} (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage({ news: true, note: keep })) }

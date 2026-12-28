@@ -1,6 +1,9 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.26.0|1.23.0|2026-12-28
+- You can now block or report someone in a [[group>live]]. Tap the three dots next to their name. || अब आप [[ग्रुप>live]] में किसी को ब्लॉक या रिपोर्ट कर सकते हैं। उनके नाम के पास तीन बिंदुओं पर टैप करें।
+- After blocking, you no longer see or hear them, and get no messages from them. You can unblock them at any time. || ब्लॉक करने के बाद वे आपको दिखाई या सुनाई नहीं देते, और उनके संदेश नहीं आते। आप उन्हें कभी भी अनब्लॉक कर सकते हैं।
 # 1.25.0|1.22.0|2026-12-28
 - The privacy policy is now on the login page and in [[Settings>settings]]. It says what is kept and how to delete it. || गोपनीयता नीति अब लॉगिन पेज और [[सेटिंग्स>settings]] में है। इसमें लिखा है कि क्या रखा जाता है और उसे कैसे हटाएँ।
 # -|1.21.0|2026-12-28

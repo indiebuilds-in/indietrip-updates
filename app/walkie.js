@@ -54,7 +54,7 @@ export class Walkie {
         let o; try { o = JSON.parse(e.data) } catch { return }
         if (!o?.data || (e.type === 'put' && o.path === '/')) return           // what was said before we listened
         const recs = o.path === '/' ? Object.entries(o.data) : [[o.path.slice(1), o.data]]
-        const got = (await Promise.all(recs.map(async ([id, r]) => { if (id.length !== 16 || id.startsWith(mine) || typeof r?.d !== 'string') return null; const p = unpack(await s.openBytes(r.d, id)); return p && { ...p, code: c.code, from: id.slice(0, 12) } }))).filter(Boolean)
+        const got = (await Promise.all(recs.map(async ([id, r]) => { if (id.length !== 16 || id.startsWith(mine) || this.live.blocks(c.code, id.slice(0, 12)) || typeof r?.d !== 'string') return null; const p = unpack(await s.openBytes(r.d, id)); return p && { ...p, code: c.code, from: id.slice(0, 12) } }))).filter(Boolean)
         got.sort((a, b) => a.talk - b.talk || a.seq - b.seq).forEach(p => this.heard(p))
       }).catch(() => {}) }
       src.addEventListener('put', hear); src.addEventListener('patch', hear)
@@ -66,7 +66,7 @@ export class Walkie {
   heard(p) {
     const n = this.current
     if (n) { if (n.from === p.from && n.talk === p.talk) this.say(p); else if (this.later.length < 600) this.later.push(p); return }
-    if (this.air.mine) return
+    if (this.air.mine || this.live.blocks(p.code, p.from)) return
     this.current = { from: p.from, talk: p.talk, seq: -1 }; this.sound.begin(); this.set({ hearing: p.code, who: p.name || 'Someone' }); this.say(p)
   }
   say(p) {

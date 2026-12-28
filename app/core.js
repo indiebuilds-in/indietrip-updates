@@ -334,7 +334,26 @@ export class Live {
   say(what, codes) { this.said = { what, codes, at: this.now() }; this.announce() }
   words(code) { const s = this.said; return s && s.codes.includes(code) && this.now() - s.at < SAID ? { s: s.what, st: s.at } : {} }
   /** Asks the server once who else is in a circle. */
-  async others(c) { const s = await this.seal(c.code), r = await this.fetch(`${this.url}/g/${s.group}.json`, { signal: AbortSignal.timeout?.(12000) }); if (!r.ok) throw Error(r.status); return this.read(await r.json() ?? {}, s, c.me) }
+  async others(c) { const s = await this.seal(c.code), r = await this.fetch(`${this.url}/g/${s.group}.json`, { signal: AbortSignal.timeout?.(12000) }); if (!r.ok) throw Error(r.status); return this.sift(c, await this.read(await r.json() ?? {}, s, c.me)) }
+  /** Without those we blocked. Someone who came back under a new id is known by their phone, and the new id is kept too: speech and notifications only carry that. */
+  sift(c, list) {
+    const own = this.circles.find(x => x.code === c.code), old = own?.blocked; if (!old?.length) return list
+    const shut = list.filter(p => old.some(b => b.id === p.id || (b.key && b.key === p.key))), news = shut.filter(p => !old.some(b => b.id === p.id && (!p.key || b.key === p.key)))
+    if (news.length) { own.blocked = [...old.filter(b => !news.some(p => p.id === b.id)), ...news.map(({ id, name, key }) => ({ id, name, key }))].slice(-100); this.save() }
+    return list.filter(p => !shut.includes(p))
+  }
+  /** `id` can be a whole member id, or the first 12 letters that stand in front of speech. */
+  blocks(code, id) { return !!this.circles.find(c => c.code === code)?.blocked?.some(b => b.id === id || b.id.slice(0, 12) === id) }
+  /** From now on nothing of theirs is shown, heard or announced here, and our messages don't go to them. A friend is removed altogether. */
+  block(code, { id, name, key }) {
+    const c = this.circles.find(x => x.code === code); if (!c) return; if (Codes.isFriend(code)) return this.leave(code)
+    c.blocked = [...(c.blocked ?? []).filter(b => b.id !== id), { id, name, key }]; if (this.people[code]) this.people[code] = this.sift(c, this.people[code]); this.save(); this.on()
+  }
+  async unblock(code, b) {
+    const c = this.circles.find(x => x.code === code); if (!c) return
+    c.blocked = (c.blocked ?? []).filter(x => x.id !== b.id && !(b.key && x.key === b.key)); this.save(); this.on()
+    try { const l = await this.others(c); if (this.circles.includes(c)) { this.people[code] = l; this.on() } } catch {}
+  }
   stopAll() { this.circles.filter(c => c.until).forEach(c => this.share(c.code, 0)) }
   leave(code) {
     const c = this.circles.find(x => x.code === code); if (!c) return
@@ -386,7 +405,7 @@ export class Live {
       const src = new this.Source(`${this.url}/g/${s.group}.json`); this.sources.set(c.code, src)
       let all = {}, turn = 0
       const hear = async e => {
-        all = merge(all, e.type, e.data); const mine = ++turn, list = await this.read(all, s, c.me)
+        all = merge(all, e.type, e.data); const mine = ++turn, list = this.sift(c, await this.read(all, s, c.me))
         if (mine !== turn || this.sources.get(c.code) !== src) return
         const before = this.people[c.code]; this.people[c.code] = list; if (before) this.heard(c, before, list)
         if (c.name !== list[0]?.name && Codes.isFriend(c.code) && list.length === 1) { c.name = list[0].name; this.save() }
