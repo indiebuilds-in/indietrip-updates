@@ -521,7 +521,7 @@ function loginScreen(root) {
     tell(said)
   }
   root.replaceChildren(h('div.login.stack', {}, h('h1', {}, 'indieTrip'), h('p.sub', {}, 'Speedometer, trips and live location'), h('div.panel.stack', {}, body), apple && !standalone && h('div.note', {}, h('b', {}, 'On iPhone, do this first'), h('p', {}, 'Tap Share, then "Add to Home Screen", and open indieTrip from there. Notifications only work that way, and the Home Screen app has its own login.')),
-    h('p.sub', {}, (askJoin ? 'Your invite is waiting: log in to join. ' : '') + 'Your trips are saved in your account and come back when you log in on another phone. You need the internet for this once, and stay logged in after that.')))
+    h('p.sub', {}, (askJoin ? 'Your invite is waiting: log in to join. ' : '') + 'Your trips are saved in your account and come back when you log in on another phone. You need the internet for this once, and stay logged in after that.'), h('a.accent.small', { href: '../privacy.html', target: '_blank', rel: 'noopener' }, 'Privacy policy')))
 }
 
 // ------------------------------------------------------------------ notifications and calls for help

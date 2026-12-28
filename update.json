@@ -1,7 +1,7 @@
 {
-  "versionCode": 35,
-  "versionName": "1.24.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.24.0-direct.apk",
-  "sha256": "e28c3962e98875bfb0df9afaf0491137bd2e23f1704ed3122359e6082e912df5",
-  "notes": "Deleted trips can be brought back for 30 days, automatic daily backups, repair of a damaged data file, and a Send report button in Help."
+  "versionCode": 36,
+  "versionName": "1.25.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.25.0-direct.apk",
+  "sha256": "403def4ed5dc2c509f81e24112a2f84e5f09f84cf7d43b05ee94f6278ca4fa4c",
+  "notes": "The privacy policy is now on the login page and in Settings. It says what is kept and how to delete it."
 }

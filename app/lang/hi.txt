@@ -1625,3 +1625,5 @@ Send the last crash report. It has no trips, places or names.|पिछली �
 Send the last error report. It has no trips, places or names.|पिछली गड़बड़ी की रिपोर्ट भेजें। इसमें कोई ट्रिप, जगह या नाम नहीं है।
 Popups in the app|ऐप में पॉपअप
 A message at the top while indieTrip is open. Calls for help are always shown.|indieTrip खुला होने पर ऊपर दिखने वाला संदेश। मदद की पुकार हमेशा दिखती है।
+Privacy policy|गोपनीयता नीति
+What is kept, and how to delete it|क्या रखा जाता है, और उसे कैसे हटाएँ
