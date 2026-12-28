@@ -82,11 +82,11 @@ const label = () => { if (version) { $('version').textContent = (document.docume
 fetch('update.json', { cache: 'no-cache' }).then(r => r.json()).then(u => {
   file = /\/(indieTrip-[\w.-]+\.apk)$/.exec(u.apkUrl)?.[1]; if (!file) return
   $('android').href = file; version = u.versionName; label()
-  // GitHub counts downloads of files in a release, so take the APK from there once it is attached. Without an answer the button keeps the plain file.
-  return fetch('https://api.github.com/repos/indiebuilds-in/indietrip-updates/releases?per_page=100').then(r => r.ok ? r.json() : []).then(all => {
-    const apks = all.flatMap(r => r.assets).filter(a => a.name.endsWith('.apk'))
-    const now = apks.find(a => a.name === file); if (now) $('android').href = now.browser_download_url
-    downloads = apks.reduce((n, a) => n + a.download_count, 0); label()
+  // GitHub counts downloads only of files in a release. .github/workflows/release.yml lists those, with the total, every hour.
+  // Until the newest APK is listed the button keeps the plain file.
+  return fetch('https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/stats/downloads.json').then(r => r.json()).then(d => {
+    if (d.files[file]) $('android').href = d.files[file]
+    downloads = d.total; label()
   })
 }).catch(() => {})
 

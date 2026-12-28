@@ -10,5 +10,5 @@ already on the phone. To install manually, download the APK on your phone and op
 - `app/` — the web app for iPhone and other browsers: https://indiebuilds-in.github.io/indietrip-updates/app/
 - `index.html` (pictures in `page/`) — the download page: https://indiebuilds-in.github.io/indietrip-updates/ (`#hi` opens it in Hindi). It finds the newest APK through `update.json`.
 - `join.html` — the page invite links open.
-- `.github/workflows/release.yml` — attaches each new APK to a GitHub release, where GitHub counts downloads. The
-  download page shows the total. Don't delete old releases: their counts go with them.
+- `.github/workflows/release.yml` — attaches each new APK to a GitHub release, where GitHub counts downloads. It
+  writes the total to `downloads.json` on the branch `stats` every hour, and the download page shows it. Don't delete old releases: their counts go with them.

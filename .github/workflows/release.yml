@@ -1,10 +1,13 @@
 # Attaches the APK named in update.json to a GitHub release, because GitHub counts downloads only there.
-# The download page adds the counts up. Runs by itself when a new version is pushed.
+# Then writes the total to downloads.json on the branch "stats", which the download page reads (GitHub's API allows
+# only 60 requests an hour per address, too few for phones that share one). Runs on each new version and every hour.
 name: Release for the download count
 on:
   push:
     branches: [main]
     paths: [update.json, .github/workflows/release.yml]
+  schedule:
+    - cron: '23 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -26,3 +29,13 @@ jobs:
           gh release view "v$name" > /dev/null 2>&1 || gh release create "v$name" --target "$GITHUB_SHA" --title "indieTrip $name" --notes-file /tmp/notes
           # Never replace a file that is there: that would set its count back to 0.
           gh release view "v$name" --json assets --jq '.assets[].name' | grep -qxF "$apk" || gh release upload "v$name" "$apk"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].assets[] | select(.name | endswith(".apk")) | {name, url: .browser_download_url, download_count}' \
+            | jq -s '{total: (map(.download_count) | add // 0), files: (map({(.name): .url}) | add // {})}' > /tmp/downloads.json
+          cat /tmp/downloads.json
+          if git fetch -q origin stats; then git worktree add -q --detach /tmp/stats FETCH_HEAD; else git worktree add -q --orphan -b stats /tmp/stats; fi
+          cd /tmp/stats
+          cp /tmp/downloads.json .
+          git add downloads.json
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Update the download count'
+          git push -q origin HEAD:refs/heads/stats
