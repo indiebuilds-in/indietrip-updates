@@ -1,7 +1,7 @@
 {
-  "versionCode": 34,
-  "versionName": "1.23.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.23.0-direct.apk",
-  "sha256": "ff2289e488a4c2e68c4bed0d7b89bebb8b0a8a78702bc172b31ef263104e217f",
-  "notes": "Safer live sharing: your phone now shows its login to our server. Please update every phone in your group."
+  "versionCode": 35,
+  "versionName": "1.24.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.24.0-direct.apk",
+  "sha256": "e28c3962e98875bfb0df9afaf0491137bd2e23f1704ed3122359e6082e912df5",
+  "notes": "Deleted trips can be brought back for 30 days, automatic daily backups, repair of a damaged data file, and a Send report button in Help."
 }

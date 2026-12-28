@@ -760,8 +760,6 @@ Resume|जारी रखें
 Right|दाएँ
 Rising bars|चढ़ती पट्टियाँ
 Road miles|सड़क की दूरी
-Routes and their numbers are removed for good. The distance stays on the odometer.|रास्ते और उनके आँकड़े हमेशा के लिए हट जाएँगे। दूरी ओडोमीटर पर रहेगी।
-Routes and their numbers are removed from this phone for good. The odometer stays as it is.|रास्ते और उनके आँकड़े इस फ़ोन से हमेशा के लिए हट जाएँगे। ओडोमीटर वैसा ही रहेगा।
 Rules for new trips|नई ट्रिप के नियम
 Runs out in {}|{} में खत्म होगा
 Runs out in {} {}|{} {} में खत्म होगा
@@ -958,7 +956,6 @@ The odometers stay as they are.|ओडोमीटर वैसे ही रह
 The ones you made on this phone|जो आपने इस फ़ोन पर बनाए
 The others can't get notifications yet: they need the newest indieTrip, logged in, with notifications on. Call or message someone.|दूसरों को अभी नोटिफ़िकेशन नहीं मिल सकते: उन्हें नया indieTrip, लॉग इन और नोटिफ़िकेशन चालू चाहिए। किसी को कॉल या मैसेज करें।
 The others can't get notifications yet: they need the newest indieTrip, logged in. Call or message someone.|दूसरों को अभी नोटिफ़िकेशन नहीं मिल सकते: उन्हें नया indieTrip और लॉग इन चाहिए। किसी को कॉल या मैसेज करें।
-The route and its numbers are removed for good. The distance stays on the odometer.|रास्ता और उसके आँकड़े हमेशा के लिए हट जाएँगे। दूरी ओडोमीटर पर रहेगी।
 The route has straight lines|रास्ते में सीधी रेखाएँ हैं
 The same road, trip after trip|वही सड़क, हर ट्रिप में
 The speed differs from my car's|स्पीड मेरी गाड़ी से अलग है
@@ -1598,3 +1595,31 @@ Recording started by hand.|रिकॉर्डिंग हाथ से श�
 It was too short.|यह बहुत छोटी थी।
 indieTrip is now {}|indieTrip अब {} है
 See what's new|देखें नया क्या है
+They stay in Recently deleted for 30 days (Settings, Your data). The distance stays on the odometer.|वे 30 दिन तक "हाल ही में हटाए गए" में रहेंगी (सेटिंग्स, आपका डेटा)। दूरी ओडोमीटर पर बनी रहेगी।
+It stays in Recently deleted for 30 days (Settings, Your data). The distance stays on the odometer.|यह 30 दिन तक "हाल ही में हटाए गए" में रहेगी (सेटिंग्स, आपका डेटा)। दूरी ओडोमीटर पर बनी रहेगी।
+Recently deleted|हाल ही में हटाए गए
+Trips stay here for 30 days|ट्रिप यहाँ 30 दिन तक रहती हैं
+Automatic backups|अपने आप बने बैकअप
+One copy a day, the last 7 days you used indieTrip. They are only on this phone, so make a backup file too.|हर दिन एक कॉपी, पिछले 7 दिन जब आपने indieTrip चलाया। ये सिर्फ़ इसी फ़ोन पर हैं, इसलिए बैकअप फ़ाइल भी बनाएँ।
+No copies yet. The first one is made with your next trip or change.|अभी कोई कॉपी नहीं। पहली कॉपी आपकी अगली ट्रिप या बदलाव पर बनेगी।
+This copy can't be read|यह कॉपी पढ़ी नहीं जा सकी
+Go back to {}?|{} पर वापस जाएँ?
+The copy has {}. It replaces the {} on this phone.|कॉपी में {} हैं। यह इस फ़ोन की {} की जगह ले लेगी।
+The copy has {}. It replaces the {} on this phone. Cloud sync is turned off here.|कॉपी में {} हैं। यह इस फ़ोन की {} की जगह ले लेगी। यहाँ क्लाउड सिंक बंद हो जाएगा।
+Nothing here. Trips you delete on this phone can be brought back from here.|यहाँ कुछ नहीं है। इस फ़ोन पर हटाई गई ट्रिप यहाँ से वापस लाई जा सकती हैं।
+Gone after 1 day|1 दिन बाद मिट जाएगी
+Gone after {} days|{} दिन बाद मिट जाएगी
+Delete these now|इन्हें अभी मिटाएँ
+Delete these for good?|इन्हें हमेशा के लिए मिटाएँ?
+They can't be brought back after this.|इसके बाद इन्हें वापस नहीं लाया जा सकता।
+Your data was repaired|आपका डेटा ठीक किया गया
+The file with your trips was damaged, so indieTrip went back to its copy from {}. Newer trips come back from your account.|आपकी ट्रिप की फ़ाइल ख़राब थी, इसलिए indieTrip ने {} की कॉपी वापस लगा दी। नई ट्रिप आपके अकाउंट से वापस आ जाएँगी।
+The file with your trips was damaged, so indieTrip went back to its copy from {}. Newer trips may be missing.|आपकी ट्रिप की फ़ाइल ख़राब थी, इसलिए indieTrip ने {} की कॉपी वापस लगा दी। नई ट्रिप शायद न मिलें।
+indieTrip closed by itself|indieTrip अपने आप बंद हो गया
+A report helps to fix it. It says which phone and version you have and where in the app it happened. No trips, places or names.|रिपोर्ट से इसे ठीक करने में मदद मिलती है। इसमें फ़ोन, वर्शन और ऐप में गड़बड़ी की जगह होती है। कोई ट्रिप, जगह या नाम नहीं।
+Send report|रिपोर्ट भेजें
+Something not working?|कुछ काम नहीं कर रहा?
+Send a message with your phone model and version, and write what happened.|अपने फ़ोन मॉडल और वर्शन के साथ संदेश भेजें और लिखें कि क्या हुआ।
+Send a message with your phone and version, and write what happened.|अपने फ़ोन और वर्शन के साथ संदेश भेजें और लिखें कि क्या हुआ।
+Send the last crash report. It has no trips, places or names.|पिछली क्रैश रिपोर्ट भेजें। इसमें कोई ट्रिप, जगह या नाम नहीं है।
+Send the last error report. It has no trips, places or names.|पिछली गड़बड़ी की रिपोर्ट भेजें। इसमें कोई ट्रिप, जगह या नाम नहीं है।

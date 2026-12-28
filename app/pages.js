@@ -1,13 +1,14 @@
 // The larger screens: trips, trip details, statistics, garage pages and settings pages. app.js holds the state and the rest.
-import { U, activeVehicle, detail, gpx, haversine, histogram, id, startAbove, tripsCsv } from './core.js'
+import { U, activeVehicle, detail, gpx, haversine, histogram, id, readBackup, startAbove, tripsCsv } from './core.js'
 import { T, locale } from './lang.js'
 import * as I from './insights.js'
 import { FACES, TINTS, bars, colors, drawFace, lineChart, prepare } from './gauge.js'
 import { fullReplay, numberSettings, old, shareApp, videosPage } from './dash.js'
 import { routesMap } from './routes.js'
-import { changesPage } from './news.js'
+import { VERSION, changesPage } from './news.js'
+import * as safe from './safe.js'
 import { cloudSays, friendsPage, syncPage, videoSheet } from './more.js'
-import { $, TABS, account, apple, btn, confirmBox, count, data, day, draw, field, fitButton, fromDay, go, h, head, icon, iconBtn, importGpx, makeMap, mapLink, number, open, photos, rec, seg, set, sheet, sync, shareFile, stat, store, sub, toast, toggle, tripId, zoneRuns } from './app.js'
+import { $, TABS, account, apple, btn, cloud, confirmBox, copies, count, data, day, draw, field, fitButton, fromDay, go, h, head, icon, iconBtn, importGpx, makeMap, mapLink, number, open, photos, rec, replaceAll, seg, set, sheet, sync, shareFile, stat, store, sub, toast, toggle, tripId, zoneRuns } from './app.js'
 
 // ------------------------------------------------------------------ building blocks
 let todo = []
@@ -76,7 +77,9 @@ const split3 = (parts, value) => { const all = parts.reduce((a, p) => a + p[1], 
 
 // ------------------------------------------------------------------ changes to trips
 const editTrips = (ids, fn) => store.update(d => { d.trips = d.trips.map(t => ids.has(t.id) ? { ...t, ...fn(t) } : t) })
-const dropTrips = ids => { const pics = data.trips.filter(t => ids.has(t.id)).flatMap(t => t.photos ?? []); store.update(d => { d.trips = d.trips.filter(t => !ids.has(t.id)); d.sprints = d.sprints.map(x => ids.has(x.tripId) ? { ...x, tripId: null } : x) }); photos.drop(pics) }
+/** Changes the deleted trips, and removes pictures that no trip shows any more. */
+const trash = fn => { const pics = data.trash.flatMap(x => x.trip.photos ?? []); store.update(fn); photos.drop(pics) }
+const dropTrips = ids => trash(d => safe.drop(d, ids))
 const change = fn => store.update(d => Object.assign(d, fn(d)))
 export const fileName = t => `indietrip-${day(t.startedAt)}-${t.id.slice(0, 4)}`
 function shareRoute(t) { const x = I.shareable(t, data.settings); x.points.length < 2 ? toast('Too short to share with the start and end hidden.') : shareFile(fileName(t) + '.gpx', 'application/gpx+xml', gpx(x)) }
@@ -112,7 +115,7 @@ function sharePicture(t) {
   ;[['Distance', U.dist(t.distanceM, s)], ['Time', U.durShort(t.durationS)], ['Avg moving', U.spd(t.movingS > 0 ? t.distanceM / t.movingS * 3.6 : 0, s)], ['Top speed', U.spd(t.maxKmh, s)]].forEach(([l, v], i) => { const a = 60 + i % 2 * 500, b = 1040 + (i >> 1) * 130; text(l, a, b, 30, '#969ea4'); text(v, a, b + 58, 54, '#edeff0', 1) })
   if (s.brand) text('indieTrip', 60, 1310, 34, '#c8f53c', 1); c.toBlob(b => shareFile(fileName(t) + '.png', 'image/png', b))
 }
-const removeTrips = (ids, then) => confirmBox(ids.size === 1 ? 'Delete this trip?' : `Delete ${ids.size} trips?`, 'Routes and their numbers are removed from this phone for good. The odometer stays as it is.', 'Delete', () => { dropTrips(ids); then?.() })
+const removeTrips = (ids, then) => confirmBox(ids.size === 1 ? 'Delete this trip?' : `Delete ${ids.size} trips?`, 'They stay in Recently deleted for 30 days (Settings, Your data). The distance stays on the odometer.', 'Delete', () => { dropTrips(ids); then?.() })
 function tagSheet(ids) {
   const box = h('div.stack'), mine = () => data.trips.filter(t => ids.has(t.id))
   const show = () => { const t = mine(), one = new Set(t.map(x => x.tag)); box.replaceChildren(seg([['personal', 'Personal'], ['work', 'Work']], one.size === 1 ? [...one][0] : null, v => { editTrips(ids, () => ({ tag: v })); show() }, 'Trip type'), data.tags.length ? h('div.wrap', {}, data.tags.map(g => { const on = t.every(x => x.tags.includes(g)); return chip(g, on, () => { editTrips(ids, x => ({ tags: on ? x.tags.filter(y => y !== g) : [...new Set([...x.tags, g])] })); show() }, 'tag') })) : quiet('Make your own tags in Settings → Tags and rules.')) }
@@ -414,9 +417,20 @@ export function settingsPage(root, extra) {
     privacy: () => page(root, 'Location and sharing', '', panel(toggle('Place names', "Shows where trips start and end, and the towns you've visited", s.placeNames, x => up({ placeNames: x })), quiet('To find the names, the first and last point of each trip are sent to OpenStreetMap\'s search service. The route and your account are never sent.'), quiet("When you stop at a petrol pump, the place is compared with the pumps on OpenStreetMap. Its map servers are asked for all pumps in the area, from a place rounded to about 1 km. If they don't answer, OpenStreetMap's search service gets the place itself. You can turn this off under Driving."), btn(s.placeNames ? 'Look all names up again' : 'Remove the names found so far', () => { store.update(d => { d.trips = d.trips.map(t => ({ ...t, from: null, to: null })) }); toast(s.placeNames ? 'Looking the names up again' : 'Names removed') }, 'plain')),
       panel(toggle('Hide start and end when sharing', 'Leaves the first and last 500 m out of pictures and GPX files of a trip, so nobody sees where you live', s.hideEnds, x => up({ hideEnds: x })), toggle('Name of the app on pictures', 'A small "indieTrip" on what you share', s.brand, x => up({ brand: x }))), panel(quiet("When you search for a place, the words go to OpenStreetMap's search service. To find the way, the start or your position and the destination go to a free routing service based on OpenStreetMap. Your name and account are not sent. The route you share is encrypted for your group.")), panel(quiet('Live location is only shared with groups you choose, for as long as you choose, and is encrypted on the way. Set it on the Live tab.'))),
     sync: () => syncPage(root), changes: () => changesPage(root),
-    help: () => page(root, 'Help', '', HELP.map(([q, a]) => h('details.panel', {}, h('summary', {}, q), h('p.sub', {}, a)))),
+    deleted: () => page(root, 'Recently deleted', 'Trips stay here for 30 days', data.trash.length ? [panel(data.trash.map(x => h('div.row', {}, h('div.grow', {}, h('b.cut', {}, I.title(data, x.trip)), h('div.sub', {}, `${U.day(x.trip.startedAt)} · ${U.dist(x.trip.distanceM, s)}`), h('div.sub', {}, `Gone after ${count(safe.left(x), 'day')}`)), btn('Restore', () => trash(d => safe.back(d, x.trip.id)), 'plain.side')))),
+      btn('Delete these now', () => confirmBox('Delete these for good?', "They can't be brought back after this.", 'Delete', () => trash(d => { d.trash = [] })), 'danger')] : panel(quiet('Nothing here. Trips you delete on this phone can be brought back from here.'))),
+    help: () => page(root, 'Help', '', panel(h('b', {}, 'Something not working?'), quiet(localStorage.wrong ? 'Send the last error report. It has no trips, places or names.' : 'Send a message with your phone and version, and write what happened.'), btn('Send report', () => { const text = localStorage.wrong ?? `indieTrip web ${VERSION}\n${navigator.userAgent}\n\n`; navigator.share ? navigator.share({ text }).catch(() => {}) : navigator.clipboard.writeText(text).then(() => toast('Copied')) }, 'plain')), HELP.map(([q, a]) => h('details.panel', {}, h('summary', {}, q), h('p.sub', {}, a)))),
   }
   P[sub]?.()
+}
+/** The copies the app makes by itself. */
+export function copiesList() {
+  const box = h('div.stack', {}, title('Automatic backups'), quiet('One copy a day, the last 7 days you used indieTrip. They are only on this phone, so make a backup file too.')), name = d => U.date(+new Date(d + 'T12:00'))
+  copies.list(cloud.state.uid).then(l => box.append(...l.map(c => menu('sync', name(c.day), 'Restore', async () => {
+    const d = readBackup(await copies.read(c.key) ?? ''); if (!d) return toast("This copy can't be read")
+    confirmBox(`Go back to ${name(c.day)}?`, `The copy has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.${sync.code ? ' Cloud sync is turned off here.' : ''}`, 'Restore', () => replaceAll(d))
+  })), ...l.length ? [] : [quiet('No copies yet. The first one is made with your next trip or change.')])).catch(() => {})
+  return box
 }
 export function settingsMenu(root, top, foot) {
   const s = data.settings, places = data.places.map(p => p.name).join(', ')

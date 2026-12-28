@@ -17,6 +17,7 @@ import { Guide } from './guide.js'
 import * as ride from './ride.js'
 import * as news from './news.js'
 import { T, useLanguage } from './lang.js'
+import { Copies, minor, old as old30, report } from './safe.js'
 
 const LIVE_URL = 'https://indiebuildstrip-default-rtdb.asia-southeast1.firebasedatabase.app'
 // Which Firebase project this is. Public names, not secrets.
@@ -72,15 +73,20 @@ const DB = {
   open: () => new Promise((ok, no) => { const r = indexedDB.open('indietrip', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(DB.db = r.result); r.onerror = () => no(r.error) }),
   all: () => new Promise((ok, no) => { const s = DB.db.transaction('kv').objectStore('kv'), out = {}; for (const r of [IDBKeyRange.upperBound('photo:', true), IDBKeyRange.bound('photo;', 'stash:', false, true), IDBKeyRange.lowerBound('stash;')]) s.openCursor(r).onsuccess = e => { const c = e.target.result; if (c) { out[c.key] = c.value; c.continue() } }; s.transaction.oncomplete = () => ok(out); s.transaction.onerror = () => no(s.transaction.error) }),
   get: k => new Promise((ok, no) => { const r = DB.db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) }),
+  keys: (a, b) => new Promise((ok, no) => { const r = DB.db.transaction('kv').objectStore('kv').getAllKeys(IDBKeyRange.bound(a, b)); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) }),
   write(sets, dels = []) { return new Promise((ok, no) => { const t = DB.db.transaction('kv', 'readwrite'), s = t.objectStore('kv'); for (const k in sets) s.put(sets[k], k); dels.forEach(k => s.delete(k)); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error) }) },
 }
+export const copies = new Copies(DB, t => day(t))
 export let data = emptyData(); let savedTrips = new Map(), full = false
 const failed = () => { if (!full) { full = true; toast('This phone could not save. Free up some storage, then back up your data.') } }
 let spoken = null
 /** Loads the words when the language was changed, also by a backup. */
 const speak = async () => { if (spoken === data.settings.language) return; spoken = data.settings.language; await useLanguage(spoken); if (begun) { tabs(); draw() } }
+let savedTrash = null
 function persist(more = {}, less = []) {
-  speak();   nameLater(); syncLater(); const { trips, ...rest } = data, sets = { ...more, data: rest }, now = new Map()
+  speak();   nameLater(); syncLater(); const { trips, trash, ...rest } = data, sets = { ...more, data: rest }, now = new Map()
+  if (trash !== savedTrash) sets.trash = savedTrash = trash
+  if (begun && account.ready) copies.keep(data, cloud?.state.uid)
   for (const t of trips) { now.set(t.id, t); if (savedTrips.get(t.id) !== t) sets['trip:' + t.id] = t }
   const dels = [...savedTrips.keys()].filter(k => !now.has(k)).map(k => 'trip:' + k).concat(less); savedTrips = now
   return DB.write(sets, dels).then(() => { full = false; return true }, failed)      // true once it is really stored
@@ -106,7 +112,7 @@ export const photos = {
   /** An address for an <img>, or null when the picture isn't on this phone. */
   async url(n) { if (!photos.urls.has(n)) { const b = await DB.get('photo:' + n).catch(() => null); if (!photos.urls.has(n)) photos.urls.set(n, b ? URL.createObjectURL(b) : null) } return photos.urls.get(n) },
   /** Deletes these unless a trip still shows them. */
-  drop(l) { const kept = new Set(data.trips.flatMap(t => t.photos ?? [])), gone = l.filter(n => !kept.has(n)); for (const n of gone) { const u = photos.urls.get(n); if (u) URL.revokeObjectURL(u); photos.urls.delete(n) } if (gone.length) DB.write({}, gone.map(n => 'photo:' + n)).catch(() => {}) },
+  drop(l) { const kept = new Set([...data.trips, ...data.trash.map(x => x.trip)].flatMap(t => t.photos ?? [])), gone = l.filter(n => !kept.has(n)); for (const n of gone) { const u = photos.urls.get(n); if (u) URL.revokeObjectURL(u); photos.urls.delete(n) } if (gone.length) DB.write({}, gone.map(n => 'photo:' + n)).catch(() => {}) },
 }
 /** Place names arrive one by one. Only a list that shows them is drawn again, so nobody is interrupted. */
 const names = new Names({ store: { data: () => data, save(i, from, to) { data.trips = data.trips.map(t => t.id === i ? { ...t, from: from ?? t.from, to: to ?? t.to } : t); persist(); if (!document.querySelector('dialog')) pages.repaint?.() } } })
@@ -458,9 +464,10 @@ function settings(root) {
     driving: h('div.panel', {}, toggle('Auto-start trips', 'Starts after about 15 s above the speed you pick, while indieTrip is open', s.autoStart, x => up({ autoStart: x })), s.autoStart && slide('Start above', U.speed(above, s), mi ? 3 : 5, mi ? 25 : 40, mi ? [3, 5, 10, 15, 20] : [5, 10, 15, 20, 30], k => up({ autoStartKmh: k })), s.autoStart && above < 8 && h('p.small.amber', {}, 'This is about walking speed, so a walk can start a trip too.'), toggle('Auto-stop when parked', 'Ends the trip after you stay still, and trims the parked time', s.autoStop, x => up({ autoStop: x })), s.autoStop && opt('Stop after', [2, 3, 5, 10].map(x => [x, x + ' min']), 'autoStopMinutes'), toggle('Ask at petrol pumps', "After a minute's stop at a pump on the map, offers to log the fill-up. indieTrip has to be open", s.pumpCheck, x => up({ pumpCheck: x }))),
     notify: pushPanel(false),
     data: h('div.panel.stack', {}, h('p.sub', {}, `${count(data.trips.length, 'trip')} · ${count(data.fuel.length, 'fill-up')} · ${count(data.expenses.length, 'expense')}. Backups work in the Android app too. Trip photos stay on this phone and are not in the backup file.`), btn('Back up everything', () => shareFile(`indietrip-backup-${day(Date.now())}.json`, 'application/json', JSON.stringify(data))),
-      btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.${sync.code ? ' Cloud sync is turned off here; the cloud copy stays as it is.' : ''}`, 'Replace', () => { cloud.pause(); data = d; persist().then(ok => ok && toast('Backup restored')); draw() }) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),
+      btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.${sync.code ? ' Cloud sync is turned off here; the cloud copy stays as it is.' : ''}`, 'Replace', () => replaceAll(d)) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),
       btn('Trip report (print or PDF)', () => pages.report(data.trips.filter(t => !t.imported))), btn('Work out all trip numbers again', () => confirmBox('Refresh all trips?', 'Distance, top speed and climb are worked out again from the GPS points. Trips with pauses may show slightly more distance than before.', 'Refresh', () => { store.update(d => Object.assign(d, refresh(d))); toast('Trips refreshed') }), 'plain'),
-      btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.' + (sync.code ? ' Cloud sync is turned off here, but the cloud copy and your other phones keep everything.' : ''), 'Erase', () => { cloud.pause(); const pics = data.trips.flatMap(t => t.photos ?? []); data = emptyData(); photos.drop(pics); news.clearNotices(); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')) })
+      pages.menu('box', 'Recently deleted', data.trash.length ? count(data.trash.length, 'trip') : 'Trips stay here for 30 days', () => open('deleted')), pages.copiesList(),
+      btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.' + (sync.code ? ' Cloud sync is turned off here, but the cloud copy and your other phones keep everything.' : ''), 'Erase', () => { cloud.pause(); const pics = [...data.trips, ...data.trash.map(x => x.trip)].flatMap(t => t.photos ?? []); copies.clear(cloud.state.uid).catch(() => {}); data = emptyData(); photos.drop(pics); news.clearNotices(); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')) })
   pages.settingsMenu(root, [apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Your trips stay in your account and come back when you log in.', 'Log out', async () => { quiet(); if (navigator.onLine && sync.code) { toast('Saving to your account…'); await Promise.race([sync.run(), new Promise(r => setTimeout(r, 8000))]) } await told(); account.logOut() })),
       btn('Delete account', () => confirmBox('Delete your account?', 'Your login and the cloud copy of your trips are deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { cloud.leave().then(() => { quiet(); return told() }).then(() => account.remove()).then(() => { cloud.save({ uid: null, paused: false }) }, e => toast(e instanceof Trouble ? e.message : 'No connection. Nothing was deleted.')) }), 'danger'))],
     h('p.sub.gap', {}, 'indieTrip for the web ' + news.VERSION + ' · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
@@ -559,13 +566,18 @@ function begin(first) {
   begun = true; way = 'in'; go(first ?? (askJoin ? 'live' : rec.status === 'idle' && TABS.some(x => x[0] === data.settings.startTab && x[0] !== 'alerts') ? data.settings.startTab : 'speedo')); if (askJoin) { joinForm('join', askJoin); askJoin = null }
   news.saidUpdate(old); startPush().catch(() => {}); guide.look(); keepAwake(); nameLater(); syncLater(1500)
 }
+/** Notes the last thing that went wrong, for "Send report" in Help. */
+const wrong = e => { if (!minor(e)) try { localStorage.wrong = report(e, news.VERSION, navigator.userAgent, new Date().toString().slice(0, 21)) } catch {} }
+addEventListener('error', e => wrong(e.error)); addEventListener('unhandledrejection', e => wrong(e.reason))
+/** Puts a copy or a backup in place of what is here. */
+export function replaceAll(d) { cloud.pause(); data = d; persist().then(ok => ok && toast('Backup restored')); draw() }
 async function main() {
   const hash = location.hash, google = /[#&](state|id_token|error)=/.test(hash)
   askJoin = google ? null : Codes.find(decodeURIComponent(hash.slice(1).replace(/%(?![0-9a-f]{2})/gi, '')))
   if (hash) history.replaceState(null, '', location.pathname)     // neither a code nor a login should stay in the address bar
   let kv = {}
   try { await DB.open(); kv = await DB.all() } catch { DB.write = () => Promise.reject(); toast("This browser can't save data (private browsing?). Trips are lost when you close it.") }
-  if (kv.data) { const t = Object.keys(kv).filter(k => k.startsWith('trip:')).map(k => kv[k]).sort((a, b) => b.startedAt - a.startedAt); data = complete({ ...emptyData(), ...kv.data, trips: t }); savedTrips = new Map(data.trips.map(x => [x.id, x])) }
+  if (kv.data) { const t = Object.keys(kv).filter(k => k.startsWith('trip:')).map(k => kv[k]).sort((a, b) => b.startedAt - a.startedAt); data = complete({ ...emptyData(), ...kv.data, trips: t, trash: kv.trash }); const pics = data.trash.flatMap(x => x.trip.photos); if (old30(data)) photos.drop(pics); savedTrash = kv.trash === undefined ? null : data.trash; savedTrips = new Map(data.trips.map(x => [x.id, x])) }
   news.startNotices(DB.db, kv, tabs); await speak(); help = kv.help ?? []; pushOn = kv.push ?? null
   let was = kv.account?.verified === true; old = !!kv.data
   account = new Account({ key: FIREBASE.key, load: kv.account, save: u => DB.write(u ? { account: u } : {}, u ? [] : ['account']).catch(failed), on: () => { if (account.ready !== was) { was = account.ready; cloud.enter().catch(failed).then(() => begin()) } else if (!was) draw() } })

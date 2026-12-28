@@ -7,12 +7,12 @@ import { page, put } from './pages.js'
 import { fuelSheet, openDash } from './dash.js'
 import { routesMap } from './routes.js'
 
-export const VERSION = '1.19.0'
+export const VERSION = '1.20.0'
 
 // ------------------------------------------------------------------ going there
 /** Where a marked word or a notification can lead. "trip" is the newest one, "trip/ID" a certain one. */
 export const PLACES = ['speedo', 'dash', 'trips', 'trip', 'live', 'garage', 'garage/fuel', 'garage/vehicle', 'garage/costs', 'stats', 'stats/routes', 'stats/cities', 'stats/badges', 'stats/records', 'stats/trends', 'stats/segments', 'stats/videos', 'stats/friends', 'alerts', 'settings',
-  ...['changes', 'driving', 'alerts', 'speedo', 'display', 'units', 'places', 'tags', 'privacy', 'notify', 'sync', 'data', 'help'].map(p => 'settings/' + p)]
+  ...['changes', 'driving', 'alerts', 'speedo', 'display', 'units', 'places', 'tags', 'privacy', 'notify', 'sync', 'data', 'deleted', 'help'].map(p => 'settings/' + p)]
 export function goTo(where) {
   const [to, sub] = where.split('/')
   if (to === 'dash') { go('speedo'); return openDash() }

@@ -21,6 +21,7 @@ export function complete(d) {
   for (const t of out.trips) { t.points ??= []; t.violations ??= []; t.tags ??= []; t.photos ??= []; t.engine ??= null }
   for (const k of NAMES) out[k] = Array.isArray(d[k]) ? d[k].filter(x => typeof x === 'string' && x) : null
   for (const r of out.rules) r.days ??= []
+  out.trash = (Array.isArray(d.trash) ? d.trash : []).filter(x => x?.trip?.id && Number.isFinite(x.at)).map(x => ({ sprints: [], ...x, trip: { ...NEW.trips, points: [], violations: [], tags: [], photos: [], ...x.trip } }))
   return out
 }
 export const id = () => crypto.randomUUID().slice(0, 12)
