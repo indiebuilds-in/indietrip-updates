@@ -1,7 +1,7 @@
 {
-  "versionCode": 37,
-  "versionName": "1.26.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.26.0-direct.apk",
-  "sha256": "f91498e8abb5e10c44d4423e12ecb79f72aa1adb68ddcd3cb6de878db4c0cd88",
-  "notes": "You can now block or report someone in a group: on the Live page, tap the three dots next to their name."
+  "versionCode": 38,
+  "versionName": "1.27.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.27.0-direct.apk",
+  "sha256": "fa441510b04d4f40d2268f9f447e31d1d2f96a3d31feaaf5d3ca6f83d950bbe2",
+  "notes": "Smoother movement: the marker slides between tabs, pages come in gently, and a new theme opens as a circle from your finger. Choice buttons are taller and easier to hit."
 }

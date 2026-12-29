@@ -4,6 +4,7 @@ import { Names } from './names.js'
 import { Pumps, changed, isKg, mileage, nextType, since } from './fuel.js'
 import * as pages from './pages.js'
 import { blockedPeople, personMenu } from './block.js'
+import { enter, glide, slide, slideFrom } from './motion.js'
 import { Walkie, RATE } from './walkie.js'
 import { Account, Trouble } from './account.js'
 import { Alerts, Rest, WORDS, address, changesIn, pushable } from './push.js'
@@ -41,7 +42,12 @@ const ICONS = { ring: '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM
 export const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`; return t.content.firstChild }
 export const btn = (label, act, cls = '', ic) => h('button.btn' + (cls ? '.' + cls.replace(/ /g, '.') : ''), { type: 'button', onclick: act }, ic && icon(ic), label)
 export const iconBtn = (n, label, act) => h('button.icon', { type: 'button', 'aria-label': label, title: label, onclick: act }, icon(n))
-export const seg = (opts, cur, pick, label) => h('div.seg', { role: 'radiogroup', 'aria-label': label }, opts.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(v === cur), onclick: () => pick(v) }, t)))
+/** `id` tells apart two of these with the same label. */
+export function seg(opts, cur, pick, label, id = '') {
+  const at = opts.findIndex(o => o[0] === cur), key = `${label}|${id}|${opts[0][0]}`, mark = at >= 0 && h('i', { 'aria-hidden': 'true' })
+  const e = h('div.seg', { role: 'radiogroup', 'aria-label': label }, mark, opts.map(([v, t], i) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(v === cur), onclick: x => { if (at >= 0 && i !== at) slideFrom(key, `translateX(calc(${at - i} * (100% + 2px)))`); pick(v, x.currentTarget) } }, t)))
+  e.style.setProperty('--n', opts.length); if (mark) { e.style.setProperty('--at', at); slide(key, mark) } return e
+}
 export const stat = (l, v, u, col) => { const b = h('b', {}, v, u && h('small', {}, u)); if (col) b.style.color = col; return h('div.stat', {}, h('span', {}, l), b) }
 export const toggle = (t, sub, on, set) => h('label.set', {}, h('span.grow', {}, t, sub && h('div.sub', {}, sub)), h('input.switch', { type: 'checkbox', role: 'switch', checked: on, onchange: e => set(e.target.checked) }))
 export const head = (t, sub, back) => h('div.row', {}, back && iconBtn('back', 'Back', back), h('div.grow', {}, h('h1', {}, t), h('p.sub', {}, sub)))
@@ -253,7 +259,7 @@ wantsLight.addEventListener('change', () => { theme(); draw() })
 export let tab = 'speedo', playing = false
 export let tripId = null, sub = null      // sub: the page inside a tab
 export const TABS = [['speedo', 'Speedo'], ['trips', 'Trips'], ['live', 'Live'], ['garage', 'Garage'], ['stats', 'Stats'], ['alerts', 'Alerts'], ['settings', 'Settings']]
-function tabs() { $('#tabs').hidden = !account?.ready; $('#tabs').replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', 'aria-current': k === tab ? 'page' : null, onclick: () => go(k) }, h('span' + ((k === 'speedo' && rec.status !== 'idle') || (k === 'live' && live?.active) ? '.badge' : ''), {}, icon(k === 'alerts' ? 'ring' : k), k === 'alerts' && news.unread() > 0 && h('i.number', { 'aria-label': `${news.unread()} new` }, news.unread() > 9 ? '9+' : String(news.unread()))), t))) }
+function tabs() { $('#tabs').hidden = !account?.ready; $('#tabs').replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', 'aria-current': k === tab ? 'page' : null, onclick: () => go(k) }, h('span' + ((k === 'speedo' && rec.status !== 'idle') || (k === 'live' && live?.active) ? '.badge' : ''), {}, k === tab && slide('tabs', h('i.mark')), icon(k === 'alerts' ? 'ring' : k), k === 'alerts' && news.unread() > 0 && h('i.number', { 'aria-label': `${news.unread()} new` }, news.unread() > 9 ? '9+' : String(news.unread()))), t))) }
 let leaveScreen = null
 /** Listens to the groups on the Live tab, and on the others too when no notifications would tell us. */
 export function follow(again) {
@@ -265,8 +271,11 @@ function heard(c, before, list) {
   if (live.key || document.visibilityState !== 'visible') return
   for (const x of changesIn(before, list, Date.now())) { news.note(x.k, x.title, c.name, { lat: x.lat, lng: x.lng }); if (x.k === 'say') beep() }
 }
-export const open = page => { sub = page; $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
-export function go(k, trip = null, play = false) { if (k !== 'speedo') dash.dashSync(true); leaveScreen?.(); leaveScreen = null; pages.leave(); if (k === 'alerts') news.enterNotices(); tab = k; tripId = trip; sub = null; playing = play; tabs(); $('#view').replaceChildren(); draw(); scrollTo(0, 0) }
+export const open = page => { sub = page; $('#view').replaceChildren(); draw(); scrollTo(0, 0); enter($('#view'), true) }
+export function go(k, trip = null, play = false) {
+  const mark = n => document.querySelectorAll('#tabs button')[TABS.findIndex(t => t[0] === n)]?.getBoundingClientRect(), a = mark(tab), b = mark(k); if (a && b && k !== tab) slideFrom('tabs', `translate(${a.left - b.left}px, ${a.top - b.top}px)`)
+  if (k !== 'speedo') dash.dashSync(true); leaveScreen?.(); leaveScreen = null; pages.leave(); if (k === 'alerts') news.enterNotices(); tab = k; tripId = trip; sub = null; playing = play; tabs(); $('#view').replaceChildren(); draw(); scrollTo(0, 0); enter($('#view'), !!trip)
+}
 export function draw() { if (!account?.ready) { theme(); return loginScreen($('#view')) } if (walkie?.air.mine) { redraw = true; return } theme(); ({ speedo, trips, live: liveScreen, garage, stats: pages.statsScreen, alerts: r => news.alertsPage(r, pushPanel(true)), settings })[tab]($('#view')); dash.dashSync() }
 /** Car screens have few dots per inch and are looked at from an arm's length: the page is laid out for a smaller window and so comes out bigger. */
 function carSize() {
@@ -305,7 +314,7 @@ function speedo(root) {
     strip.replaceChildren(h('div.row', {}, st.filter(Boolean)), h('span'))
     strip.style.minHeight = '40px'
     const fb = face.parentNode; face.style.width = wide() ? Math.floor(Math.min(fb.clientWidth, fb.clientHeight * faceRatio(s.gaugeStyle))) + 'px' : ''
-    drawFace(face, s.gaugeStyle, k, s, v?.type, on); face.setAttribute('aria-label', T(on ? U.spd(k, s) : 'No speed yet'))
+    glide(face, k, on, q => drawFace(face, s.gaugeStyle, q, s, v?.type, on)); face.setAttribute('aria-label', T(on ? U.spd(k, s) : 'No speed yet'))
     const L = rec.live, facts = [s.showCompass && L.heading != null && `${U.compass(L.heading)} ${Math.round(L.heading) % 360}°`, s.showG && on && `${L.g < 0 ? '−' : '+'}${Math.abs(L.g ?? 0).toFixed(2)} g`, s.showCoords && L.lat != null && U.coords(L.lat, L.lng, s)].filter(Boolean); way.textContent = facts.join('  ·  '); way.hidden = !facts.length
     info.replaceChildren(...[rec.over ? h('b.red', {}, 'Over the limit') : h('div.sub', {}, s.alertsOn ? 'Alert above ' + U.spd(s.speedLimitKmh, s) : 'Speed alerts off. Tap the sign.'),
       rec.sprintT != null ? h('div.small.num.accent', {}, `Timing sprint… ${((rec.last.t - rec.sprintT) / 1000).toFixed(1)} s`) : rec.lastSprint && h('div.small.num', {}, `Last sprint ${rec.lastSprint.label}: ${rec.lastSprint.seconds.toFixed(2)} s`)].filter(Boolean))
@@ -403,7 +412,7 @@ function liveScreen(root) {
                 iconBtn('more', 'Block or report ' + p.name, () => personMenu(c, p, forget)))
             }) : h('p.sub', {}, fr ? 'Waiting for them to join' : 'Nobody else has joined yet'), blockedPeople(c),
             toggle('Walkie-talkie', !c.talk ? 'Hold a button to talk to everyone here' : !who.length || who.some(p => p.talk) ? 'On. You hear them while this app is open' : "On. The others haven't turned it on yet", !!c.talk, x => setTalk(c, x)), c.talk && talkButton(c, false),
-            h('div', {}, h('span.label', {}, 'Share my location'), seg([[0, 'Off'], [1, '1 h'], [4, '4 h'], [8, '8 h'], [-1, 'On']], on ? c.hours : 0, v => { if (v) startGps(); live.share(c.code, v); keepAwake() }, 'Share my location'),
+            h('div', {}, h('span.label', {}, 'Share my location'), seg([[0, 'Off'], [1, '1 h'], [4, '4 h'], [8, '8 h'], [-1, 'On']], on ? c.hours : 0, v => { if (v) startGps(); live.share(c.code, v); keepAwake() }, 'Share my location', c.code),
               h('p.small.' + (on ? 'accent' : 'muted'), {}, !on ? "They can't see you" : c.until >= FOREVER ? 'They can see you until you turn it off' : 'They can see you until ' + U.time(c.until)), on && !live.here && h('p.small.amber', {}, 'Waiting for GPS…')))
         }),
         h('div.stack', {}, h('span'), btn('Start a group trip', () => joinForm('trip'), 'main', 'live'), h('div.row', {}, btn('Add a friend', () => joinForm('friend')), btn('Join with a code', () => joinForm('join'))), !shown && data.trips.some(t => t.points.length > 1) && btn('Show the route of an old trip', () => dash.pickRoute(() => liveScreen.list()), 'plain', 'road')),
@@ -454,7 +463,7 @@ function garage(root) {
   if (sub) return pages.garagePage(root, eco)
   const due = rem.filter(r => !r.done && ((r.dueDate && r.dueDate <= Date.now() + 7 * 864e5) || (r.dueOdometerKm != null && r.dueOdometerKm <= v.odometerKm + 500)))
   const item = (t, sub, val, act) => h('button.item', { type: 'button', onclick: act }, h('span.grow', {}, h('div.cut', {}, t), h('div.sub', {}, sub)), h('span.num', {}, val))
-  root.replaceChildren(...[head('Garage', 'Fuel, costs and service'), chips, h('div.panel', {}, h('div.row', {}, h('div.grow', {}, h('b', {}, v.name), h('div.sub', {}, [cap(v.type), v.plate].filter(Boolean).join(' · '))), iconBtn('edit', 'Edit vehicle', () => editVehicle(v))), h('span.label', {}, 'Odometer'), h('div.num', {}, U.odo(v.odometerKm, s)), v.type !== 'bicycle' && pages.menu('fuel', 'Fuel level', tanks.now || tanks.other ? (l => l[1] ? l.map(x => x.split(' · ')[0]).join(' · ') : l[0])(dash.tankLines(tanks, s)) : 'Set what the gauge shows', dash.fuelSheet), v.type !== 'bicycle' && tanks.two && h('div', {}, h('span.label', {}, 'Running on'), seg([[true, 'CNG'], [false, 'Petrol']], tanks.gas, x => { if (x !== tanks.gas) dash.runOn(x) }, 'Running on'), h('p.sub', {}, 'Change this when you flip the switch of your kit. Only the fuel in use goes down.')), pages.menu('garage', 'Vehicle page', 'Last parked, documents, totals', () => open('vehicle')), pages.menu('stats', 'Costs', 'By month, year and kind', () => open('costs'))),
+  root.replaceChildren(...[head('Garage', 'Fuel, costs and service'), chips, h('div.panel', {}, h('div.row', {}, h('div.grow', {}, h('b', {}, v.name), h('div.sub', {}, [cap(v.type), v.plate].filter(Boolean).join(' · '))), iconBtn('edit', 'Edit vehicle', () => editVehicle(v))), h('span.label', {}, 'Odometer'), h('div.num.odo', {}, U.odo(v.odometerKm, s)), v.type !== 'bicycle' && pages.menu('fuel', 'Fuel level', tanks.now || tanks.other ? (l => l[1] ? l.map(x => x.split(' · ')[0]).join(' · ') : l[0])(dash.tankLines(tanks, s)) : 'Set what the gauge shows', dash.fuelSheet), v.type !== 'bicycle' && tanks.two && h('div', {}, h('span.label', {}, 'Running on'), seg([[true, 'CNG'], [false, 'Petrol']], tanks.gas, x => { if (x !== tanks.gas) dash.runOn(x) }, 'Running on'), h('p.sub', {}, 'Change this when you flip the switch of your kit. Only the fuel in use goes down.')), pages.menu('garage', 'Vehicle page', 'Last parked, documents, totals', () => open('vehicle')), pages.menu('stats', 'Costs', 'By month, year and kind', () => open('costs'))),
     h('div.grid', {}, stat('This month', U.money(cost(+new Date(n.getFullYear(), n.getMonth(), 1)), s)), stat('This year', U.money(cost(+new Date(n.getFullYear(), 0, 1)), s)), eco.map(e => stat(...e))), kinds.some(m => m.shared) && h('p.sub', {}, 'This vehicle uses two fuels. How far it went on each is an estimate.'),
     data.docs.filter(x => x.vehicleId === v.id && x.expires && x.expires <= Date.now() + 30 * 864e5).map(x => { const t = pages.docState(x.expires); return h('button.note.warn.wide', { type: 'button', onclick: () => open('vehicle') }, `${x.kind}: ${t[0].toLowerCase()}${t.slice(1)}`) }),
     due.length > 0 && h('div.note.warn', {}, 'Due soon: ' + due.map(r => r.title).join(', ')), h('div.panel', {}, seg([['fuel', 'Fuel'], ['expenses', 'Expenses'], ['service', 'Service']], shelf, x => { shelf = x; draw() }, 'Show'), h('div', {}, shelf === 'fuel' ? btn('Log fill-up', () => editFuel(), 'main') : shelf === 'expenses' ? btn('Add expense', () => editExpense(), 'main') : btn('Add reminder', () => editReminder(), 'main'))),
@@ -627,4 +636,5 @@ async function main() {
   if (!begun) begin(hash === '#live' ? 'live' : null)
   if (account.ready) account.token().catch(() => {}); else if (account.user) account.checked().catch(() => {})       // notices a deleted account, or a link opened meanwhile
 }
+addEventListener('touchstart', () => {}, { passive: true })       // iPhones only show a pressed button when someone listens
 main()

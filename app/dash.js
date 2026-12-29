@@ -10,6 +10,7 @@ import { keep, left, onGas, usual } from './fuel.js'
 import { btn, confirmBox, count, data, field, films, number, fitButton, gpsState, h, head, icon, iconBtn, makeMap, open, rec, runKm, saveTrip, seg, set, shareFile, sheet, startTrip, stat, store, tab, toast, toggle, turnOff, zoneRuns, go, guide } from './app.js'
 import { menu, page, put } from './pages.js'
 import { rest as ways } from './guide.js'
+import { glide } from './motion.js'
 import { CAR, GREY, tintedTiles } from './tiles.js'
 import { nextTurn, turnIcon } from './ride.js'
 
@@ -116,10 +117,11 @@ function night() {
   box.firstChild.classList.toggle('guided', !!n); parts.lamps.replaceChildren(...LAMPS.filter(([id]) => lit.has(id)).map(([, t, col, ic]) => h('span.' + col, { role: 'img', 'aria-label': t }, icon(ic))))
   parts.clock.textContent = U.time(now); parts.way.textContent = n?.left ? n.left : at.heading == null ? '—' : T(U.compass(at.heading)); action()
   const speed = U.speed(k, s), says = tankLines(tanks, s); parts.art.setAttribute('aria-label', `${T(on ? U.spd(k, s) : 'No speed yet')}. ${says.join('. ')}`)
-  if (mine) { const [cx, cy] = spot.left, r = spot.r, q = ratioOf(s.gaugeStyle), fw = Math.round(q > 1.2 ? r * 2.1 : r * 2.02), f = parts.face; Object.assign(f.style, { width: fw + 'px', left: Math.round(cx - fw / 2) + 'px', top: Math.round(cy - fw / q / 2) + 'px' }); f.setAttribute('aria-label', T(on ? U.spd(k, s) : 'No speed yet')); drawFace(f, s.gaugeStyle, k, s, v?.type, on, q) }
-  drawNight(p.x, p.w, p.h, { ink, mine, safe, speed, text: !on ? '—' : s.speedDecimals ? speed.toFixed(1) : String(Math.round(speed)), unit: U.speedUnit(s), max: gaugeMax(s, v?.type), limit: s.alertsOn ? U.speed(s.speedLimitKmh, s) : null, over: rec.over, live: on, foot: v ? U.odo(odo(v), s) : '',
+  if (mine) { const [cx, cy] = spot.left, r = spot.r, q = ratioOf(s.gaugeStyle), fw = Math.round(q > 1.2 ? r * 2.1 : r * 2.02), f = parts.face; Object.assign(f.style, { width: fw + 'px', left: Math.round(cx - fw / 2) + 'px', top: Math.round(cy - fw / q / 2) + 'px' }); f.setAttribute('aria-label', T(on ? U.spd(k, s) : 'No speed yet')); glide(f, k, on, x => drawFace(f, s.gaugeStyle, x, s, v?.type, on, q)) }
+  const paint = (p, speed) => drawNight(p.x, p.w, p.h, { ink, mine, safe, speed, text: !on ? '—' : s.speedDecimals ? speed.toFixed(1) : String(Math.round(speed)), unit: U.speedUnit(s), max: gaugeMax(s, v?.type), limit: s.alertsOn ? U.speed(s.speedLimitKmh, s) : null, over: rec.over, live: on, foot: v ? U.odo(odo(v), s) : '',
     wave: l, now, top: Math.max(60, s.alertsOn ? s.speedLimitKmh : 0, ...l.map(q => q.v)) * 1.05, value: l.length > 1 ? `${Math.round(U.speed(avg, s))} ${U.speedUnit(s)}` : '—', label: T('Avg, last 2 minutes'),
     arc: tank ? tank.percent / 100 : null, arcColor: tank && tank.percent <= LOW ? 'amber' : 'green', arcText: says[0], second: says[1], arc2: tanks.other ? tanks.other.percent / 100 : null })
+  if (mine) paint(p, speed); else { const art = parts.art; glide(art, speed, on, x => { const q = prepare(art); if (q) paint(q, x) }) }
   parts.swap.replaceChildren(...tanks.two ? [fuelSwitch(tanks)] : [])
 }
 export const openDash = () => { mode = 'on'; dashSync() }
@@ -141,7 +143,7 @@ export function dashPaint() {
   parts.nums.replaceChildren(...numbers(['distance', 'time', 'avg', 'max']))
   parts.under.replaceChildren(h('div.tank' + (tank && tank.percent <= LOW ? '.low' : ''), {}, icon('fuel'), h('div.grow', {}, h('div.blocks', { 'aria-hidden': 'true' }, Array.from({ length: 12 }, (_, i) => h('i' + (tank?.percent > 0 && i < Math.max(1, Math.round(tank.percent * .12)) ? '.on' : '')))), h('div.sub', { translate: 'no' }, says.join('   |   '))), tanks.two && fuelSwitch(tanks)),
     h('div', {}, h('b.num', {}, v ? U.odo(odo(v), s) : '—'), h('div.sub.cut', {}, v?.name ?? '')))
-  parts.face.setAttribute('aria-label', T(on ? U.spd(k, s) : 'No speed yet')); drawFace(dial(parts.face, s.gaugeStyle), s.gaugeStyle, k, s, v?.type, on, ratioOf(s.gaugeStyle))
+  parts.face.setAttribute('aria-label', T(on ? U.spd(k, s) : 'No speed yet')); { const f = dial(parts.face, s.gaugeStyle); glide(f, k, on, x => drawFace(f, s.gaugeStyle, x, s, v?.type, on, ratioOf(s.gaugeStyle))) }
 }
 
 // ------------------------------------------------------------------ the replay on the whole screen
