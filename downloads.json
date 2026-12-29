@@ -1,6 +1,7 @@
 {
   "total": 4,
   "files": {
+    "indieTrip-1.27.0-direct.apk": "https://github.com/indiebuilds-in/indietrip-updates/releases/download/v1.27.0/indieTrip-1.27.0-direct.apk",
     "indieTrip-1.26.0-direct.apk": "https://github.com/indiebuilds-in/indietrip-updates/releases/download/v1.26.0/indieTrip-1.26.0-direct.apk",
     "indieTrip-1.25.0-direct.apk": "https://github.com/indiebuilds-in/indietrip-updates/releases/download/v1.25.0/indieTrip-1.25.0-direct.apk"
   }
