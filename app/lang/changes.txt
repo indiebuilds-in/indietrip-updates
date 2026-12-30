@@ -1,6 +1,13 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.29.0|1.26.0|2026-12-30
+- New: weather and air quality (AQI) on the [[Speedo tab>speedo]] and the dashboard. Tap the line for wind, humidity, visibility, UV, dust and sunset. || नया: [[स्पीडो टैब>speedo]] और डैशबोर्ड पर मौसम और हवा की गुणवत्ता (AQI)। हवा, नमी, दृश्यता, UV, धूल और सूर्यास्त देखने के लिए उस पंक्ति को छुएँ।
+- New signs while you drive: rain and when it starts, fog, storm, strong wind, ice, heat, poor air, getting dark, and two hours without a break. || गाड़ी चलाते समय नए संकेत: बारिश और वह कब शुरू होगी, कोहरा, तूफ़ान, तेज़ हवा, बर्फ़, गर्मी, ख़राब हवा, अँधेरा होना, और दो घंटे बिना ब्रेक के।
+a New sign: the phone's battery is low and it isn't being charged. || नया संकेत: फ़ोन की बैटरी कम है और वह चार्ज नहीं हो रहा।
+- Six new numbers to choose from for the Speedo tab: outside temperature, air quality, wind, rain chance, sunset, and time since a break. || स्पीडो टैब के लिए छह नए आँकड़े: बाहर का तापमान, हवा की गुणवत्ता, हवा, बारिश की संभावना, सूर्यास्त, और ब्रेक के बाद का समय।
+- Lighter on long trips: only what is new is saved while recording, not the whole trip again every few seconds. || लंबे सफ़र में हल्का: रिकॉर्डिंग के दौरान सिर्फ़ नया हिस्सा सेव होता है, हर कुछ सेकंड में पूरा सफ़र नहीं।
+a Lighter on storage: map pictures keep to about 150 MB instead of 600, and saved trips take about a third less room. || स्टोरेज में हल्का: मैप की तस्वीरें 600 की जगह करीब 150 MB में रहती हैं, और सेव किए सफ़र करीब एक तिहाई कम जगह लेते हैं।
 # 1.28.0|1.25.0|2026-12-30
 a Fixed: the dashboard with the map used more and more memory, until the app froze or closed after some minutes. || ठीक किया: मैप वाला डैशबोर्ड ज़्यादा से ज़्यादा मेमोरी लेता जाता था, जब तक कि कुछ मिनट बाद ऐप अटक या बंद न हो जाए।
 w The dashboard with the map uses less memory on long drives. || मैप वाला डैशबोर्ड लंबे सफ़र में कम मेमोरी लेता है।

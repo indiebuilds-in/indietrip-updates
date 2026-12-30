@@ -1,8 +1,9 @@
 // What the dashboard and the Speedo tab can show: fuel that is left, warning lights and numbers. The Android app has the same in ui/Dash.kt.
 import { U } from './core.js'
+import { aqi, chance, nextSun, scaleOf } from './sky.js'
 import { hasGas, left, onGas } from './fuel.js'
 export const LOW = 12
-export const statNames = [['distance', 'Distance'], ['time', 'Time'], ['avg', 'Average'], ['max', 'Top speed'], ['alt', 'Altitude'], ['alerts', 'Alerts'], ['moving', 'Moving'], ['climb', 'Climb'], ['heading', 'Direction'], ['g', 'Acceleration'], ['clock', 'Clock'], ['odo', 'Odometer'], ['fuel', 'Fuel left'], ['range', 'Range']]
+export const statNames = [['distance', 'Distance'], ['time', 'Time'], ['avg', 'Average'], ['max', 'Top speed'], ['alt', 'Altitude'], ['alerts', 'Alerts'], ['moving', 'Moving'], ['climb', 'Climb'], ['heading', 'Direction'], ['g', 'Acceleration'], ['clock', 'Clock'], ['odo', 'Odometer'], ['fuel', 'Fuel left'], ['range', 'Range'], ['temp', 'Outside temperature'], ['aqi', 'Air quality'], ['wind', 'Wind'], ['rain', 'Rain chance'], ['sun', 'Sunset'], ['drive', 'Since a break']]
 
 /** `now`: the tank it runs on, `other`: the second one, `two`: it runs on CNG and petrol. `km`: the odometer now, with the trip that is being recorded. */
 export function tanksOf(d, v, km) {
@@ -39,6 +40,12 @@ export function speedoStat(id, r, d, v, km, now = Date.now()) {
     case 'odo': return ['Odometer', ...(v ? pair(U.odo(km, s)) : ['—'])]
     case 'fuel': { const t = tank(); return ['Fuel left', t ? '~' + t.percent : '—', t ? '%' : '', t && t.percent <= LOW ? 'amber' : null] }
     case 'range': { const t = tank(); return ['Range', t?.km != null ? '~' + Math.round(U.distVal(t.km * 1000, s)) : '—', U.distUnit(s)] }
+    case 'temp': return ['Outside', ...(r.sky ? U.temp(r.sky.temp, s) : ['—', ''])]
+    case 'aqi': { const a = aqi(r.air, scaleOf(s)); return ['Air quality', a?.value ?? '—', '', a && a.color !== 'green' ? a.color : null] }
+    case 'wind': return ['Wind', r.sky?.wind == null ? '—' : Math.round(U.speed(r.sky.wind, s)), U.speedUnit(s)]
+    case 'rain': { const c = chance(r.sky, now); return ['Rain chance', c ?? '—', c == null ? '' : '%'] }
+    case 'sun': { const n = nextSun(r.sky, now); return [n?.[0] ?? 'Sunset', n ? U.time(n[1]) : '—'] }
+    case 'drive': { const m = r.driven == null ? null : Math.floor(r.driven / 60000); return ['Since a break', m == null ? '—' : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`, m == null ? '' : 'h', m >= 120 ? 'amber' : null] }
   }
   return null
 }

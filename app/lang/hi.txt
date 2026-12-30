@@ -1653,3 +1653,62 @@ Open the Live tab and tap the three dots next to their name. After blocking you 
 No GPS. This is about where you are.|GPS नहीं है। आप लगभग यहाँ हैं।
 No GPS. This is your last place.|GPS नहीं है। यह आपकी आख़िरी जगह है।
 Location is off on this phone. Tap to turn it on.|इस फ़ोन में लोकेशन बंद है। चालू करने के लिए टैप करें।
+Outside temperature|बाहर का तापमान
+Outside|बाहर
+Air quality|हवा की गुणवत्ता
+Wind|हवा
+Rain chance|बारिश की संभावना
+Sunset|सूर्यास्त
+Sunrise|सूर्योदय
+Since a break|ब्रेक के बाद
+Mostly clear|ज़्यादातर साफ़
+Partly cloudy|कुछ बादल
+Cloudy|बादल
+Fog|कोहरा
+Drizzle|फुहार
+Freezing rain|जमने वाली बारिश
+Light rain|हल्की बारिश
+Rain|बारिश
+Heavy rain|तेज़ बारिश
+Snow|बर्फ़बारी
+Thunderstorm|आँधी-तूफ़ान
+Thunderstorm with hail|ओलों के साथ तूफ़ान
+Weather|मौसम
+Good|अच्छी
+Satisfactory|संतोषजनक
+Moderate|मध्यम
+Poor|ख़राब
+Very poor|बहुत ख़राब
+Severe|गंभीर
+Unhealthy for some|कुछ लोगों के लिए ख़राब
+Unhealthy|हानिकारक
+Very unhealthy|बहुत हानिकारक
+Hazardous|ख़तरनाक
+Freezing rain. The road may be icy|जमने वाली बारिश। सड़क पर बर्फ़ हो सकती है
+Snow. The road may be slippery|बर्फ़बारी। सड़क फिसलन भरी हो सकती है
+Near freezing. The road may be icy|जमने जैसी ठंड। सड़क पर बर्फ़ हो सकती है
+Dense fog. Keep a long distance|घना कोहरा। काफ़ी दूरी रखें
+Fog. Keep your distance|कोहरा। दूरी बनाए रखें
+Strong wind, gusts of {}|तेज़ हवा, झोंके {}
+Heavy rain. The road is wet|तेज़ बारिश। सड़क गीली है
+Rain. The road is wet|बारिश। सड़क गीली है
+Rain in about {} min|करीब {} मिनट में बारिश
+Very hot outside. Take water along|बाहर बहुत गर्मी है। पानी साथ रखें
+The sun sets soon. Lights on|सूर्यास्त होने वाला है। लाइट जलाएँ
+It is getting dark. Lights on|अँधेरा हो रहा है। लाइट जलाएँ
+Poor air. Close the windows|हवा ख़राब है। शीशे बंद रखें
+Two hours at the wheel. Time for a break|दो घंटे से गाड़ी चला रहे हैं। अब ब्रेक लें
+The phone's battery is low. Plug it in|फ़ोन की बैटरी कम है। चार्ज पर लगाएँ
+Feels like|महसूस
+Humidity|नमी
+Gusts|झोंके
+Visibility|दृश्यता
+UV index|UV सूचकांक
+Show less|कम दिखाएँ
+For a rounded place near you. A weather model works out the air quality, so a measuring station nearby can say something else.|आपके पास की एक मोटी जगह के लिए। हवा की गुणवत्ता एक मौसम मॉडल से निकाली जाती है, इसलिए पास का मापन केंद्र कुछ और बता सकता है।
+Weather and air quality|मौसम और हवा की गुणवत्ता
+On the Speedo tab and the dashboard, with a warning for rain, fog, wind, ice, heat and poor air. Asks Open-Meteo.com for a rounded place near you while indieTrip is open|स्पीडो टैब और डैशबोर्ड पर, बारिश, कोहरा, तेज़ हवा, बर्फ़, गर्मी और ख़राब हवा की चेतावनी के साथ। indieTrip खुला रहने पर Open-Meteo.com से आपके पास की एक मोटी जगह का मौसम पूछता है
+Air quality index|हवा की गुणवत्ता का सूचकांक
+India|भारत
+USA|अमेरिका
+Clear sky|साफ़ आसमान

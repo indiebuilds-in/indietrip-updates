@@ -1,7 +1,7 @@
 {
-  "versionCode": 39,
-  "versionName": "1.28.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.28.0-direct.apk",
-  "sha256": "edf828df6df6bb13f979e6f72a83336dac0b5d1aeab7368d4767edea73d2868a",
-  "notes": "Fixed: the dashboard with the map froze or closed after some minutes. Without GPS the route stays on the map. A weak GPS signal no longer counts as lost."
+  "versionCode": 40,
+  "versionName": "1.29.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.29.0-direct.apk",
+  "sha256": "0035826b0526c8f42a0142bbf676d67a001c3609670593aa8b2b830253705664",
+  "notes": "New: weather, air quality (AQI) and warning signs on the Speedo tab and the dashboard: rain, fog, storm, wind, ice, heat, poor air, getting dark, and time for a break. Lighter on long trips and on storage."
 }

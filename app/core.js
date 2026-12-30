@@ -8,7 +8,7 @@ export const DEFAULTS = {
   keepScreenOn: true, mapStyle: 'standard', theme: 'system',
   placeNames: true, hideEnds: false, weekStart: 1, currencyAfter: false, currencyDecimals: 0, coordStyle: 'decimal', gaugeMaxKmh: null, gaugeColor: 'auto', showCompass: true, showCoords: false, showG: false,
   speedDecimals: false, startTab: 'speedo', pip: true, pumpCheck: true, economy: 'perUnit', brand: true,
-  stats: ['distance', 'time', 'avg', 'max', 'alt', 'alerts'], statsBig: false, dashTurn: true, dashStyle: 'map', dashNorth: false, language: 'auto',
+  stats: ['distance', 'time', 'avg', 'max', 'alt', 'alerts'], statsBig: false, weather: true, aqiScale: 'auto', dashTurn: true, dashStyle: 'map', dashNorth: false, language: 'auto',
 }
 /** Fields that came later get their usual value, so older data and backups keep working. */
 const NEW = { trips: { tag: 'personal', auto: false, imported: false, from: null, to: null, note: null, fav: false, skipStats: false, engine: null }, fuel: { fuelType: null, paidWith: null }, expenses: { paidWith: null, workshopId: null } }
@@ -37,6 +37,7 @@ export const U = {
   speed: (k, s) => s.units === 'metric' ? k : k / MI,
   toKmh: (v, s) => s.units === 'metric' ? v : v * MI,
   speedUnit: s => s.units === 'metric' ? 'km/h' : 'mph',
+  temp: (v, s) => s.units === 'metric' ? [Math.round(v), '°C'] : [Math.round(v * 9 / 5 + 32), '°F'],
   distVal: (m, s) => s.units === 'metric' ? m / 1000 : m / 1000 / MI,
   distUnit: s => s.units === 'metric' ? 'km' : 'mi',
   dist(m, s) { const v = U.distVal(m, s); return v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0) + ' ' + U.distUnit(s) },
@@ -454,3 +455,9 @@ export function readBackup(text) {
   if (!out.vehicles.length) out.vehicles = emptyData().vehicles
   return out
 }
+
+// ------------------------------------------------------------------ the unfinished trip on the phone
+export const BLOCK = 500
+/** The trip so far, in blocks of 500 points. Full blocks are never written again, so a long trip costs no more than a short one. */
+export const draftBlocks = (d, from) => { const sets = {}, n = Math.ceil(d.points.length / BLOCK); for (let i = Math.max(0, from); i < n; i++) sets['draft:' + i] = d.points.slice(i * BLOCK, (i + 1) * BLOCK); return { ...sets, draft: { ...d, points: null, blocks: n } } }
+export const draftOf = kv => kv.draft && { ...kv.draft, points: kv.draft.points ?? Array.from({ length: kv.draft.blocks ?? 0 }, (_, i) => kv['draft:' + i] ?? []).flat() }
