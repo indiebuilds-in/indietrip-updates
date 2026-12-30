@@ -1934,3 +1934,5 @@ One thing is new. Shall I show you where it is?|एक चीज़ नई ह�
 {} things are new. Shall I show you where they are?|{} चीज़ें नई हैं। दिखाऊँ कि वे कहाँ हैं?
 Version {} is here|वर्शन {} आ गया है
 An update is here|अपडेट आ गया है
+Weather on the dashboard|डैशबोर्ड पर मौसम
+Rain, snow, fog, clouds and lightning move behind the dials, as it is outside right now|डायल के पीछे बारिश, बर्फ़, कोहरा, बादल और बिजली, जैसा अभी बाहर मौसम है

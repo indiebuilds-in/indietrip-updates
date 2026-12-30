@@ -15,6 +15,7 @@ import { CAR, GREY, tintedTiles } from './tiles.js'
 import { nextTurn, turnIcon } from './ride.js'
 import { scaleOf } from './sky.js'
 import { signOf, signs, skyNow, skyShort } from './skyview.js'
+import { SAMPLES, play, scene } from './skyart.js'
 
 const odo = v => v ? v.odometerKm + runKm(v.id) : 0
 const nowOf = () => ({ distance: rec.distance, elapsed: rec.elapsed(), moving: rec.moving, max: rec.max, alt: rec.live.alt, alerts: rec.viol.length, climb: rec.gain, heading: rec.live.heading, g: rec.live.g, ...skyNow() })
@@ -84,14 +85,22 @@ function film() {
   }; mine.raf = requestAnimationFrame(step)
 }
 
+const outside = () => h('canvas.weather', { 'aria-hidden': 'true' })
+/** To see each kind of weather without waiting for it. */
+let sample = 1
+function trySky() {
+  const cv = h('canvas.weather.try', { role: 'img', 'aria-label': 'How it looks' }), show = i => { sample = i; play(cv, scene(SAMPLES[i][1]), { light: document.documentElement.dataset.theme === 'light' }) }
+  requestAnimationFrame(() => show(sample)); return h('div', {}, h('span.label', {}, 'How it looks'), h('div.scroll', {}, SAMPLES.map(([n], i) => h('button.chip' + (i === sample ? '.on' : ''), { type: 'button', 'aria-pressed': String(i === sample), onclick: e => { for (const b of e.currentTarget.parentNode.children) { b.classList.toggle('on', b === e.currentTarget); b.setAttribute('aria-pressed', String(b === e.currentTarget)) } show(i) } }, n))), cv)
+}
+
 /** The night dashboard: speed, the way so far on a map, and the last two minutes. */
 function night() {
   const s = data.settings, v = activeVehicle(data), on = gpsState() === 'ok', at = rec.live, k = at.kmh, now = Date.now(), tanks = tanksOf(data, v, odo(v)), tank = tanks.now, lit = lampsOn(data, v, odo(v), { over: rec.over, gps: gpsState(), recording: rec.status === 'recording' })
   const mine = s.dashStyle === 'mine', c = mine && colors(), ink = mine ? { back: c.bg, deep: c.surface, line: c.border, dim: c.muted, text: c.text, blue: c.accent, cyan: c.accent, orange: c.accent, red: c.red, green: c.green, amber: c.amber } : INK
   box.classList.add('night'); box.classList.toggle('mine', mine)
   if (!parts) {
-    parts = { style: s.dashStyle, map: h('div.dmap'), clip: h('div.dclip'), car: h('div.car', { 'aria-hidden': 'true' }), north: h('button.north', { type: 'button', onclick: () => { if (parts.cam.free) { parts.cam.northUp(); return film() } const n = !data.settings.dashNorth; set({ dashNorth: n }); toast(n ? 'North is up' : 'The way you drive is up'); dashPaint() } }), centre: h('button.centre', { type: 'button', onclick: () => { parts.cam.recentre(); film() } }, icon('aim'), h('span', {}, 'Re-centre')), cam: new Camera(), face: mine && h('canvas.face', { role: 'img' }), turn: h('div.turn'), hint: h('div.hint', { role: 'status' }), art: h('canvas', { role: 'img' }), tops: h('div.tops'), lamps: h('div.lit'), sky: h('div.sky'), fuel: h('button.level', { type: 'button', 'aria-label': 'Set the fuel level', onclick: fuelSheet }), swap: h('div.swapping'), clock: h('b.num'), way: h('b.num'), act: h('div'), was: null }
-    box.replaceChildren(h('div.stage', {}, parts.clip, parts.art, parts.face, parts.tops, parts.turn, parts.lamps, parts.sky, parts.hint, h('span.osm', { translate: 'no' }, '© OpenStreetMap contributors'), h('div.foot', {}, parts.clock, parts.act, parts.way), parts.north, parts.centre, parts.fuel, parts.swap, change(), shut())); parts.clip.append(parts.map, parts.car); fingers(parts.art, parts.cam, e => { const r = parts.art.getBoundingClientRect(), [x, y] = box.classList.contains('turned') ? [e.clientY - r.top, r.right - e.clientX] : [e.clientX - r.left, e.clientY - r.top], c = places(parts.art.clientWidth, parts.art.clientHeight).car; return [x - c[0], y - c[1]] }, film)
+    parts = { style: s.dashStyle, air: outside(), map: h('div.dmap'), clip: h('div.dclip'), car: h('div.car', { 'aria-hidden': 'true' }), north: h('button.north', { type: 'button', onclick: () => { if (parts.cam.free) { parts.cam.northUp(); return film() } const n = !data.settings.dashNorth; set({ dashNorth: n }); toast(n ? 'North is up' : 'The way you drive is up'); dashPaint() } }), centre: h('button.centre', { type: 'button', onclick: () => { parts.cam.recentre(); film() } }, icon('aim'), h('span', {}, 'Re-centre')), cam: new Camera(), face: mine && h('canvas.face', { role: 'img' }), turn: h('div.turn'), hint: h('div.hint', { role: 'status' }), art: h('canvas', { role: 'img' }), tops: h('div.tops'), lamps: h('div.lit'), sky: h('div.sky'), fuel: h('button.level', { type: 'button', 'aria-label': 'Set the fuel level', onclick: fuelSheet }), swap: h('div.swapping'), clock: h('b.num'), way: h('b.num'), act: h('div'), was: null }
+    box.replaceChildren(h('div.stage', {}, parts.clip, parts.art, parts.air, parts.face, parts.tops, parts.turn, parts.lamps, parts.sky, parts.hint, h('span.osm', { translate: 'no' }, '© OpenStreetMap contributors'), h('div.foot', {}, parts.clock, parts.act, parts.way), parts.north, parts.centre, parts.fuel, parts.swap, change(), shut())); parts.clip.append(parts.map, parts.car); fingers(parts.art, parts.cam, e => { const r = parts.art.getBoundingClientRect(), [x, y] = box.classList.contains('turned') ? [e.clientY - r.top, r.right - e.clientX] : [e.clientX - r.left, e.clientY - r.top], c = places(parts.art.clientWidth, parts.art.clientHeight).car; return [x - c[0], y - c[1]] }, film)
     parts.car.innerHTML = '<svg viewBox="0 0 40 40"><defs><radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="20" cy="20" r="58"><stop offset=".2" stop-color="#35d8ff" stop-opacity=".75"/><stop offset="1" stop-color="#35d8ff" stop-opacity="0"/></radialGradient></defs><path d="M20 20L-6-32A58 58 0 0 1 46-32z" fill="url(#beam)"/><circle cx="20" cy="20" r="19" fill="#35d8ff" opacity=".28"/><path d="M20 5l11 28-11-6-11 6z" fill="#fff" stroke="#0b63c9" stroke-width="2" stroke-linejoin="round"/></svg>'
     parts.north.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5l6 15H14z" fill="#ff5a5a"/><path d="M20 35l6-15H14z" fill="var(--ink)"/></svg>'
     parts.clip.style.display = parts.north.style.display = 'none'; parts.drop = () => { parts.L?.remove(); parts.L = null }
@@ -103,6 +112,7 @@ function night() {
   const far = on || done ? null : coast(guide.at, at.good, rec.last?.kmh ?? 0, now), guess = far == null ? null : placeOn(guide.at.way, far), lead = done || !guide.at ? null : guess ? { ...guide.at, along: far, ...ahead(guide.at.way, far) } : guide.at
   const known = at.lat != null ? at : rec.points.at(-1), here = guess ?? known ?? plan?.from ?? plan?.to ?? last
   const stage = box.firstChild, safe = parseFloat(getComputedStyle(stage).scrollPaddingLeft) || 0, spot = places(w, H, safe)
+  const out = s.skyArt ? scene(skyNow().sky) : null; stage.classList.toggle('busy', !!(out?.cloud || out?.sun || out?.fog)); play(parts.air, out, { light: mine && document.documentElement.dataset.theme === 'light', spots: [spot.left, spot.right], r: spot.r })
   if (parts.size !== [w, H, safe].join()) { parts.size = [w, H, safe].join(); const [cx, cy] = spot.car, px = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v + 'px'])), side = 2 * Math.ceil(Math.hypot(Math.max(cx, w - cx), Math.max(cy, H - cy))); parts.spot = [cx, cy]; Object.assign(parts.map.style, px({ left: cx - side / 2, top: cy - side / 2, width: side, height: side })); parts.north.style.left = spot.north + 'px'; Object.assign(parts.swap.style, px({ left: spot.right[0] - 45, top: spot.right[1] + spot.r - 17 })); Object.assign(parts.fuel.style, px({ left: spot.right[0] - spot.r * .7, top: spot.right[1] + spot.r * .34, width: spot.r * 1.4, height: spot.r * .54 })); stage.style.setProperty('--mid', spot.between(H * .25) + 'px'); stage.style.setProperty('--slim', spot.between(H * .42) + 'px'); parts.L?.invalidateSize({ pan: false }); film() }
   if (here) {
     if (!parts.L) {
@@ -140,10 +150,10 @@ export function dashPaint() {
   const says = tankLines(tanks, s)
   // Buttons stay in place while they do the same thing, or a tap could be lost between two rounds.
   if (!parts) {
-    parts = { style: s.dashStyle, lamps: h('div.lit'), face: h('canvas', { role: 'img' }), mid: h('div.middle'), act: h('div'), nums: h('div.grid.large'), under: h('div.under', { onclick: fuelSheet }), was: null }
-    box.replaceChildren(h('div.lamps', {}, parts.lamps, change(), shut()), h('div.cluster', {}, h('div.dial', {}, parts.face), h('div.middle', {}, parts.mid, parts.act), parts.nums), parts.under)
+    parts = { style: s.dashStyle, air: outside(), lamps: h('div.lit'), face: h('canvas', { role: 'img' }), mid: h('div.middle'), act: h('div'), nums: h('div.grid.large'), under: h('div.under', { onclick: fuelSheet }), was: null }
+    box.replaceChildren(parts.air, h('div.lamps', {}, parts.lamps, change(), shut()), h('div.cluster', {}, h('div.dial', {}, parts.face), h('div.middle', {}, parts.mid, parts.act), parts.nums), parts.under)
   }
-  action()
+  action(); play(parts.air, s.skyArt ? scene(skyNow().sky) : null, { light: document.documentElement.dataset.theme === 'light', quiet: .5 })
   parts.lamps.replaceChildren(...LAMPS.map(([id, t, col, ic]) => h('span' + (lit.has(id) ? '.' + col : ''), lit.has(id) ? { role: 'img', 'aria-label': t } : { 'aria-hidden': 'true' }, icon(ic))), ...signs().all.map(signOf()))
   parts.mid.replaceChildren(...[h('b.num', {}, U.time(Date.now()), rec.live.heading != null && h('span.accent', {}, '  ' + U.compass(rec.live.heading))), s.alertsOn && h('span.sign', {}, Math.round(U.speed(s.speedLimitKmh, s))), rec.over && h('b.red.small', {}, 'Over the limit'), h('span.sky', {}, skyShort())].filter(Boolean))
   parts.nums.replaceChildren(...numbers(['distance', 'time', 'avg', 'max']))
@@ -201,6 +211,7 @@ export function numberSettings(up) {
   const s = data.settings, flip = k => up({ stats: s.stats.includes(k) ? s.stats.filter(x => x !== k) : [...s.stats, k] })
   return [h('div', {}, h('span.label', {}, 'Numbers on the Drive tab'), h('div.wrap', {}, statNames.map(([k, n]) => { const i = s.stats.indexOf(k); return h('button.chip' + (i < 0 ? '' : '.on'), { type: 'button', 'aria-pressed': String(i >= 0), onclick: () => flip(k) }, i >= 0 && h('span', {}, `${i + 1} `), h('span', {}, n)) })), h('p.sub', {}, 'They appear in the order you tap them. For Fuel left, set the fuel level in the Garage once.')),
     toggle('Weather and air quality', 'On the Drive tab and the dashboard, with a warning for rain, fog, wind, ice, heat and poor air. Asks Open-Meteo.com for a rounded place near you while indieTrip is open', s.weather, x => up({ weather: x })),
+    s.weather && toggle('Weather on the dashboard', 'Rain, snow, fog, clouds and lightning move behind the dials, as it is outside right now', s.skyArt, x => up({ skyArt: x })), s.weather && s.skyArt && trySky(),
     s.weather && h('div', {}, h('span.label', {}, 'Air quality index'), seg([['in', 'India'], ['us', 'USA']], scaleOf(s), x => up({ aqiScale: x }), 'Air quality index')),
     h('div', {}, h('span.label', {}, 'Size of the numbers'), seg([[false, 'Normal'], [true, 'Large']], s.statsBig, x => up({ statsBig: x }), 'Size of the numbers')),
     toggle('Dashboard when turned', 'Turn the phone sideways on the Drive tab for a full-screen dashboard. The button at the top opens it too', s.dashTurn, x => up({ dashTurn: x })),

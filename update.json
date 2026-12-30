@@ -1,7 +1,7 @@
 {
-  "versionCode": 45,
-  "versionName": "1.33.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.33.0-direct.apk",
-  "sha256": "c9d62469396585c833549a2540f70ccb6155e4067f6b978eef0962159737239e",
-  "notes": "Automation rules with places, times and vehicles, petrol pumps you can save, trips on a map by month, JSON downloads and a 30-second reel of all your trips. Forms now stay above the keyboard."
+  "versionCode": 46,
+  "versionName": "1.34.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.34.0-direct.apk",
+  "sha256": "138796c4b6b2265f33599e4175b2e47d51c6858095cb25144c2968f4527d4db6",
+  "notes": "The landscape dashboard shows the weather outside: falling rain, snow that settles on the dials, fog, clouds and lightning, as it is near you right now."
 }

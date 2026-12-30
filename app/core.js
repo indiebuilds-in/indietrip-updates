@@ -8,7 +8,7 @@ export const DEFAULTS = {
   keepScreenOn: true, mapStyle: 'standard', theme: 'system',
   placeNames: true, hideEnds: false, weekStart: 1, currencyAfter: false, currencyDecimals: 0, coordStyle: 'decimal', gaugeMaxKmh: null, gaugeColor: 'auto', showCompass: true, showCoords: false, showG: false,
   speedDecimals: false, startTab: 'speedo', pip: true, pumpCheck: true, pumpAfterS: 60, dueNotes: true, economy: 'perUnit', brand: true,
-  stats: ['distance', 'time', 'avg', 'max', 'alt', 'alerts'], statsBig: false, weather: true, aqiScale: 'auto', dashTurn: true, dashStyle: 'map', dashNorth: false, language: 'auto',
+  stats: ['distance', 'time', 'avg', 'max', 'alt', 'alerts'], statsBig: false, weather: true, skyArt: true, aqiScale: 'auto', dashTurn: true, dashStyle: 'map', dashNorth: false, language: 'auto',
 }
 /** Fields that came later get their usual value, so older data and backups keep working. */
 const NEW = { trips: { tag: 'personal', auto: false, imported: false, from: null, to: null, note: null, fav: false, skipStats: false, engine: null }, fuel: { fuelType: null, paidWith: null }, expenses: { paidWith: null, workshopId: null } }

@@ -161,3 +161,6 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
 .tour{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:1200;max-width:520px;margin:auto;background:var(--surface);border:1.5px solid var(--accent);border-radius:20px;padding:14px 16px 10px;box-shadow:0 10px 34px #0007;animation:rise var(--base) var(--out)}.tour p{margin:6px 0 10px;font-size:15px;line-height:1.45;max-height:26dvh;overflow:auto}.tour b{color:var(--accent);font-size:12.5px}
 .routes .which .scroll{margin:0;padding:0 4px 8px}canvas.reelstill{display:block;margin:0 auto;height:230px;width:auto;aspect-ratio:9/16;border-radius:14px}
 .routes .fit.reelbtn{top:calc(env(safe-area-inset-top) + 60px)}
+.stage>canvas.weather{pointer-events:none}#dash>canvas.weather{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}#dash:not(.night)>:not(canvas){position:relative;z-index:1}canvas.weather.try{height:170px;border-radius:16px;background:var(--surface2);margin-top:10px}
+/* Clouds stand behind the small letters */
+.stage.busy{--inkdim:#c9d5f7}#dash.mine .stage.busy{--inkdim:var(--text)}.stage.busy .icon svg{filter:drop-shadow(0 0 3px var(--back,#070c22))}
