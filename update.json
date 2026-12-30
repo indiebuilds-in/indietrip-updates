@@ -1,7 +1,7 @@
 {
-  "versionCode": 43,
-  "versionName": "1.31.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.31.0-direct.apk",
-  "sha256": "fe531741c036dd5752a3c7a2ec841841f01c359a2a1eeb29b24ce3c289f75089",
-  "notes": "New: a notification when a service is due soon and when it is due, and before documents such as the insurance run out. It works with the app closed too."
+  "versionCode": 44,
+  "versionName": "1.32.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.32.0-direct.apk",
+  "sha256": "0f378f077316edf02e11330fefc8b85c7087a9115452acb57450d61279af15ca",
+  "notes": "New layouts for Drive, Trips and Insights: the trip button is always in sight, your last 7 days are on top of Trips, and your distance comes first in Insights."
 }

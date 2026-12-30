@@ -1,6 +1,11 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.32.0|1.29.0|2026-12-31
+- A new layout for [[Drive>speedo]]: the button to start, pause and stop a trip is always in sight, and what you drove today and your last trip are there while you are parked. || [[ड्राइव>speedo]] का नया रूप: ट्रिप शुरू करने, रोकने और बंद करने का बटन हमेशा दिखता है, और गाड़ी खड़ी होने पर आज की दूरी और पिछली ट्रिप दिखती है।
+- [[Trips>trips]] begins with your last 7 days, and each day is one tidy list. || [[ट्रिप>trips]] में सबसे ऊपर पिछले 7 दिन, और हर दिन की एक साफ़ सूची।
+- [[Insights>stats]] shows your distance first, with the chart and the comparison in one card. Towns, badges and the rest are under Explore. || [[इनसाइट्स>stats]] में सबसे पहले आपकी दूरी, चार्ट और तुलना एक ही कार्ड में। शहर, बैज और बाकी सब "और देखें" में।
+- On tablets, computers and car screens, Trips and Insights use both halves of the screen. || टैबलेट, कंप्यूटर और कार की स्क्रीन पर ट्रिप और इनसाइट्स पूरी चौड़ाई का इस्तेमाल करते हैं।
 # 1.31.0|1.28.0|2026-12-31
 a New: a notification when a [[service>garage/service]] is due soon and when it is due, also with the app closed. It looks every morning and after each trip. || नया: [[सर्विस>garage/service]] नज़दीक आने पर और समय होने पर सूचना, ऐप बंद होने पर भी। हर सुबह और हर ट्रिप के बाद देखा जाता है।
 w New: a message when a [[service>garage/service]] is due soon and when it is due. It looks when you open the app and after each trip. || नया: [[सर्विस>garage/service]] नज़दीक आने पर और समय होने पर संदेश। ऐप खोलने पर और हर ट्रिप के बाद देखा जाता है।

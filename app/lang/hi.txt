@@ -1844,3 +1844,10 @@ When a service is due, or a document such as the insurance runs out|जब स�
 When a service is due, or a document such as the insurance runs out. indieTrip looks when you open it and after a trip.|जब सर्विस का समय हो, या बीमा जैसा कोई दस्तावेज़ खत्म होने वाला हो। indieTrip इसे खोलने पर और ट्रिप के बाद देखता है।
 A notification comes when a service is due soon, and again on the day.|सर्विस नज़दीक आने पर सूचना आती है, और उसी दिन फिर से।
 {} things need your attention|{} चीज़ों पर ध्यान दें
+Explore|और देखें
+Last 7 days|पिछले 7 दिन
+Last trip|पिछली ट्रिप
+Longest trip|सबसे लंबी ट्रिप
+No trips yet today|आज अभी कोई ट्रिप नहीं
+Same road, many trips|वही सड़क, कई ट्रिप
+Made on this phone|इसी फ़ोन पर बने
