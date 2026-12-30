@@ -225,6 +225,9 @@ Delete {} trips?|{} ट्रिप हटाएँ?
 Delete {}?|{} हटाएँ?
 Deleted trip|हटाई गई ट्रिप
 Deleting a segment doesn't change any trip.|सेगमेंट हटाने से कोई ट्रिप नहीं बदलती।
+Demo drive|डेमो ड्राइव
+End demo|डेमो बंद करें
+Demo finished. Nothing was saved.|डेमो पूरा हुआ। कुछ भी सेव नहीं हुआ।
 Demo drive (simulated GPS)|डेमो ड्राइव (नकली GPS)
 Descending|उतराई
 Detect drives in the background|बैकग्राउंड में ड्राइव पहचानें
@@ -969,7 +972,7 @@ Theme|थीम
 Theme follows the phone|थीम फ़ोन के जैसी
 There is news in one of your groups|आपके एक ग्रुप में कुछ नया है
 There's no valid code in this text.|इसमें कोई सही कोड नहीं है।
-These numbers are made up. They aren't saved, except on a demo drive.|ये आँकड़े बनावटी हैं। डेमो ड्राइव के अलावा ये सेव नहीं होते।
+These numbers are made up. They aren't saved.|ये आँकड़े बनावटी हैं। ये सेव नहीं होते।
 They can see you until you turn it off|आपके बंद करने तक वे आपको देख सकते हैं
 They can see you until {}|वे आपको {} तक देख सकते हैं
 They can't see you|वे आपको नहीं देख सकते

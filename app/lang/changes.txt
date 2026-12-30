@@ -1,6 +1,8 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.34.3|-|2026-12-30
+- A demo drive is no longer saved: no trip, no kilometres on your vehicle and no 0–100 times. || डेमो ड्राइव अब सेव नहीं होती: न ट्रिप, न गाड़ी के किलोमीटर, न 0–100 का समय।
 # 1.34.2|1.31.2|2026-12-30
 - A small test of the update window. Nothing else has changed. || अपडेट विंडो की एक छोटी जाँच। और कुछ नहीं बदला है।
 # 1.34.1|1.31.1|2026-12-30
