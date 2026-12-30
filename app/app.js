@@ -3,7 +3,7 @@ import { refresh } from './insights.js'
 import { Names } from './names.js'
 import { Pumps } from './fuel.js'
 import * as pages from './pages.js'
-import { fill, garage } from './garage.js'
+import { fill, garage, tellDue } from './garage.js'
 import { blockedPeople, personMenu } from './block.js'
 import { enter, glide, slide, slideFrom } from './motion.js'
 import { Walkie, RATE } from './walkie.js'
@@ -138,6 +138,7 @@ export const rec = new Recorder(store, on => {
   if (on === 'start') news.note('start', 'Trip started', rec.auto ? "indieTrip noticed you're moving and is recording." : 'Recording started by hand.', { calm: !rec.auto })
   if (on === 'stop') { const t = rec.done; news.note(t ? 'saved' : 'short', t ? 'Trip saved' : 'Trip not saved', t ? `${U.dist(t.distanceM, data.settings)} · ${U.durShort(t.durationS)}` : 'It was too short.', t ? { to: 'trip/' + t.id, calm: !t.auto } : {}) }
   if (on !== 'fix' && on !== 'alert') { saveDraft(); keepAwake(); tabs(); if (tab === 'speedo') draw() }
+  if (on === 'stop' && rec.done) tellDue()       // the odometer moved on
   if (rec.message) { if (on !== 'start' || !news.popups.on) toast(rec.message); rec.message = null }
   if (tab === 'speedo') paint()
 })
@@ -261,7 +262,7 @@ document.addEventListener('visibilitychange', () => {
   if (!account?.ready) { if (account?.user) account.checked().catch(() => {}); return }
   readHelp()
   if (localStorage.gps) startGps()       // iPhones stop location updates while the app is away
-  if (Date.now() - synced > 60000) syncLater(500); keepAwake(); follow(true); live?.retry(); walkie?.sync(true); audio?.resume().catch(() => {}); draw()
+  if (Date.now() - synced > 60000) syncLater(500); keepAwake(); follow(true); live?.retry(); walkie?.sync(true); audio?.resume().catch(() => {}); draw(); tellDue()
 })
 addEventListener('pagehide', () => rec.status !== 'idle' && saveDraft())
 addEventListener('online', () => { nameLater(); syncLater(1500); live?.retry(); walkie?.sync(true); follow(true) })
@@ -563,7 +564,7 @@ function begin(first) {
   if (!account.ready) { news.clearPops(); live.unwatch(); if (begun) { rec.pause(); if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; gps = 'off'; document.querySelectorAll('dialog').forEach(d => d.remove()); go('speedo') } else { tabs(); draw() } return }
   if (localStorage.gps) startGps()
   begun = true; way = 'in'; go(first ?? (askJoin ? 'live' : rec.status === 'idle' && STARTS.some(x => x[0] === data.settings.startTab) ? data.settings.startTab : 'speedo')); if (askJoin) { joinForm('join', askJoin); askJoin = null }
-  news.saidUpdate(old); startPush().catch(() => {}); if (tab !== 'live') follow(); guide.look(); keepAwake(); nameLater(); syncLater(1500)
+  news.saidUpdate(old); tellDue(); startPush().catch(() => {}); if (tab !== 'live') follow(); guide.look(); keepAwake(); nameLater(); syncLater(1500)
 }
 /** Notes the last thing that went wrong, for "Send report" in Help. */
 const wrong = e => { if (!minor(e)) try { localStorage.wrong = report(e, news.VERSION, navigator.userAgent, new Date().toString().slice(0, 21)) } catch {} }

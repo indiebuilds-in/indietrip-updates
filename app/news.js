@@ -2,21 +2,22 @@
 // The Android app has the same in data/Notices.kt, ui/NoticesPage.kt, ui/WhatsNew.kt and ui/Goto.kt.
 import { U, activeVehicle } from './core.js'
 import * as I from './insights.js'
-import { account, btn, confirmBox, data, draw, go, h, head, icon, iconBtn, mapLink, open, seg, store, tab } from './app.js'
+import { account, btn, confirmBox, data, draw, go, h, head, icon, iconBtn, mapLink, open, seg, set, store, tab } from './app.js'
 import { page, put } from './pages.js'
 import { fuelSheet, openDash } from './dash.js'
 import { routesMap } from './routes.js'
 
-export const VERSION = '1.27.0'
+export const VERSION = '1.28.0'
 
 // ------------------------------------------------------------------ going there
 /** Where a marked word or a notification can lead. "trip" is the newest one, "trip/ID" a certain one. */
 export const PLACES = ['speedo', 'dash', 'trips', 'trip', 'live', 'garage', 'garage/fuel', 'garage/vehicle', 'garage/costs', 'stats', 'stats/routes', 'stats/cities', 'stats/badges', 'stats/records', 'stats/trends', 'stats/segments', 'stats/videos', 'stats/friends', 'more', 'more/rules', 'alerts', 'settings', 'garage/fuellog', 'garage/expenses', 'garage/service',
   ...['changes', 'driving', 'alerts', 'speedo', 'display', 'units', 'places', 'tags', 'privacy', 'notify', 'sync', 'data', 'deleted', 'help'].map(p => 'settings/' + p)]
 export function goTo(where) {
-  const [to, sub] = where.split('/')
+  const [to, sub, of] = where.split('/')
   if (to === 'dash') { go('speedo'); return openDash() }
   if (to === 'trip') { const t = sub ? data.trips.find(x => x.id === sub) : data.trips[0]; return go('trips', t?.id ?? null) }
+  if (to === 'garage' && of && data.vehicles.some(x => x.id === of)) set({ activeVehicleId: of })      // about a certain vehicle
   go(to); if (!sub) return
   if (where === 'garage/fuel') { const v = activeVehicle(data); return v && v.type !== 'bicycle' ? fuelSheet() : undefined }
   if (where === 'stats/routes') return routesMap(I.counted(data.trips))
@@ -43,7 +44,7 @@ export function changesPage(root) {
 }
 
 // ------------------------------------------------------------------ notifications
-const MOST = 300, GROUP = ['talk', 'join', 'leave', 'share', 'rest', 'plan', 'say', 'sos'], ICON = { start: 'play', saved: 'check', short: 'x', speed: 'bell', pump: 'fuel', talk: 'mic', join: 'invite', leave: 'leave', share: 'live', rest: 'pause', plan: 'road', say: 'loud', sos: 'sos', update: 'star' }
+const MOST = 300, GROUP = ['talk', 'join', 'leave', 'share', 'rest', 'plan', 'say', 'sos'], ICON = { start: 'play', saved: 'check', short: 'x', speed: 'bell', pump: 'fuel', talk: 'mic', join: 'invite', leave: 'leave', share: 'live', rest: 'pause', plan: 'road', say: 'loud', sos: 'sos', update: 'star', due: 'tool' }
 let db = null, all = [], seen = 0, which = 'all', changed = () => {}
 /** `on` hears that the number of unread ones may have changed. */
 export function startNotices(database, kv, on) { db = database; all = kv.notices ?? []; seen = kv.noticesSeen ?? 0; changed = on }

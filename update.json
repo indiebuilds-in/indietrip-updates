@@ -1,7 +1,7 @@
 {
-  "versionCode": 42,
-  "versionName": "1.30.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.30.0-direct.apk",
-  "sha256": "0a7b17e88586bb837a0ae382ac6d7da815eba5e1dd7e981df39168845cf9631e",
-  "notes": "A new look with five tabs: Drive, Trips, Garage, Insights and More. New Garage with fuel, expense and service pages, invoice pictures, and rules you can switch off. Deleting asks first."
+  "versionCode": 43,
+  "versionName": "1.31.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.31.0-direct.apk",
+  "sha256": "fe531741c036dd5752a3c7a2ec841841f01c359a2a1eeb29b24ce3c289f75089",
+  "notes": "New: a notification when a service is due soon and when it is due, and before documents such as the insurance run out. It works with the app closed too."
 }

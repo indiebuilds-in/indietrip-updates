@@ -7,7 +7,7 @@ export const DEFAULTS = {
   autoStart: true, autoStartKmh: null, autoStop: true, autoStopMinutes: 3, backgroundDetect: false,
   keepScreenOn: true, mapStyle: 'standard', theme: 'system',
   placeNames: true, hideEnds: false, weekStart: 1, currencyAfter: false, currencyDecimals: 0, coordStyle: 'decimal', gaugeMaxKmh: null, gaugeColor: 'auto', showCompass: true, showCoords: false, showG: false,
-  speedDecimals: false, startTab: 'speedo', pip: true, pumpCheck: true, economy: 'perUnit', brand: true,
+  speedDecimals: false, startTab: 'speedo', pip: true, pumpCheck: true, dueNotes: true, economy: 'perUnit', brand: true,
   stats: ['distance', 'time', 'avg', 'max', 'alt', 'alerts'], statsBig: false, weather: true, aqiScale: 'auto', dashTurn: true, dashStyle: 'map', dashNorth: false, language: 'auto',
 }
 /** Fields that came later get their usual value, so older data and backups keep working. */

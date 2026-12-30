@@ -136,7 +136,7 @@ CNG cylinder|CNG सिलेंडर
 CNG cylinder (kg)|CNG सिलेंडर (kg)
 Call 112|112 पर कॉल करें
 Call {}|{} पर कॉल करें
-Calls, joining, calls for help|कॉल, जुड़ना, मदद की पुकार
+Calls, joining, service, calls for help|कॉल, जुड़ना, सर्विस, मदद की पुकार
 Calm driver|शांत ड्राइवर
 Can it read data from my car (OBD-II)?|क्या यह मेरी गाड़ी से डेटा पढ़ सकता है (OBD-II)?
 Can't reach the adapter. Connect the phone to its Wi-Fi first.|एडाप्टर से संपर्क नहीं हुआ। पहले फ़ोन को उसके Wi-Fi से जोड़ें।
@@ -340,7 +340,7 @@ Find a Bluetooth adapter|ब्लूटूथ एडाप्टर ढूँ�
 Finding an adapter needs this permission.|एडाप्टर ढूँढने के लिए यह अनुमति चाहिए।
 Finding your location and alerting everyone.|आपकी लोकेशन ढूँढकर सबको अलर्ट भेजा जा रहा है।
 Finish the update|अपडेट पूरा करें
-Finished videos are kept under Stats → Trip videos.|तैयार वीडियो आँकड़े → ट्रिप वीडियो में रहते हैं।
+Finished videos are kept under Insights → Trip videos.|तैयार वीडियो इनसाइट्स → ट्रिप वीडियो में रहते हैं।
 First join the adapter's Wi-Fi in your phone's settings. If the phone says there is no internet, stay connected. This address suits most adapters:|पहले फ़ोन की सेटिंग में एडाप्टर के Wi-Fi से जुड़ें। फ़ोन कहे कि इंटरनेट नहीं है तो भी जुड़े रहें। यह पता ज़्यादातर एडाप्टर पर चलता है:
 First time: Android will ask you to allow installs from indieTrip.|पहली बार: Android आपसे indieTrip से इंस्टॉल की अनुमति माँगेगा।
 Fit map|मैप फ़िट करें
@@ -450,7 +450,7 @@ Joining and sharing|जुड़ना और शेयर करना
 Keep indieTrip open with the screen on. GPS stops when the phone is locked or you use another app.|indieTrip खुला और स्क्रीन चालू रखें। फ़ोन लॉक होने या दूसरा ऐप खोलने पर GPS रुक जाता है।
 Keep screen on while recording|रिकॉर्डिंग के समय स्क्रीन चालू रखें
 Keeps a low-rate GPS watch running with a notification, so trips start even when the app is closed. Uses more battery.|एक नोटिफ़िकेशन के साथ धीमा GPS चलता रहता है, ताकि ऐप बंद होने पर भी ट्रिप शुरू हो। बैटरी ज़्यादा लगती है।
-Kept under Stats, Trip videos|आँकड़े, ट्रिप वीडियो में रखा गया
+Kept under Insights, Trip videos|इनसाइट्स, ट्रिप वीडियो में रखा गया
 Kilograms|किलोग्राम
 Kind|प्रकार
 Landscape dashboard|लैंडस्केप डैशबोर्ड
@@ -879,7 +879,6 @@ Starts recording after about 15 s above the speed you pick. The first metres are
 Station (optional)|पंप (वैकल्पिक)
 Stations|पंप
 Stations you type in a fill-up show up here.|ईंधन लिखते समय डाले गए पंप यहाँ दिखते हैं।
-Stats|आँकड़े
 Step|कदम
 Stop|रोकें
 Stop & save|रोकें और सेव करें
@@ -959,7 +958,7 @@ The others can't get notifications yet: they need the newest indieTrip, logged i
 The route has straight lines|रास्ते में सीधी रेखाएँ हैं
 The same road, trip after trip|वही सड़क, हर ट्रिप में
 The speed differs from my car's|स्पीड मेरी गाड़ी से अलग है
-The trip itself stays as it is. You find segments in Stats.|ट्रिप वैसी ही रहेगी। सेगमेंट आँकड़े में मिलेंगे।
+The trip itself stays as it is. You find segments in Insights.|ट्रिप वैसी ही रहेगी। सेगमेंट इनसाइट्स में मिलेंगे।
 The trip stays. You can make the video again.|ट्रिप रहेगी। वीडियो दोबारा बना सकते हैं।
 The video could not be kept here. Share it to keep it.|वीडियो यहाँ नहीं रखा जा सका। रखने के लिए इसे शेयर करें।
 The video couldn't be made on this phone|इस फ़ोन पर वीडियो नहीं बन सका
@@ -1115,7 +1114,7 @@ Wait…|रुकें…
 Walkie-talkie|वॉकी-टॉकी
 Walkie-talkie calls|वॉकी-टॉकी कॉल
 Walkie-talkie calls, joining and sharing, someone who has stopped, and calls for help|वॉकी-टॉकी कॉल, जुड़ना और शेयर करना, किसी का रुकना और मदद की पुकार
-Walkie-talkie calls, joining and sharing, someone who has stopped, and calls for help.|वॉकी-टॉकी कॉल, जुड़ना और शेयर करना, किसी का रुकना और मदद की पुकार।
+Walkie-talkie calls, joining and sharing, someone who has stopped, calls for help, and service that is due.|वॉकी-टॉकी कॉल, जुड़ना और शेयर करना, किसी का रुकना, मदद की पुकार, और बाकी सर्विस।
 Walkie-talkie calls, joining and sharing, someone who has stopped, and calls for help. They arrive with the app closed too.|वॉकी-टॉकी कॉल, जुड़ना और शेयर करना, किसी का रुकना और मदद की पुकार। ऐप बंद होने पर भी मिलते हैं।
 Warranty|वारंटी
 Watch the drive play back|ड्राइव को फिर से चलते देखें
@@ -1839,3 +1838,9 @@ Trip and invoice photos stay on this phone and are not in the backup file.|ट�
 {} day over|{} दिन ज़्यादा
 today|आज
 or|या
+Due now: {}|अब करना है: {}
+Service and documents|सर्विस और दस्तावेज़
+When a service is due, or a document such as the insurance runs out|जब सर्विस का समय हो, या बीमा जैसा कोई दस्तावेज़ खत्म होने वाला हो
+When a service is due, or a document such as the insurance runs out. indieTrip looks when you open it and after a trip.|जब सर्विस का समय हो, या बीमा जैसा कोई दस्तावेज़ खत्म होने वाला हो। indieTrip इसे खोलने पर और ट्रिप के बाद देखता है।
+A notification comes when a service is due soon, and again on the day.|सर्विस नज़दीक आने पर सूचना आती है, और उसी दिन फिर से।
+{} things need your attention|{} चीज़ों पर ध्यान दें

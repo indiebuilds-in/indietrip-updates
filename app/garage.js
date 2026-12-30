@@ -4,6 +4,7 @@ import * as I from './insights.js'
 import { changed, isKg, left, mileage, nextType, since } from './fuel.js'
 import { LOW, tanksOf } from './cluster.js'
 import * as dash from './dash.js'
+import { note } from './news.js'
 import * as pages from './pages.js'
 import { btn, confirmBox, count, data, day, draw, field, fromDay, go, h, head, icon, iconBtn, number, open, photos, runKm, seg, set, sheet, stat, store, toast, toggle, turnOff } from './app.js'
 
@@ -113,7 +114,21 @@ function dueOf(r, v) {
   const says = [], left = []
   if (r.dueOdometerKm != null) { const x = r.dueOdometerKm - kmNow(v); left.push(x / 500); says.push(x >= 0 ? `${odo(x)} left` : `${odo(-x)} over`) }
   if (r.dueDate) { const n = I.dayNo(r.dueDate) - I.dayNo(Date.now()); left.push(n / 7); says.push(n > 0 ? `${count(n, 'day')} left` : n === 0 ? 'today' : `${count(-n, 'day')} over`) }
-  return { rank: Math.min(...left, 999), soon: left.some(x => x <= 1), says: says.join(' · ') }
+  return { rank: Math.min(...left, 999), soon: left.some(x => x <= 1), now: left.some(x => x <= 0), says: says.join(' · ') }
+}
+
+/** What is due or runs out, for every vehicle; Dues.kt has the same. The key changes with the date or the distance, the stage grows as it comes closer. */
+export const dues = () => data.vehicles.flatMap(v => {
+  const of = data.vehicles.length > 1 ? v.name + ' · ' : ''
+  return [...data.reminders.filter(r => r.vehicleId === v.id && !r.done).map(r => { const x = dueOf(r, v); return { key: `${r.id}/${r.dueDate}/${r.dueOdometerKm}`, stage: x.now ? 2 : x.soon ? 1 : 0, title: (x.now ? 'Due now: ' : 'Due soon: ') + r.title, text: of + x.says, to: 'garage/service/' + v.id } }),
+    ...data.docs.filter(o => o.vehicleId === v.id && o.expires).map(o => { const n = I.dayNo(o.expires) - I.dayNo(Date.now()); return { key: `${o.id}/${o.expires}`, stage: n <= 0 ? 3 : n <= 7 ? 2 : n <= 30 ? 1 : 0, title: o.kind, text: of + pages.docState(o.expires), to: 'garage/vehicle/' + v.id } })]
+})
+/** Tells once about everything that came closer. A web app can only look while it is open: at the start, when it is opened again, and after a trip. */
+export function tellDue() {
+  if (!data.settings.dueNotes) return
+  let told; try { told = JSON.parse(localStorage.dues ?? '{}') } catch { told = {} }
+  for (const x of dues()) { if (!x.stage) delete told[x.key]; else if (x.stage > (told[x.key] ?? 0)) { told[x.key] = x.stage; note('due', x.title, x.text, { to: x.to }) } }
+  localStorage.dues = JSON.stringify(told)
 }
 
 // ------------------------------------------------------------------ the vehicle at a glance

@@ -64,7 +64,7 @@ export function videoSheet(t) {
     record(f, cv, p => { bar.value = p }, () => stop).then(b => {
       if (!b || stop) return; const url = URL.createObjectURL(b), done = d.querySelector('form > .row')
       box.replaceChildren(h('video.film', { src: url, controls: true, loop: true, muted: true, autoplay: true, playsInline: true })); turnOff(d, () => URL.revokeObjectURL(url))
-      films.keep({ trip: t.id, name: t.name, kind, file: `${fileName(t)}.${b.type.includes('mp4') ? 'mp4' : 'webm'}`, blob: b }).then(() => toast('Kept under Stats, Trip videos'), () => toast('The video could not be kept here. Share it to keep it.'))
+      films.keep({ trip: t.id, name: t.name, kind, file: `${fileName(t)}.${b.type.includes('mp4') ? 'mp4' : 'webm'}`, blob: b }).then(() => toast('Kept under Insights, Trip videos'), () => toast('The video could not be kept here. Share it to keep it.'))
       done.append(btn('Share', () => shareFile(`${fileName(t)}.${b.type.includes('mp4') ? 'mp4' : 'webm'}`, b.type, b), 'main', 'share'))
     }, () => { if (!stop) { bar.remove(); note.textContent = T("The video couldn't be made on this phone.") } })
   }
