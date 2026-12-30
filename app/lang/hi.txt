@@ -1851,3 +1851,86 @@ Longest trip|सबसे लंबी ट्रिप
 No trips yet today|आज अभी कोई ट्रिप नहीं
 Same road, many trips|वही सड़क, कई ट्रिप
 Made on this phone|इसी फ़ोन पर बने
+A rule sorts trips by itself. For example: from home to the office on weekdays gets the tag Work and goes to your car.|नियम ट्रिप को अपने-आप छाँटता है। जैसे: सोमवार से शुक्रवार घर से दफ़्तर की ट्रिप पर "काम" टैग लगता है और वह आपकी कार में जाती है।
+Where|कहाँ
+Save a new place|नई जगह सेव करें
+Save a new place…|नई जगह सेव करें…
+Also the way back|वापसी का रास्ता भी
+Or: starts or ends at|या: यहाँ शुरू या खत्म हो
+When the trip starts|ट्रिप शुरू होने का समय
+Not before|इससे पहले नहीं
+Not after|इसके बाद नहीं
+Distance (optional)|दूरी (वैकल्पिक)
+At least|कम से कम
+At most|ज़्यादा से ज़्यादा
+At least ({})|कम से कम ({})
+At most ({})|ज़्यादा से ज़्यादा ({})
+Give it these tags|ये टैग लगाएँ
+Move it to the vehicle|इस गाड़ी में डालें
+Leave as recorded|जैसी रिकॉर्ड हुई वैसी रहने दें
+Mark as favourite|पसंदीदा बनाएँ
+Leave out of the statistics|आँकड़ों में न गिनें
+Distances are numbers, such as 12.5.|दूरी संख्या में लिखें, जैसे 12.5।
+The first distance has to be the smaller one.|पहली दूरी छोटी होनी चाहिए।
+Pick two different times.|दो अलग समय चुनें।
+Pick what should happen: a tag, a vehicle or one of the switches.|चुनें कि क्या हो: कोई टैग, गाड़ी या कोई स्विच।
+starting at {}|{} से शुरू
+ending at {}|{} पर खत्म
+longer than {}|{} से लंबी
+shorter than {}|{} से छोटी
+This is a petrol pump|यह पेट्रोल पंप है
+Asks about the fuel when you stop here|यहाँ रुकने पर ईंधन के बारे में पूछता है
+Saved as {}|{} नाम से सेव है
+Name of this pump|इस पंप का नाम
+Save the name and place|नाम और जगह सेव करें
+indieTrip then knows this pump the next time you stop here.|अगली बार यहाँ रुकने पर indieTrip इस पंप को पहचान लेगा।
+At a petrol pump? Tap here|पेट्रोल पंप पर हैं? यहाँ टैप करें
+Ask after a stop of|इतनी देर रुकने पर पूछें
+When you stop at a pump on the map or one you saved, offers to log the fill-up. Works while a trip is recorded or indieTrip is open|मैप के या आपके सेव किए पंप पर रुकने पर ईंधन लिखने को पूछता है। ट्रिप रिकॉर्ड होते समय या indieTrip खुला होने पर काम करता है
+When you stop at a pump on the map or one you saved, offers to log the fill-up. indieTrip has to be open|मैप के या आपके सेव किए पंप पर रुकने पर ईंधन लिखने को पूछता है। indieTrip खुला होना चाहिए
+It asks after the stop you chose under Settings, Driving, while a trip is recorded or indieTrip is open. Some pumps are missing on OpenStreetMap. When you stand at one, open the Drive tab and tap "At a petrol pump?" to save it.|सेटिंग्स → ड्राइविंग में चुनी गई देर तक रुकने पर पूछता है, जब ट्रिप रिकॉर्ड हो रही हो या indieTrip खुला हो। कुछ पंप OpenStreetMap पर नहीं हैं। ऐसे पंप पर ड्राइव टैब खोलें और उसे सेव करने के लिए "पेट्रोल पंप पर हैं?" पर टैप करें।
+It asks after the stop you chose under Settings, Driving, while indieTrip is open. Some pumps are missing on OpenStreetMap. When you stand at one, open the Drive tab and tap "At a petrol pump?" to save it.|सेटिंग्स → ड्राइविंग में चुनी गई देर तक रुकने पर पूछता है, जब indieTrip खुला हो। कुछ पंप OpenStreetMap पर नहीं हैं। ऐसे पंप पर ड्राइव टैब खोलें और उसे सेव करने के लिए "पेट्रोल पंप पर हैं?" पर टैप करें।
+Download (JSON)|डाउनलोड (JSON)
+Download this list (JSON)|यह सूची डाउनलोड करें (JSON)
+Saved in Downloads: {}|डाउनलोड में सेव हुआ: {}
+Map by month|महीने का मैप
+All trips on a map|सारी ट्रिप मैप पर
+All months|सभी महीने
+Tap a route|किसी रास्ते पर टैप करें
+Make a reel|रील बनाएँ
+Your reel|आपकी रील
+Your reel is ready|आपकी रील तैयार है
+Reel: {}|रील: {}
+All trips|सारी ट्रिप
+All my trips|मेरी सारी ट्रिप
+All routes in 30 seconds|30 सेकंड में सारे रास्ते
+Every road in 30 seconds|30 सेकंड में हर रास्ता
+Driving time|ड्राइविंग का समय
+30 seconds, upright, for Instagram and WhatsApp. One glowing dot drives all your routes without a cut.|30 सेकंड, खड़ा वीडियो, Instagram और WhatsApp के लिए। एक चमकता बिंदु बिना कट के आपके सारे रास्ते चलता है।
+It is kept under Insights → Trip videos.|यह इनसाइट्स → ट्रिप वीडियो में रखी है।
+Preview|झलक
+Which trips|कौन सी ट्रिप
+Hidden places|छिपी जगहें
+Where you start and stop most|जहाँ से आप सबसे ज़्यादा चलते और रुकते हैं
+Your second most common stop|आपकी दूसरी सबसे आम जगह
+Nothing to hide yet: save your home and work under Saved places first.|अभी छिपाने को कुछ नहीं: पहले सेव की गई जगहों में अपना घर और दफ़्तर सेव करें।
+Every route is left out for about 700 m around these places. Watch the reel before you share it.|इन जगहों के आसपास करीब 700 मीटर तक कोई रास्ता नहीं दिखता। शेयर करने से पहले रील देख लें।
+Map behind the routes|रास्तों के पीछे मैप
+Needs a connection. Off: only the glowing lines|इंटरनेट चाहिए। बंद: सिर्फ़ चमकती रेखाएँ
+Nothing is left to show. Pick another month or hide fewer places.|दिखाने को कुछ नहीं बचा। दूसरा महीना चुनें या कम जगहें छिपाएँ।
+Getting the map…|मैप लाया जा रहा है…
+Keep indieTrip open. This can take a minute or two.|indieTrip खुला रखें। इसमें एक-दो मिनट लग सकते हैं।
+Recording. Takes 30 seconds; keep indieTrip open.|रिकॉर्ड हो रहा है। 30 सेकंड लगेंगे; indieTrip खुला रखें।
+This browser makes WebM videos. For an MP4, use Safari, a new Chrome or the Android app.|यह ब्राउज़र WebM वीडियो बनाता है। MP4 के लिए Safari, नया Chrome या Android ऐप इस्तेमाल करें।
+Make the reel|रील बनाएँ
+Save to gallery|गैलरी में सेव करें
+Saved in your gallery|आपकी गैलरी में सेव हुआ
+Save or share|सेव या शेयर करें
+Show me|दिखाएँ
+Show me what's new|नया क्या है, दिखाएँ
+Skip|छोड़ें
+What's new · {} of {}|नया क्या है · {1} में से {0}
+One thing is new. Shall I show you where it is?|एक चीज़ नई है। दिखाऊँ कि वह कहाँ है?
+{} things are new. Shall I show you where they are?|{} चीज़ें नई हैं। दिखाऊँ कि वे कहाँ हैं?
+Version {} is here|वर्शन {} आ गया है
+An update is here|अपडेट आ गया है

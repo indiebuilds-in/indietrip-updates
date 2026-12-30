@@ -179,7 +179,7 @@ export function fullReplay(t, more, from, done) {
 }
 
 // ------------------------------------------------------------------ videos that were made on this phone
-export const kindName = k => k === 'top' ? 'Top speed moment' : 'The whole trip'
+export const kindName = k => k === 'reel' ? 'All routes in 30 seconds' : k === 'top' ? 'Top speed moment' : 'The whole trip'
 export function videosPage(root) {
   const box = h('div'), top = h('div'); root.replaceChildren(top, box)
   const show = async () => {
@@ -187,7 +187,7 @@ export function videosPage(root) {
     top.replaceChildren(head('Trip videos', l.length ? `${count(l.length, 'video')} on this phone, ${Math.max(1, Math.round(l.reduce((a, f) => a + f.blob.size, 0) / 1e6))} MB` : '', () => open(null)))
     if (!l.length) return box.replaceChildren(h('div.panel.muted', {}, 'No videos yet. Open a trip and choose "Make a video" at the bottom. Finished videos are kept here.'))
     box.replaceChildren(...l.map(f => {
-      const t = data.trips.find(x => x.id === f.trip), name = t ? I.title(data, t) : f.name
+      const t = data.trips.find(x => x.id === f.trip), name = t ? I.title(data, t) : f.kind === 'reel' ? 'Reel: ' + f.name : f.name
       return h('div.panel.row', {}, h('button.clip', { type: 'button', 'aria-label': 'Play', onclick: () => watch(f, name) }, icon('play')), h('div.grow', {}, h('b', {}, name), h('div.sub', {}, kindName(f.kind)), h('div.sub', {}, U.day(t?.startedAt ?? f.at))),
         iconBtn('share', 'Share', () => send(f)), iconBtn('bin', 'Delete', () => confirmBox('Delete this video?', 'The trip stays. You can make the video again.', 'Delete', () => { films.drop(f.id).then(show) })))
     }))

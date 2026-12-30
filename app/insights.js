@@ -136,13 +136,18 @@ export function split(d, id, at, second = newId()) {
   return { ...d, trips: d.trips.flatMap(x => x.id === id ? [b, a] : [x]), sprints: d.sprints.map(x => x.tripId === id && x.at > a.endedAt ? { ...x, tripId: second } : x) }
 }
 export const refresh = d => ({ ...d, trips: d.trips.map(t => { if (t.points.length < 2) return t; const { durationS, ...s } = stats(t.points); return { ...t, ...s } }) })
-/** Applies the user's tag rules to a new trip. */
+/** What a rule gives: "work" or "personal", and the user's own tags. */
+export const kindOf = r => r.tag === 'work' || r.tag === 'personal' ? r.tag : null
+export const ownTags = r => [...new Set([r.tag, ...r.tags ?? []])].filter(t => t && t !== 'work' && t !== 'personal')
+/** Applies the user's rules to a new trip. Every rule looks at the trip as it was recorded, so their order doesn't matter much. */
 export function tagged(d, t) {
-  const n = new Date(t.startedAt), day = (n.getDay() + 6) % 7 + 1, hour = n.getHours()
+  const n = new Date(t.startedAt), day = (n.getDay() + 6) % 7 + 1, minute = n.getHours() * 60 + n.getMinutes(), first = t.points[0], last = t.points.at(-1)
+  const near = (id, p) => !!p && d.places.some(q => q.id === id && haversine(q.lat, q.lng, p.lat, p.lng) <= q.radiusM), way = (a, b) => (a == null || near(a, first)) && (b == null || near(b, last))
   return d.rules.reduce((x, r) => {
-    const pl = d.places.find(p => p.id === r.placeId), near = p => !!p && !!pl && haversine(pl.lat, pl.lng, p.lat, p.lng) <= pl.radiusM, a = r.fromHour ?? 0, b = r.toHour ?? 24
-    const hit = !r.off && (r.placeId == null || near(t.points[0]) || near(t.points.at(-1))) && (r.vehicleId == null || r.vehicleId === t.vehicleId) && (!r.days.length || r.days.includes(day)) && (a <= b ? hour >= a && hour < b : hour >= a || hour < b)
-    return !hit ? x : r.tag === 'work' || r.tag === 'personal' ? { ...x, tag: r.tag } : x.tags.includes(r.tag) ? x : { ...x, tags: [...x.tags, r.tag] }
+    const a = r.fromHour == null ? 0 : r.fromHour * 60 + (r.fromMin ?? 0), b = r.toHour == null ? 1440 : r.toHour * 60 + (r.toMin ?? 0)
+    const hit = !r.off && (r.placeId == null || near(r.placeId, first) || near(r.placeId, last)) && (way(r.fromPlaceId, r.toPlaceId) || r.bothWays && way(r.toPlaceId, r.fromPlaceId)) && (r.vehicleId == null || r.vehicleId === t.vehicleId) && (r.minKm == null || t.distanceM >= r.minKm * 1000) && (r.maxKm == null || t.distanceM <= r.maxKm * 1000) &&
+      (!r.days.length || r.days.includes(day)) && (a <= b ? minute >= a && minute < b : minute >= a || minute < b)
+    return !hit ? x : { ...x, tag: kindOf(r) ?? x.tag, tags: [...new Set([...x.tags, ...ownTags(r)])], ...(r.setVehicleId && d.vehicles.some(v => v.id === r.setVehicleId) && { vehicleId: r.setVehicleId }), ...(r.fav && { fav: true }), ...(r.noStats && { skipStats: true }) }
   }, t)
 }
 /** What may be shared: without the first and last 500 m when the user wants those kept private. */

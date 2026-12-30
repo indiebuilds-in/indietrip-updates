@@ -2,12 +2,12 @@
 // The Android app has the same in data/Notices.kt, ui/NoticesPage.kt, ui/WhatsNew.kt and ui/Goto.kt.
 import { U, activeVehicle } from './core.js'
 import * as I from './insights.js'
-import { account, btn, confirmBox, data, draw, go, h, head, icon, iconBtn, mapLink, open, seg, set, store, tab } from './app.js'
+import { account, btn, confirmBox, data, draw, go, h, head, icon, iconBtn, mapLink, open, rec, seg, set, sheet, store, tab } from './app.js'
 import { page, put } from './pages.js'
 import { fuelSheet, openDash } from './dash.js'
 import { routesMap } from './routes.js'
 
-export const VERSION = '1.29.0'
+export const VERSION = '1.30.0'
 
 // ------------------------------------------------------------------ going there
 /** Where a marked word or a notification can lead. "trip" is the newest one, "trip/ID" a certain one. */
@@ -36,11 +36,38 @@ export function readChanges(text, column, only, hindi) {
 }
 export const marked = s => s.split(/\[\[(.+?)>([\w/]+)\]\]/).reduce((l, x, i, all) => { if (i % 3 === 0) { if (x) l.push({ text: x }) } else if (i % 3 === 1) l.push({ text: x, to: all[i + 1] }); return l }, [])
 let file = null
+const read = async () => { if (file) return file; const r = await fetch('lang/changes.txt'); if (!r.ok) throw 0; return file = await r.text() }
+
+// ------------------------------------------------------------------ the tour after an update
+/** These open a window that would lie over the tour. */
+const INSTEAD = { 'garage/fuel': 'garage', 'stats/routes': 'stats', dash: 'speedo', trip: 'trips' }
+/** Everything since version `was`; the newest version alone when that isn't known. */
+export const since = (all, was) => { const n = all.findIndex(v => v.version === was); return all.slice(0, n < 0 ? 1 : n).flatMap(v => v.items).slice(0, 8).map(l => { const to = l.find(p => p.to)?.to; return { text: l.map(p => p.text).join(''), to: INSTEAD[to] ?? to } }) }
+const steps = was => read().then(t => since(readChanges(t, 1, 'w', document.documentElement.lang === 'hi'), was))
+export function tour(l) {
+  document.querySelector('.tour')?.remove(); if (!l?.length) return; let n = 0
+  const box = h('section.tour', { role: 'dialog', 'aria-label': "What's new" }), end = () => box.remove(), show = () => { const s = l[n], last = n === l.length - 1, p = h('p', {}, s.text); p.translate = false; box.replaceChildren(h('b', {}, `What's new · ${n + 1} of ${l.length}`), p, h('div.row', {}, last ? '' : btn('Skip', end), h('span.grow'), n > 0 ? btn('Back', () => { n--; show() }) : '', btn(last ? 'Done' : 'Next', () => { if (last) return end(); n++; show() }, 'main'))); if (s.to) goTo(s.to) }
+  document.body.append(box); show()
+}
+/** Offered while the vehicle stands: nobody should read this at the wheel. */
+const offerTour = was => steps(was).then(l => { if (!l.length || rec.status === 'recording') return; sheet(`indieTrip is now ${VERSION}`, h('p.muted', {}, l.length === 1 ? 'One thing is new. Shall I show you where it is?' : `${l.length} things are new. Shall I show you where they are?`), { ok: 'Show me', cancel: 'Skip', save: () => { setTimeout(() => tour(l)) } }) }).catch(() => {})
+
+// ------------------------------------------------------------------ a new version while the app is open
+let told = null, looked = 0
+/** Asks our own server which version is the newest, at most once in ten minutes. */
+export async function lookUpdate(now = Date.now()) {
+  if (now - looked < 600000 || !navigator.onLine || !account?.ready || rec.status === 'recording' || document.querySelector('dialog')) return; looked = now
+  try {
+    const r = await fetch('lang/changes.txt', { cache: 'no-store' }); if (!r.ok) return; const v = readChanges(await r.text(), 1, 'w', document.documentElement.lang === 'hi')[0]
+    const n = x => x.split('.').reduce((a, y) => a * 1000 + +y, 0); if (!v || !(n(v.version) > n(VERSION)) || told === v.version || document.querySelector('dialog')) return; told = v.version
+    sheet(`Version ${v.version} is here`, h('div.stack', {}, h('ul', {}, v.items.slice(0, 5).map(l => { const x = h('li', {}, l.map(p => p.text).join('')); x.translate = false; return x })), h('p.sub', {}, 'Your trips and settings are kept.')), { ok: 'Update now', cancel: 'Later', save: () => location.reload() })
+  } catch {}
+}
 export function changesPage(root) {
   const hindi = document.documentElement.lang === 'hi', box = h('div'), fill = () => box.replaceChildren(...readChanges(file, 1, 'w', hindi).map(v => h('section.panel.version', {}, h('div.row.between', {}, h('h2', {}, v.version), v.version === VERSION ? h('span.tagged', {}, 'Installed') : h('span.sub', {}, U.date(+new Date(v.date + 'T12:00')))),
     h('ul', {}, v.items.map(parts => h('li', {}, parts.map(p => p.to ? h('button.go', { type: 'button', onclick: () => goTo(p.to) }, p.text) : p.text)))))))
-  page(root, "What's new", 'Tap a marked word to open it', box)
-  if (file) fill(); else fetch('lang/changes.txt').then(r => { if (!r.ok) throw 0; return r.text() }).then(t => { file = t; fill() }, () => box.replaceChildren(h('p.sub', {}, 'No connection. Try again.')))
+  page(root, "What's new", 'Tap a marked word to open it', btn("Show me what's new", () => steps(null).then(tour), '', 'star'), box)
+  read().then(fill, () => box.replaceChildren(h('p.sub', {}, 'No connection. Try again.')))
 }
 
 // ------------------------------------------------------------------ notifications
@@ -97,5 +124,5 @@ export const clearPops = () => document.querySelector('#pops')?.remove()
 /** Once after an update. */
 export function saidUpdate(old) {
   const was = localStorage.version; localStorage.version = VERSION
-  if (was ? was !== VERSION : old) note('update', `indieTrip is now ${VERSION}`, "See what's new", { to: 'settings/changes' })
+  if (was ? was !== VERSION : old) { note('update', `indieTrip is now ${VERSION}`, "See what's new", { to: 'settings/changes', calm: true }); offerTour(was) }
 }

@@ -7,7 +7,7 @@ export const DEFAULTS = {
   autoStart: true, autoStartKmh: null, autoStop: true, autoStopMinutes: 3, backgroundDetect: false,
   keepScreenOn: true, mapStyle: 'standard', theme: 'system',
   placeNames: true, hideEnds: false, weekStart: 1, currencyAfter: false, currencyDecimals: 0, coordStyle: 'decimal', gaugeMaxKmh: null, gaugeColor: 'auto', showCompass: true, showCoords: false, showG: false,
-  speedDecimals: false, startTab: 'speedo', pip: true, pumpCheck: true, dueNotes: true, economy: 'perUnit', brand: true,
+  speedDecimals: false, startTab: 'speedo', pip: true, pumpCheck: true, pumpAfterS: 60, dueNotes: true, economy: 'perUnit', brand: true,
   stats: ['distance', 'time', 'avg', 'max', 'alt', 'alerts'], statsBig: false, weather: true, aqiScale: 'auto', dashTurn: true, dashStyle: 'map', dashNorth: false, language: 'auto',
 }
 /** Fields that came later get their usual value, so older data and backups keep working. */
@@ -145,7 +145,7 @@ export class Recorder {
         distanceM: st.distanceM, durationS: trimAfter != null ? st.durationS : this.activeMs / 1000, movingS: st.movingS, maxKmh: st.maxKmh, elevGainM: st.elevGainM, points: pts,
         violations: this.viol.filter(v => trimAfter == null || v.t <= trimAfter), auto: this.auto, imported: false, from: null, to: null, note: null, fav: false, tags: [], skipStats: false, engine: null }
       trip = tagged(this.store.data(), trip)
-      this.store.update(d => { d.trips.unshift(trip); const v = d.vehicles.find(x => x.id === trip.vehicleId); if (v) v.odometerKm += st.distanceM / 1000 })
+      this.store.update(d => { d.trips.unshift(trip); if (trip.vehicleId !== this.vehicleId) d.sprints = d.sprints.map(x => x.tripId === trip.id ? { ...x, vehicleId: trip.vehicleId } : x); const v = d.vehicles.find(x => x.id === trip.vehicleId); if (v) v.odometerKm += st.distanceM / 1000 })
     }
     const gap = this.gapS
     this.reset(); this.status = 'idle'

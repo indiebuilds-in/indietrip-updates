@@ -1,6 +1,13 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.33.0|1.30.0|2026-12-30
+- [[Automation rules>more/rules]] can do much more: from one place to another, the time to the minute, distance, several tags at once, and they can put the trip under the right vehicle by themselves. || [[ऑटोमेशन नियम>more/rules]] अब बहुत कुछ कर सकते हैं: एक जगह से दूसरी जगह, मिनट तक का समय, दूरी, एक साथ कई टैग, और ट्रिप को अपने-आप सही गाड़ी में डालना।
+- Forms stay above the keyboard, so the button to save is always in sight. || फ़ॉर्म अब कीबोर्ड के ऊपर रहते हैं, इसलिए सेव करने का बटन हमेशा दिखता है।
+- Save a petrol pump with its name and place when you stop there. Choose under [[Driving>settings/driving]] how long a stop has to be before indieTrip asks. || पेट्रोल पंप पर रुकने पर उसका नाम और जगह सेव करें। कितनी देर रुकने पर indieTrip पूछे, यह [[ड्राइविंग>settings/driving]] में चुनें।
+- [[Trips>trips]]: see all your routes on a map, month by month, and download one or more trips as a JSON file. || [[ट्रिप>trips]]: अपने सारे रास्ते महीने के हिसाब से मैप पर देखें, और एक या कई ट्रिप JSON फ़ाइल में डाउनलोड करें।
+- New: a 30-second reel of all your trips. One glowing dot, no cuts, and home and work left out. You find it later under [[Trip videos>stats/videos]]. || नया: आपकी सारी ट्रिप की 30 सेकंड की रील। एक चमकता बिंदु, कोई कट नहीं, घर और दफ़्तर छिपे हुए। बाद में यह [[ट्रिप वीडियो>stats/videos]] में मिलती है।
+- A message on the main screen when there is a new version, and a short tour like this one after each update. || नया वर्शन आने पर मुख्य स्क्रीन पर संदेश, और हर अपडेट के बाद ऐसा ही छोटा टूर।
 # 1.32.0|1.29.0|2026-12-31
 - A new layout for [[Drive>speedo]]: the button to start, pause and stop a trip is always in sight, and what you drove today and your last trip are there while you are parked. || [[ड्राइव>speedo]] का नया रूप: ट्रिप शुरू करने, रोकने और बंद करने का बटन हमेशा दिखता है, और गाड़ी खड़ी होने पर आज की दूरी और पिछली ट्रिप दिखती है।
 - [[Trips>trips]] begins with your last 7 days, and each day is one tidy list. || [[ट्रिप>trips]] में सबसे ऊपर पिछले 7 दिन, और हर दिन की एक साफ़ सूची।

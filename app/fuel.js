@@ -72,25 +72,28 @@ export const ask = {
   },
 }
 /** `data()` is read, `vehicle()` is the one moving, `save(v)` keeps the areas and the last stop, `found(at)` is told of a stop at a pump. */
+const clampS = s => Math.max(20, Math.min(1200, s ?? 60))
 export class Pumps {
-  constructor({ data, vehicle, load, save = () => {}, found, look = ask, now = () => Date.now() }) { Object.assign(this, { data, vehicle, save, found, look, now, areas: load?.areas ?? [], last: load?.last ?? null, drove: 0, tries: 0, nextTry: 0, still: null, busy: false }) }
+  constructor({ data, vehicle, load, save = () => {}, found, unknown = () => {}, look = ask, now = () => Date.now() }) { Object.assign(this, { data, vehicle, save, found, unknown, look, now, areas: load?.areas ?? [], last: load?.last ?? null, drove: 0, tries: 0, nextTry: 0, still: null, busy: false }) }
   async fix(lat, lng, kmh, t) {
     if (kmh >= 15) this.drove = t
-    if (kmh > 5) { this.still = null; this.tries = 0; this.nextTry = 0; return }
+    if (kmh > 5) { if (this.here) this.unknown(this.here = null); this.still = null; this.tries = 0; this.nextTry = 0; return }
     if (kmh < 3) this.still ??= t
-    const since = this.still, d = this.data(); if (since == null || t - since < 60000 || t < this.nextTry || since - this.drove > 600000 || this.tries >= 3 || this.busy || !d.settings.pumpCheck) return
+    const since = this.still, d = this.data(); if (since == null || t - since < clampS(d.settings.pumpAfterS) * 1000 || t < this.nextTry || since - this.drove > 600000 || this.tries >= 3 || this.busy || !d.settings.pumpCheck) return
     const v = this.vehicle(); if (!v || v.type === 'bicycle') return
     const l = this.last; if (l && haversine(l.lat, l.lng, lat, lng) < 300 && since - l.at < 7200000) return
     if (d.fuel.some(f => f.vehicleId === v.id && Math.abs(since - f.date) < 1200000)) return
     this.tries++; this.nextTry = t + 20000; this.busy = true
     try {
       const p = await this.find(lat, lng); this.tries = 3
-      if (p) { this.last = { name: p.name, lat, lng, at: since, vehicleId: v.id, cng: p.cng }; this.keep(); this.found(this.last) }
-    } catch { /* no connection: twice more while it stands here */ } finally { this.busy = false }
+      if (p) { this.last = { name: p.name, lat, lng, at: since, vehicleId: v.id, cng: p.cng }; this.keep(); if (this.here) this.unknown(this.here = null); this.found(this.last) } else this.unknown(this.here = { name: '', lat, lng, at: since, vehicleId: v.id, cng: false })
+    } catch { this.unknown(this.here = { name: '', lat, lng, at: since, vehicleId: v.id, cng: false }) /* no connection: twice more while it stands here */ } finally { this.busy = false }
   }
+  /** The user says that this is a pump. */
+  yes() { const at = this.here; if (!at) return; this.here = null; this.unknown(null); this.last = at; this.keep(); this.found(at) }
   keep() { this.save({ areas: this.areas, last: this.last }) }
   async find(lat, lng) {
-    const own = this.data().places.filter(p => OWN.test(p.name)).map(p => [haversine(p.lat, p.lng, lat, lng), p]).filter(([m, p]) => m <= Math.min(100, p.radiusM)).sort((a, b) => a[0] - b[0])[0]?.[1]
+    const own = this.data().places.filter(p => p.pump || OWN.test(p.name)).map(p => [haversine(p.lat, p.lng, lat, lng), p]).filter(([m, p]) => m <= Math.min(100, p.radiusM)).sort((a, b) => a[0] - b[0])[0]?.[1]
     if (own) return { name: own.name, cng: isKg(own.name) }
     const now = this.now(), good = a => now - a.at >= 0 && now - a.at < KEEP, near = p => metres(p, lat, lng) <= reach(p)
     let area = this.areas.find(a => good(a) && haversine(a.lat, a.lng, lat, lng) < RADIUS - 300)

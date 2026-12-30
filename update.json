@@ -1,7 +1,7 @@
 {
-  "versionCode": 44,
-  "versionName": "1.32.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.32.0-direct.apk",
-  "sha256": "0f378f077316edf02e11330fefc8b85c7087a9115452acb57450d61279af15ca",
-  "notes": "New layouts for Drive, Trips and Insights: the trip button is always in sight, your last 7 days are on top of Trips, and your distance comes first in Insights."
+  "versionCode": 45,
+  "versionName": "1.33.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.33.0-direct.apk",
+  "sha256": "c9d62469396585c833549a2540f70ccb6155e4067f6b978eef0962159737239e",
+  "notes": "Automation rules with places, times and vehicles, petrol pumps you can save, trips on a map by month, JSON downloads and a 30-second reel of all your trips. Forms now stay above the keyboard."
 }
