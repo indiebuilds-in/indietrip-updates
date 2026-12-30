@@ -1,7 +1,7 @@
 {
-  "versionCode": 38,
-  "versionName": "1.27.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.27.0-direct.apk",
-  "sha256": "fa441510b04d4f40d2268f9f447e31d1d2f96a3d31feaaf5d3ca6f83d950bbe2",
-  "notes": "Smoother movement: the marker slides between tabs, pages come in gently, and a new theme opens as a circle from your finger. Choice buttons are taller and easier to hit."
+  "versionCode": 39,
+  "versionName": "1.28.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.28.0-direct.apk",
+  "sha256": "edf828df6df6bb13f979e6f72a83336dac0b5d1aeab7368d4767edea73d2868a",
+  "notes": "Fixed: the dashboard with the map froze or closed after some minutes. Without GPS the route stays on the map. A weak GPS signal no longer counts as lost."
 }

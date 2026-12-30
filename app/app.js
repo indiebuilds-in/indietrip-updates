@@ -153,16 +153,23 @@ function atPump(at) {
   const d = sheet('Filling up?', h('p.muted', {}, text + '. Fill in the fuel details to keep your log complete.'), { ok: 'Fill in details', cancel: 'Not now', save: () => { fillAt = at; shelf = 'fuel'; if (data.vehicles.some(v => v.id === at.vehicleId)) set({ activeVehicleId: at.vehicleId }); go('garage') } })
   d.classList.add('pump'); turnOff(d, () => navigator.serviceWorker?.ready.then(note))
 }
+const LOST = 10000; let fixedAt = 0
+/** Every second: a GPS that went silent doesn't show its last speed any more, and after a while it is asked anew, because some browsers forget. */
+function listen() {
+  const now = Date.now(); if (watchId == null || gps === 'denied') return
+  if (gps === 'ok' && now - (rec.live.good ?? 0) > LOST) { gps = 'wait'; rec.live.kmh = 0; if (tab === 'speedo') draw() }
+  if (document.visibilityState === 'visible' && now - fixedAt > 60000) { fixedAt = now; startGps() }
+}
 export function startGps() {
   if (!navigator.geolocation) { gps = 'none'; return draw() }
   if (watchId != null) navigator.geolocation.clearWatch(watchId)
-  if (gps !== 'ok') gps = 'wait'
+  if (gps !== 'ok') gps = 'wait'; fixedAt = Date.now()
   watchId = navigator.geolocation.watchPosition(p => {
     const c = p.coords, now = Date.now(), t = Math.abs(p.timestamp - now) < 60000 ? p.timestamp : now, was = gps
-    gps = 'ok'; localStorage.gps = '1'
-    rec.fix(c.latitude, c.longitude, c.speed, c.altitude, c.accuracy, t); live.fix(c.latitude, c.longitude, rec.live.kmh, c.accuracy); guide.fix(c.latitude, c.longitude, c.accuracy); if ((c.accuracy ?? 0) <= 40) pumps.fix(c.latitude, c.longitude, rec.live.kmh, t)
+    fixedAt = now; localStorage.gps = '1'
+    rec.fix(c.latitude, c.longitude, c.speed, c.altitude, c.accuracy, t); gps = now - (rec.live.good ?? 0) < LOST ? 'ok' : 'wait'; if (gps !== 'ok') rec.live.kmh = 0; live.fix(c.latitude, c.longitude, rec.live.kmh, c.accuracy); guide.fix(c.latitude, c.longitude, c.accuracy); if ((c.accuracy ?? 0) <= 40) pumps.fix(c.latitude, c.longitude, rec.live.kmh, t)
     if (!live.active) rest.reset(); else if ((c.accuracy ?? 0) <= 100 && rest.fix(c.latitude, c.longitude, now)) live.circles.filter(x => live.sharing(x)).forEach(x => alerts.tell(x, 'rest', live.here))
-    if (was !== 'ok' && tab === 'speedo') draw()
+    if (was !== gps && tab === 'speedo') draw()
     if (tab === 'live') liveScreen.places?.()
   }, e => { const was = gps; if (e.code === 1) { gps = 'denied'; localStorage.removeItem('gps') } else gps = 'wait'; if (was !== gps) { if (tab === 'speedo') draw(); if (tab === 'live') liveScreen.list?.() } },
   { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 })
@@ -238,7 +245,7 @@ async function setTalk(c, on) {
 const saveDraft = () => { const d = rec.draft(); DB.write(d ? { draft: d } : {}, d ? [] : ['draft']).catch(failed) }
 let ticks = 0
 setInterval(() => {
-  if (gps === 'ok' && Date.now() - rec.live.at > 10000) { gps = 'wait'; rec.live.kmh = 0 }
+  listen()
   if (rec.status === 'recording' && ++ticks % 5 === 0) saveDraft()
   live?.expire(); if (tab === 'speedo') paint()
 }, 1000)

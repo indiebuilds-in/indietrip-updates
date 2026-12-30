@@ -1,6 +1,7 @@
 // Where a ride goes: searching for places, the way there, the next turn, and the plan a group shares.
 // The Android app does the same in live/Guide.kt; web/way-cases.json is checked by both.
 import { haversine, U } from './core.js'
+import { bearing } from './insights.js'
 export const SEARCH = 'https://nominatim.openstreetmap.org', WAYS = 'https://routing.openstreetmap.de', SPARE = 'https://router.project-osrm.org'
 /** The one record in a group's place for plans. Its name has the length the database asks for. */
 export const PLAN = 'plan000000000000'
@@ -52,6 +53,17 @@ export function locate(way, lat, lng, last = null) {
 export function ahead(way, along) { const turn = way.turns.find(t => t.at > along + 8) ?? way.turns.at(-1), left = Math.max(0, way.length - along); return { turn, dist: Math.max(0, (turn?.at ?? way.length) - along), left, secs: way.length ? way.secs * left / way.length : 0 } }
 /** The rest of the way as a line, for the map. */
 export function rest(way, along, max = 1500) { const i = way.cum.findIndex(c => c > along), l = i < 0 ? [] : way.pts.slice(i), step = Math.max(1, Math.ceil(l.length / max)); return l.filter((_, k) => k % step === 0 || k === l.length - 1) }
+/** The place that far along, and the direction the way has there. */
+export function placeOn(way, along) {
+  let i = way.cum.findIndex(c => c > along); if (i < 1) i = along <= 0 ? 1 : way.pts.length - 1
+  const a = way.pts[i - 1], b = way.pts[i], l = way.cum[i] - way.cum[i - 1], t = l > 0 ? Math.max(0, Math.min(1, (along - way.cum[i - 1]) / l)) : 0
+  return { lat: a[0] + (b[0] - a[0]) * t, lng: a[1] + (b[1] - a[1]) * t, dir: bearing(a[0], a[1], b[0], b[1]) }
+}
+/** Goes on along the way while the GPS is silent, as in a tunnel, for two minutes with the last speed. Only for the picture; nothing is recorded with it. The Android app has the same in Guide.kt. */
+export function coast(at, fixAt, kmh, now) {
+  if (!at?.way || !fixAt || now - fixAt < 4000 || at.off > 70 || kmh < 5) return null
+  return Math.min(at.way.length, at.along + kmh / 3.6 * Math.min(now - fixAt, 120000) / 1000)
+}
 const SAY = { left: 'Turn left', right: 'Turn right', 'slight-left': 'Keep left', 'slight-right': 'Keep right', 'sharp-left': 'Turn sharp left', 'sharp-right': 'Turn sharp right', uturn: 'Make a U-turn', arrive: 'Arrive at the destination' }
 export const sayTurn = t => t.kind === 'round' ? t.exit ? `Roundabout: take exit ${t.exit}` : 'Enter the roundabout' : SAY[t.kind] ?? 'Go on'
 /** A distance to a turn, rounded so it doesn't flicker. */

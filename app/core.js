@@ -157,7 +157,7 @@ export class Recorder {
     this.live.at = this.now(); this.live.acc = acc
     if (acc != null && acc > 40) return this.on('fix')
     if (this.last && t <= this.last.t) return
-    const prev = this.last
+    const prev = this.last; this.live.good = this.now()
     let kmh = mps != null && mps >= 0 ? mps * 3.6 : prev ? haversine(prev.lat, prev.lng, lat, lng) / ((t - prev.t) / 1000) * 3.6 : 0
     if (kmh < 1.5 || kmh > 400) kmh = 0
     const p = { t: Math.round(t), lat, lng, kmh, alt: alt ?? null }

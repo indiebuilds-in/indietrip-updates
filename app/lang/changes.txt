@@ -1,6 +1,13 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.28.0|1.25.0|2026-12-30
+a Fixed: the dashboard with the map used more and more memory, until the app froze or closed after some minutes. || ठीक किया: मैप वाला डैशबोर्ड ज़्यादा से ज़्यादा मेमोरी लेता जाता था, जब तक कि कुछ मिनट बाद ऐप अटक या बंद न हो जाए।
+w The dashboard with the map uses less memory on long drives. || मैप वाला डैशबोर्ड लंबे सफ़र में कम मेमोरी लेता है।
+- Without GPS the route, the next turn and the way you drove stay on the map. In a tunnel the arrow goes on along the route for up to two minutes. || GPS न होने पर भी रास्ता, अगला मोड़ और तय किया रास्ता मैप पर बने रहते हैं। सुरंग में तीर दो मिनट तक रास्ते पर आगे बढ़ता है।
+a A weak GPS signal no longer counts as lost, and while there is none, the phone's network helps to find you. || कमज़ोर GPS सिग्नल अब खोया हुआ नहीं माना जाता, और सिग्नल न होने पर फ़ोन का नेटवर्क आपकी जगह ढूँढने में मदद करता है।
+a A trip no longer ends after a few minutes without GPS while you were driving. || चलते समय कुछ मिनट GPS न मिलने पर ट्रिप अब ख़त्म नहीं होती।
+a If Android ever closes the app because it hangs, the app can now send a report about it. || अगर Android कभी अटकने के कारण ऐप बंद करे, तो ऐप अब उसकी रिपोर्ट भेज सकता है।
 # 1.27.0|1.24.0|2026-12-29
 - Smoother movement: the marker slides between tabs and choices, pages come in gently, and lists close up when you delete a trip. || ज़्यादा सहज हलचल: टैब और विकल्पों के बीच निशान सरकता है, पेज धीरे से आते हैं, और ट्रिप हटाने पर सूची सिमट जाती है।
 - Changing the theme in [[Display>settings/display]] opens the new colours as a circle from your finger. || [[डिस्प्ले>settings/display]] में थीम बदलने पर नए रंग आपकी उँगली से एक घेरे में खुलते हैं।

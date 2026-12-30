@@ -20,7 +20,9 @@ export function tintAll(d, p) {
 export const tintedTiles = p => {
   const Tiles = L.GridLayer.extend({ createTile(at, done) {
     const c = document.createElement('canvas'), i = new Image(); c.width = c.height = 512; i.crossOrigin = 'anonymous'
-    i.onload = () => { const x = c.getContext('2d', { willReadFrequently: true }); try { x.drawImage(i, 0, 0, 512, 512); const q = x.getImageData(0, 0, 512, 512); tintAll(q.data, p); x.putImageData(q, 0, 0); done(null, c) } catch (e) { x.clearRect(0, 0, 512, 512); done(e, c) } }
+    i.onload = () => { if (!c.width) return; const x = c.getContext('2d', { willReadFrequently: true }); try { x.drawImage(i, 0, 0, 512, 512); const q = x.getImageData(0, 0, 512, 512); tintAll(q.data, p); x.putImageData(q, 0, 0); done(null, c) } catch (e) { x.clearRect(0, 0, 512, 512); done(e, c) } }
     i.onerror = () => done(new Error('tile'), c); i.src = `https://tile.openstreetmap.org/${at.z}/${at.x}/${at.y}.png`; return c
-  } }); return new Tiles({ maxZoom: 19, minZoom: 2, noWrap: true, keepBuffer: 1, updateWhenIdle: false })
+  } })
+  // iPhones give pages little memory for canvases and take their time to free it, so a tile that is gone is emptied at once
+  return new Tiles({ maxZoom: 19, minZoom: 2, noWrap: true, keepBuffer: 1, updateWhenIdle: false }).on('tileunload', e => { const c = e.tile; setTimeout(() => { c.width = c.height = 0 }) })
 }

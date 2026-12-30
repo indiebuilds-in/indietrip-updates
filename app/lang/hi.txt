@@ -1650,3 +1650,6 @@ No email app found. The report is copied. Send it to {}|कोई ईमेल �
 A message from someone you blocked was hidden|आपके ब्लॉक किए व्यक्ति का संदेश छिपाया गया
 How do I block or report someone?|मैं किसी को ब्लॉक या रिपोर्ट कैसे करूँ?
 Open the Live tab and tap the three dots next to their name. After blocking you no longer see or hear them. In a group they still see you while you share your location there, so leave the group to stop that. A report is an email to the makers of indieTrip.|लाइव टैब खोलें और उनके नाम के पास तीन बिंदुओं पर टैप करें। ब्लॉक करने के बाद वे आपको दिखाई या सुनाई नहीं देते। ग्रुप में लोकेशन शेयर करते समय वे आपको फिर भी देखते हैं, इसलिए उसे रोकने के लिए ग्रुप छोड़ें। रिपोर्ट indieTrip बनाने वालों को भेजा गया एक ईमेल है।
+No GPS. This is about where you are.|GPS नहीं है। आप लगभग यहाँ हैं।
+No GPS. This is your last place.|GPS नहीं है। यह आपकी आख़िरी जगह है।
+Location is off on this phone. Tap to turn it on.|इस फ़ोन में लोकेशन बंद है। चालू करने के लिए टैप करें।

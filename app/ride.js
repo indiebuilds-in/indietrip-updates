@@ -17,9 +17,10 @@ export function turnIcon(t) {
   return s
 }
 /** What the dashboard and the Live page say about the way: {turn, far, say, road, left}, or null. */
-export function nextTurn(now = Date.now()) {
+/** `a`: where on the way we are, if it isn't where the GPS says. */
+export function nextTurn(now = Date.now(), a = guide?.at) {
   const p = guide?.plan, s = data.settings; if (!p) return null; if (guide.arrived === p.at) return { turn: { kind: 'arrive' }, far: '', say: 'You have arrived', road: p.to.n, left: '' }
-  const a = guide.at; if (!a) return { wait: guide.problem ?? (guide.here ? 'Finding the way…' : 'Waiting for GPS…'), road: p.to.n }
+  if (!a) return { wait: guide.problem ?? (guide.here ? 'Finding the way…' : 'Waiting for GPS…'), road: p.to.n }
   return { turn: a.turn, far: near(a.dist, s), say: sayTurn(a.turn), road: a.turn.kind === 'arrive' ? p.to.n : a.turn.name, left: `${near(a.left, s)} · ${lasts(a.secs)}`, eta: U.time(now + a.secs * 1000), off: a.off > 70 }
 }
 
