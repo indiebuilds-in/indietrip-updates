@@ -45,6 +45,7 @@ function put(d, kind, i, o) {
   if (kind === 'names') { if (LISTS.includes(i)) d[i] = o ? o.l.filter(x => typeof x === 'string') : i === 'tags' ? [] : null; return }
   const l = KINDS[kind]; if (!l) return
   if (l === 'trips' && o) o = { ...o, photos: d.trips.find(x => x.id === i)?.photos ?? [] }
+  if (l === 'expenses' && o) { const mine = d.expenses.find(x => x.id === i)?.photos; o = { ...o }; delete o.photos; if (mine?.length) o.photos = mine }      // invoices stay on their phone too
   if (!o) { if (l === 'vehicles' && d.vehicles.length < 2) return; d[l] = d[l].filter(x => x.id !== i) }
   else d[l] = d[l].some(x => x.id === i) ? d[l].map(x => x.id === i ? o : x) : [...d[l], o]
   if (l === 'trips') d.trips.sort((a, b) => b.startedAt - a.startedAt)

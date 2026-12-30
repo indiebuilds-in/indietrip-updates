@@ -51,7 +51,7 @@ export function friendsPage(root) {
   page(root, "Friends' totals", 'How far everyone drove', live.circles.length ? [seg([['week0', 'This week'], ['week1', 'Last week'], ['month0', 'This month'], ['month1', 'Last month']], span, v => { span = v; again() }, 'Period'),
     live.circles.map(c => { const on = totals.shares(c.code); return panel(toggle(c.name, on ? 'You share your totals' : 'Turn on to share yours and see theirs', on, v => { delete got[c.code]; totals.set(c.code, v); again() }), on && board(c)) }),
     panel(quiet('Shared: your name, distance, time and number of trips for these four periods. Never your speed, places or single trips. Weeks run from Monday. It is encrypted, and only your group can read it.'))]
-    : panel(quiet("Compare how far you and your friends drove this week or month. You need a group first: start a group trip or add a friend on the Live tab."), btn('Open Live', () => go('live'), 'main', 'live')))
+    : panel(quiet("Compare how far you and your friends drove this week or month. You need a group first: start a group trip or add a friend in Live."), btn('Open Live', () => go('live'), 'main', 'live')))
 }
 
 // ------------------------------------------------------------------ videos

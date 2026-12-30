@@ -199,11 +199,11 @@ function watch(f, name) { const url = URL.createObjectURL(f.blob), d = sheet(nam
 // ------------------------------------------------------------------ settings and sharing
 export function numberSettings(up) {
   const s = data.settings, flip = k => up({ stats: s.stats.includes(k) ? s.stats.filter(x => x !== k) : [...s.stats, k] })
-  return [h('div', {}, h('span.label', {}, 'Numbers on the Speedo tab'), h('div.wrap', {}, statNames.map(([k, n]) => { const i = s.stats.indexOf(k); return h('button.chip' + (i < 0 ? '' : '.on'), { type: 'button', 'aria-pressed': String(i >= 0), onclick: () => flip(k) }, i >= 0 && h('span', {}, `${i + 1} `), h('span', {}, n)) })), h('p.sub', {}, 'They appear in the order you tap them. For Fuel left, set the fuel level in the Garage once.')),
-    toggle('Weather and air quality', 'On the Speedo tab and the dashboard, with a warning for rain, fog, wind, ice, heat and poor air. Asks Open-Meteo.com for a rounded place near you while indieTrip is open', s.weather, x => up({ weather: x })),
+  return [h('div', {}, h('span.label', {}, 'Numbers on the Drive tab'), h('div.wrap', {}, statNames.map(([k, n]) => { const i = s.stats.indexOf(k); return h('button.chip' + (i < 0 ? '' : '.on'), { type: 'button', 'aria-pressed': String(i >= 0), onclick: () => flip(k) }, i >= 0 && h('span', {}, `${i + 1} `), h('span', {}, n)) })), h('p.sub', {}, 'They appear in the order you tap them. For Fuel left, set the fuel level in the Garage once.')),
+    toggle('Weather and air quality', 'On the Drive tab and the dashboard, with a warning for rain, fog, wind, ice, heat and poor air. Asks Open-Meteo.com for a rounded place near you while indieTrip is open', s.weather, x => up({ weather: x })),
     s.weather && h('div', {}, h('span.label', {}, 'Air quality index'), seg([['in', 'India'], ['us', 'USA']], scaleOf(s), x => up({ aqiScale: x }), 'Air quality index')),
     h('div', {}, h('span.label', {}, 'Size of the numbers'), seg([[false, 'Normal'], [true, 'Large']], s.statsBig, x => up({ statsBig: x }), 'Size of the numbers')),
-    toggle('Dashboard when turned', 'Turn the phone sideways on the Speedo tab for a full-screen dashboard. The button at the top opens it too', s.dashTurn, x => up({ dashTurn: x })),
+    toggle('Dashboard when turned', 'Turn the phone sideways on the Drive tab for a full-screen dashboard. The button at the top opens it too', s.dashTurn, x => up({ dashTurn: x })),
     h('div', {}, h('span.label', {}, 'Landscape dashboard'), seg(DASHES, s.dashStyle, x => up({ dashStyle: x }), 'Landscape dashboard'), h('p.sub', {}, 'Car screen: its own look, always dark. My speedometer: the style and colours you chose above. Both have the map, the next turn and the graph.')), toggle('North at the top of the map', 'Off: the map turns, so the way you drive is always up. The compass on the dashboard switches it too', s.dashNorth, x => up({ dashNorth: x }))]
 }
 export async function shareApp() {

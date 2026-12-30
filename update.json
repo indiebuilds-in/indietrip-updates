@@ -1,7 +1,7 @@
 {
-  "versionCode": 41,
-  "versionName": "1.29.1",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.29.1-direct.apk",
-  "sha256": "0adadc8a4b1b74828a303e054ec2246acd5500647b6b8d266fa23532207a7856",
-  "notes": "Trips are safer: if the phone switches off, the app is closed or the storage is full while a trip is being saved, the trip is kept and saved again."
+  "versionCode": 42,
+  "versionName": "1.30.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.30.0-direct.apk",
+  "sha256": "0a7b17e88586bb837a0ae382ac6d7da815eba5e1dd7e981df39168845cf9631e",
+  "notes": "A new look with five tabs: Drive, Trips, Garage, Insights and More. New Garage with fuel, expense and service pages, invoice pictures, and rules you can switch off. Deleting asks first."
 }

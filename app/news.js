@@ -7,11 +7,11 @@ import { page, put } from './pages.js'
 import { fuelSheet, openDash } from './dash.js'
 import { routesMap } from './routes.js'
 
-export const VERSION = '1.26.0'
+export const VERSION = '1.27.0'
 
 // ------------------------------------------------------------------ going there
 /** Where a marked word or a notification can lead. "trip" is the newest one, "trip/ID" a certain one. */
-export const PLACES = ['speedo', 'dash', 'trips', 'trip', 'live', 'garage', 'garage/fuel', 'garage/vehicle', 'garage/costs', 'stats', 'stats/routes', 'stats/cities', 'stats/badges', 'stats/records', 'stats/trends', 'stats/segments', 'stats/videos', 'stats/friends', 'alerts', 'settings',
+export const PLACES = ['speedo', 'dash', 'trips', 'trip', 'live', 'garage', 'garage/fuel', 'garage/vehicle', 'garage/costs', 'stats', 'stats/routes', 'stats/cities', 'stats/badges', 'stats/records', 'stats/trends', 'stats/segments', 'stats/videos', 'stats/friends', 'more', 'more/rules', 'alerts', 'settings', 'garage/fuellog', 'garage/expenses', 'garage/service',
   ...['changes', 'driving', 'alerts', 'speedo', 'display', 'units', 'places', 'tags', 'privacy', 'notify', 'sync', 'data', 'deleted', 'help'].map(p => 'settings/' + p)]
 export function goTo(where) {
   const [to, sub] = where.split('/')
@@ -73,7 +73,7 @@ export function alertsPage(root, permission) {
     rows.push(h('div.notice' + (n.at > showNew ? '.new' : '') + (n.k === 'sos' ? '.urgent' : ''), {}, h(to ? 'button.row.grow' : 'div.row.grow', { ...(to && { type: 'button', onclick: () => goTo(to) }) }, h('span.pic', {}, icon(ICON[n.k] ?? 'ring')), h('span.grow', {}, h('div.what', {}, n.title), n.text && h('div.sub', {}, n.text)), h('span.sub.when', {}, U.time(n.at))),
       n.lat != null && h('a.icon', { href: mapLink(n, true), target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Directions' }, icon('way'))))
   }
-  put(root, head('Notifications', fresh ? `${fresh} new` : 'Everything from your rides'), permission, seg([['all', 'All'], ['ride', 'My rides'], ['group', 'Group']], which, x => { which = x; draw() }, 'Notifications'), rows.length ? rows : h('div.panel.muted', {}, 'Nothing here yet. Trips, petrol stops, speed alerts and messages from your groups are listed here.'),
+  put(root, head('Notifications', fresh ? `${fresh} new` : 'Everything from your rides', () => go('more')), permission, seg([['all', 'All'], ['ride', 'My rides'], ['group', 'Group']], which, x => { which = x; draw() }, 'Notifications'), rows.length ? rows : h('div.panel.muted', {}, 'Nothing here yet. Trips, petrol stops, speed alerts and messages from your groups are listed here.'),
     l.length > 0 && btn('Clear all', () => confirmBox('Clear all notifications?', 'The list on this phone is emptied. Your trips stay.', 'Clear all', () => { clearNotices() }), 'plain'), h('p.sub.gap', {}, `The newest ${MOST} are kept, only on this phone.`))
 }
 // ------------------------------------------------------------------ popups

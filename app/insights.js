@@ -141,7 +141,7 @@ export function tagged(d, t) {
   const n = new Date(t.startedAt), day = (n.getDay() + 6) % 7 + 1, hour = n.getHours()
   return d.rules.reduce((x, r) => {
     const pl = d.places.find(p => p.id === r.placeId), near = p => !!p && !!pl && haversine(pl.lat, pl.lng, p.lat, p.lng) <= pl.radiusM, a = r.fromHour ?? 0, b = r.toHour ?? 24
-    const hit = (r.placeId == null || near(t.points[0]) || near(t.points.at(-1))) && (r.vehicleId == null || r.vehicleId === t.vehicleId) && (!r.days.length || r.days.includes(day)) && (a <= b ? hour >= a && hour < b : hour >= a || hour < b)
+    const hit = !r.off && (r.placeId == null || near(t.points[0]) || near(t.points.at(-1))) && (r.vehicleId == null || r.vehicleId === t.vehicleId) && (!r.days.length || r.days.includes(day)) && (a <= b ? hour >= a && hour < b : hour >= a || hour < b)
     return !hit ? x : r.tag === 'work' || r.tag === 'personal' ? { ...x, tag: r.tag } : x.tags.includes(r.tag) ? x : { ...x, tags: [...x.tags, r.tag] }
   }, t)
 }

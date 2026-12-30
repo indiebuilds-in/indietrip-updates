@@ -1043,7 +1043,6 @@ Trip menu|ट्रिप मेनू
 Trip name|ट्रिप का नाम
 Trip not saved|ट्रिप सेव नहीं हुई
 Trip paused|ट्रिप रुकी है
-Trip photos stay on this phone and are not in the backup file.|ट्रिप की फ़ोटो इसी फ़ोन पर रहती हैं और बैकअप फ़ाइल में नहीं जातीं।
 Trip recording|ट्रिप रिकॉर्डिंग
 Trip report|ट्रिप रिपोर्ट
 Trip report (PDF)|ट्रिप रिपोर्ट (PDF)
@@ -1712,3 +1711,131 @@ Air quality index|हवा की गुणवत्ता का सूचक�
 India|भारत
 USA|अमेरिका
 Clear sky|साफ़ आसमान
+Compare how far you and your friends drove this week or month. You need a group first: start a group trip or add a friend in Live.|देखें कि इस हफ़्ते या महीने आप और आपके दोस्त कितना चले। पहले एक ग्रुप चाहिए: लाइव पर ग्रुप ट्रिप शुरू करें या दोस्त जोड़ें।
+Compare how far you and your friends drove this week or month. You need a group first: tap Live on the Drive tab, then start a group trip or add a friend.|देखें कि इस हफ़्ते या महीने आप और आपके दोस्त कितना चले। पहले एक ग्रुप चाहिए: ड्राइव टैब पर लाइव पर टैप करें, फिर ग्रुप ट्रिप शुरू करें या दोस्त जोड़ें।
+Live location is only shared with groups you choose, for as long as you choose, and is encrypted on the way. Set it in Live.|लाइव लोकेशन केवल आपके चुने ग्रुप को, आपके चुने समय तक मिलती है और रास्ते में एन्क्रिप्टेड रहती है। इसे लाइव पर सेट करें।
+Location is blocked, so others can't see you. Allow it on the Drive tab.|लोकेशन ब्लॉक है, इसलिए दूसरे आपको नहीं देख सकते। ड्राइव टैब पर अनुमति दें।
+No trips here yet. Start one on the Drive tab, or import a GPX file.|यहाँ अभी कोई ट्रिप नहीं। ड्राइव टैब पर शुरू करें या GPX फ़ाइल इम्पोर्ट करें।
+No trips yet. Start one from the Drive tab, or import a GPX file.|अभी कोई ट्रिप नहीं। ड्राइव टैब से शुरू करें या GPX फ़ाइल इम्पोर्ट करें।
+Numbers on the Drive tab|ड्राइव टैब पर आँकड़े
+On the Drive tab and the landscape dashboard, in the order you tap them.|ड्राइव टैब और लैंडस्केप डैशबोर्ड पर, जिस क्रम में आप टैप करें।
+Open Live on the Drive tab and tap "I need help". Everyone in your groups gets an alert with your location. 112 is one tap away there too.|ड्राइव टैब पर लाइव खोलें और "मुझे मदद चाहिए" पर टैप करें। आपके ग्रुप में सबको आपकी लोकेशन के साथ अलर्ट मिलेगा। 112 भी वहीं एक टैप पर है।
+Open Live and tap "I need help". Everyone in your groups gets an alert with your location. 112 is one tap away there too.|लाइव खोलें और "मुझे मदद चाहिए" पर टैप करें। आपके ग्रुप में सबको आपकी लोकेशन के साथ अलर्ट मिलेगा। 112 भी वहीं एक टैप पर है।
+Tap them on the Drive tab to copy|कॉपी करने के लिए ड्राइव टैब पर इन पर टैप करें
+Turn the phone sideways on the Drive tab for a full-screen dashboard. The button at the top opens it too|पूरी स्क्रीन के डैशबोर्ड के लिए ड्राइव टैब पर फ़ोन को आड़ा करें। ऊपर वाला बटन भी इसे खोलता है
+Turn the phone sideways on the Drive tab, or tap the phone symbol at the top. If nothing turns, switch off the portrait lock in the Control Centre, or use the button. There are three looks: Car screen, My speedometer (the style you chose) and Two dials. Choose one under Settings, Speedometer, or tap the button in the top left corner.|ड्राइव टैब पर फ़ोन को आड़ा करें या ऊपर फ़ोन के निशान पर टैप करें। न घूमे तो कंट्रोल सेंटर में पोर्ट्रेट लॉक बंद करें या बटन इस्तेमाल करें। तीन रूप हैं: कार स्क्रीन, मेरा स्पीडोमीटर (आपकी चुनी शैली) और दो डायल। सेटिंग, स्पीडोमीटर में चुनें, या ऊपर बाएँ कोने के बटन पर टैप करें।
+Turn the phone sideways on the Drive tab, or tap the phone symbol at the top. There are three looks: Car screen, My speedometer (the style you chose) and Two dials. Choose one under Settings, Speedometer, or tap the button in the top left corner.|ड्राइव टैब पर फ़ोन को आड़ा करें, या ऊपर फ़ोन के निशान पर टैप करें। तीन रूप हैं: कार स्क्रीन, मेरा स्पीडोमीटर (आपकी चुनी शैली) और दो डायल। सेटिंग, स्पीडोमीटर में चुनें, या ऊपर बाएँ कोने के बटन पर टैप करें।
+Open Live. Tap From and To and search for a place, or hold your finger on the map. Then tap Share the route. Everyone in the group sees both places and the way on their map, with their own next turn. Leave From as it is if you all start from different places. The others need this version too.|लाइव खोलें। से और तक पर टैप करके जगह खोजें, या मैप पर उँगली दबाए रखें। फिर रूट साझा करें पर टैप करें। ग्रुप में सबको दोनों जगहें और रास्ता मैप पर दिखेगा, और हर किसी को अपना अगला मोड़। सब अलग जगहों से निकलें तो से को वैसा ही छोड़ दें। बाकियों के पास भी यह वर्शन होना चाहिए।
+Open Live and tap the three dots next to their name. After blocking you no longer see or hear them. In a group they still see you while you share your location there, so leave the group to stop that. A report is an email to the makers of indieTrip.|लाइव खोलें और उनके नाम के पास तीन बिंदुओं पर टैप करें। ब्लॉक करने के बाद वे आपको दिखाई या सुनाई नहीं देते। ग्रुप में लोकेशन शेयर करते समय वे आपको फिर भी देखते हैं, इसलिए उसे रोकने के लिए ग्रुप छोड़ें। रिपोर्ट indieTrip बनाने वालों को भेजा गया एक ईमेल है।
+On the Drive tab and the dashboard, with a warning for rain, fog, wind, ice, heat and poor air. Asks Open-Meteo.com for a rounded place near you while indieTrip is open|ड्राइव टैब और डैशबोर्ड पर, बारिश, कोहरा, तेज़ हवा, बर्फ़, गर्मी और ख़राब हवा की चेतावनी के साथ। indieTrip खुला रहने पर Open-Meteo.com से आपके पास की एक मोटी जगह का मौसम पूछता है
+Accessories|एक्सेसरीज़
+All fuels|सभी ईंधन
+Amount paid|चुकाई रकम
+Any time|किसी भी समय
+Automation rules|ऑटोमेशन नियम
+CNG cost|CNG का खर्च
+Day (none picked: every day)|दिन (कोई न चुनें तो हर दिन)
+Delete this expense?|यह खर्च हटाएँ?
+Delete this fill-up?|यह ईंधन एंट्री हटाएँ?
+Delete this reminder?|यह रिमाइंडर हटाएँ?
+Delete this rule?|यह नियम हटाएँ?
+Driven this month|इस महीने चले
+Driving, display, sync and your data|ड्राइविंग, डिस्प्ले, सिंक और आपका डेटा
+Everything you were notified about|आपको मिली सभी सूचनाएँ
+Fill-ups|ईंधन एंट्री
+Fill-ups, services and other costs show up here.|ईंधन, सर्विस और बाकी खर्च यहाँ दिखेंगे।
+From the next full tank on|अगली फुल टंकी से
+Fuel cost|ईंधन का खर्च
+Fuel stations|पेट्रोल पंप
+Give it the tag|यह टैग लगाएँ
+Groups, friends and calls for help|ग्रुप, दोस्त और मदद की पुकार
+History|इतिहास
+History, workshops and reminders|इतिहास, वर्कशॉप और रिमाइंडर
+If all of this fits a new trip|अगर नई ट्रिप पर यह सब सही बैठे
+In use|चालू
+Insights|इनसाइट्स
+Invoice|बिल
+It can't be brought back after this.|इसके बाद इसे वापस नहीं लाया जा सकता।
+It is taken off when you save.|सेव करने पर यह हट जाएगी।
+Live, alerts, settings and your lists|लाइव, अलर्ट, सेटिंग्स और आपकी सूचियाँ
+Log fuel|ईंधन लिखें
+Log service|सर्विस लिखें
+Maintenance|रखरखाव
+Next service|अगली सर्विस
+No expenses here.|यहाँ कोई खर्च नहीं।
+No fill-ups here.|यहाँ कोई ईंधन एंट्री नहीं।
+No services yet. Log one to keep its cost, odometer and invoice.|अभी कोई सर्विस नहीं। खर्च, ओडोमीटर और बिल रखने के लिए एक लिखें।
+No station|पंप नहीं लिखा
+No workshop|वर्कशॉप नहीं लिखी
+Not set yet|अभी सेट नहीं
+Not worked out|हिसाब नहीं हुआ
+Nothing spent this month yet|इस महीने अभी कोई खर्च नहीं
+Odometer (km, optional)|ओडोमीटर (km, वैकल्पिक)
+Odometer (mi, optional)|ओडोमीटर (mi, वैकल्पिक)
+Oil and filter|ऑयल और फ़िल्टर
+Open the Garage|गैराज खोलें
+Or a new tag|या नया टैग
+Paid|चुकाया
+Paid with|भुगतान का तरीका
+Partly filled|आंशिक भरी
+Payment methods|भुगतान के तरीके
+Petrol cost|पेट्रोल का खर्च
+Petrol mileage|पेट्रोल माइलेज
+Pick two different hours.|दो अलग समय चुनें।
+Pictures stay on this phone. They aren't in backups or on your other phones.|तस्वीरें इसी फ़ोन पर रहती हैं। वे बैकअप में या आपके दूसरे फ़ोन पर नहीं होतीं।
+Price|दाम
+Quantity|मात्रा
+Recent activity|हाल की एंट्री
+Remove this picture|यह तस्वीर हटाएँ
+Remove this picture?|यह तस्वीर हटाएँ?
+Repairs|मरम्मत
+Rule is on|नियम चालू है
+Rule is on: {}|नियम चालू है: {}
+See all|सब देखें
+Show everything|सब दिखाएँ
+Starts or ends at|यहाँ शुरू या खत्म
+Station|पंप
+Tag trips by themselves|ट्रिप पर अपने-आप टैग
+Tank|टंकी
+Tap one to change it|बदलने के लिए टैप करें
+The stations you use|आपके इस्तेमाल के पंप
+THEN|तब
+They run when a new trip is saved|नई ट्रिप सेव होने पर चलते हैं
+This picture couldn't be added.|यह तस्वीर नहीं जुड़ सकी।
+Toll|टोल
+Trips that already have the tag keep it.|जिन ट्रिप पर टैग लग चुका है, उन पर रहेगा।
+Turn it off to keep it without using it|बंद करने पर नियम रहेगा, पर चलेगा नहीं
+Until|तक
+Vehicle and fuel|गाड़ी और ईंधन
+Vehicles|गाड़ियाँ
+View|देखें
+Weekdays|सोम से शुक्र
+Weekend|शनि-रवि
+What you can pick when you fill up|ईंधन भरते समय के विकल्प
+WHEN|जब
+You are sharing your location|आप अपनी लोकेशन साझा कर रहे हैं
+chosen now|अभी चुनी हुई
+per km|प्रति km
+per mi|प्रति mi
+{} over|{} ज़्यादा
+{} per litre|{} प्रति लीटर
+{} per kg|{} प्रति kg
+{} on|{} चालू
+~{} of {}|~{} / {}
+{} · {} fill-ups · {} expenses. Backups work in the Android app too. Trip and invoice photos stay on this phone and are not in the backup file.|{} · {} ईंधन एंट्री · {} खर्च। बैकअप Android ऐप में भी चलते हैं। ट्रिप और बिल की तस्वीरें इसी फ़ोन पर रहती हैं और बैकअप फ़ाइल में नहीं होतीं।
+Not set|तय नहीं
+Remove the date|तारीख हटाएँ
+Hours go from 0 to 24.|घंटे 0 से 24 तक होते हैं।
+Due soon|जल्द ही बाकी
+Delete this document?|यह दस्तावेज़ हटाएँ?
+Delete this workshop?|यह वर्कशॉप हटाएँ?
+Delete this name?|यह नाम हटाएँ?
+Delete this place?|यह जगह हटाएँ?
+Delete this tag?|यह टैग हटाएँ?
+Trip and invoice photos stay on this phone and are not in the backup file.|ट्रिप और बिल की तस्वीरें इसी फ़ोन पर रहती हैं और बैकअप फ़ाइल में नहीं होतीं।
+{} days left|{} दिन बाकी
+{} day left|{} दिन बाकी
+{} days over|{} दिन ज़्यादा
+{} day over|{} दिन ज़्यादा
+today|आज
+or|या
