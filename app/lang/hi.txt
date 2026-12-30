@@ -1839,6 +1839,8 @@ Trip and invoice photos stay on this phone and are not in the backup file.|ट�
 today|आज
 or|या
 Due now: {}|अब करना है: {}
+App updates|ऐप अपडेट
+When a new version of indieTrip is ready|जब indieTrip का नया वर्शन तैयार हो
 Service and documents|सर्विस और दस्तावेज़
 When a service is due, or a document such as the insurance runs out|जब सर्विस का समय हो, या बीमा जैसा कोई दस्तावेज़ खत्म होने वाला हो
 When a service is due, or a document such as the insurance runs out. indieTrip looks when you open it and after a trip.|जब सर्विस का समय हो, या बीमा जैसा कोई दस्तावेज़ खत्म होने वाला हो। indieTrip इसे खोलने पर और ट्रिप के बाद देखता है।

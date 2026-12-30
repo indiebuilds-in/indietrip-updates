@@ -7,7 +7,7 @@ import { page, put } from './pages.js'
 import { fuelSheet, openDash } from './dash.js'
 import { routesMap } from './routes.js'
 
-export const VERSION = '1.31.0'
+export const VERSION = '1.31.1'
 
 // ------------------------------------------------------------------ going there
 /** Where a marked word or a notification can lead. "trip" is the newest one, "trip/ID" a certain one. */
@@ -54,9 +54,9 @@ const offerTour = was => steps(was).then(l => { if (!l.length || rec.status === 
 
 // ------------------------------------------------------------------ a new version while the app is open
 let told = null, looked = 0
-/** Asks our own server which version is the newest, at most once in ten minutes. */
+/** Asks our own server which version is the newest, at most once in five minutes. */
 export async function lookUpdate(now = Date.now()) {
-  if (now - looked < 600000 || !navigator.onLine || !account?.ready || rec.status === 'recording' || document.querySelector('dialog')) return; looked = now
+  if (now - looked < 300000 || !navigator.onLine || !account?.ready || rec.status === 'recording' || document.querySelector('dialog')) return; looked = now
   try {
     const r = await fetch('lang/changes.txt', { cache: 'no-store' }); if (!r.ok) return; const v = readChanges(await r.text(), 1, 'w', document.documentElement.lang === 'hi')[0]
     const n = x => x.split('.').reduce((a, y) => a * 1000 + +y, 0); if (!v || !(n(v.version) > n(VERSION)) || told === v.version || document.querySelector('dialog')) return; told = v.version

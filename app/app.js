@@ -269,7 +269,7 @@ setInterval(() => {
   if (rec.status === 'recording' && ++ticks % 5 === 0) saveDraft()
   live?.expire(); if (tab === 'speedo') { if (account?.ready) askSky(rec.live); paint() }
 }, 1000)
-setInterval(() => document.visibilityState === 'visible' && news.lookUpdate(), 1800000)
+setInterval(() => document.visibilityState === 'visible' && news.lookUpdate(), 30000)      // it asks the server every five minutes
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') setTimeout(() => news.lookUpdate(), 1500)
   if (document.visibilityState === 'hidden') { saveDraft(); live?.unwatch(); walkie?.release(); return }

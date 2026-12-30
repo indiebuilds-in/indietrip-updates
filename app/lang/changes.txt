@@ -1,6 +1,9 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.34.1|1.31.1|2026-12-30
+- A new version tells you by itself, within minutes while indieTrip is open. You don't have to look for it. || नया वर्शन अब अपने-आप बताता है, indieTrip खुला हो तो कुछ ही मिनटों में। आपको देखने की ज़रूरत नहीं।
+a When indieTrip is closed, a notification tells you about the update. || indieTrip बंद हो तो अपडेट की जानकारी नोटिफ़िकेशन से मिलती है।
 # 1.34.0|1.31.0|2026-12-30
 - The dashboard shows the weather outside: rain falls, snow comes down and settles on the dials, fog drifts by, and there is lightning in a storm. It follows the weather near you. || डैशबोर्ड पर बाहर का मौसम दिखता है: बारिश गिरती है, बर्फ़ गिरकर डायल पर जमती है, कोहरा तैरता है और तूफ़ान में बिजली चमकती है। यह आपके आसपास के मौसम के हिसाब से चलता है।
 - See each kind of weather, or switch it off, under [[Speedometer>settings/speedo]]. || हर तरह का मौसम [[स्पीडोमीटर>settings/speedo]] में देखें, या इसे वहीं बंद करें।
