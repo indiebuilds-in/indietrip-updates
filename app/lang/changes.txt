@@ -1,6 +1,8 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.34.2|1.31.2|2026-12-30
+- A small test of the update window. Nothing else has changed. || अपडेट विंडो की एक छोटी जाँच। और कुछ नहीं बदला है।
 # 1.34.1|1.31.1|2026-12-30
 - A new version tells you by itself, within minutes while indieTrip is open. You don't have to look for it. || नया वर्शन अब अपने-आप बताता है, indieTrip खुला हो तो कुछ ही मिनटों में। आपको देखने की ज़रूरत नहीं।
 a When indieTrip is closed, a notification tells you about the update. || indieTrip बंद हो तो अपडेट की जानकारी नोटिफ़िकेशन से मिलती है।

@@ -1,7 +1,7 @@
 {
-  "versionCode": 47,
-  "versionName": "1.34.1",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.34.1-direct.apk",
-  "sha256": "93a6762d82fa47ac88723cf4c9d7c9f010b6df06ec03cded00aa9959ce8c2200",
-  "notes": "New versions now show up by themselves, within minutes while the app is open, and as a notification when it is closed."
+  "versionCode": 48,
+  "versionName": "1.34.2",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.34.2-direct.apk",
+  "sha256": "a42501e96a34ca5cbb8aed5112b948e41182dac2897b39867fa558273626ff0c",
+  "notes": "A small test of the update window. Nothing else has changed."
 }
