@@ -140,7 +140,7 @@ The search needs an internet connection.|खोज के लिए इंटर
 No petrol pump on the map within 3 km.|मैप पर 3 km के अंदर कोई पेट्रोल पंप नहीं।
 indieTrip can't do that yet.|indieTrip अभी यह नहीं कर सकता।
 Can I use indieTrip in Android Auto?|क्या indieTrip Android Auto में चलता है?
-Yes, with the Android Auto version. It shows the map, the next turn, your speed and the trip buttons on the car's screen. Google only allows it from Google Play, so the version that updates from GitHub doesn't appear in the car. Your dials and the weather stay on the phone, because Google doesn't allow them there.|हाँ, Android Auto वाले वर्ज़न से। वह गाड़ी की स्क्रीन पर मैप, अगला मोड़, आपकी स्पीड और ट्रिप के बटन दिखाता है। Google इसे सिर्फ़ Google Play से चलने देता है, इसलिए GitHub से अपडेट होने वाला वर्ज़न गाड़ी में नहीं दिखता। आपके डायल और मौसम फ़ोन पर ही रहते हैं, क्योंकि Google वहाँ उनकी अनुमति नहीं देता।
+Yes. When indieTrip is installed from Google Play, it appears by itself among the apps on the car's screen, with the map, the next turn, your speed and the trip buttons. If you installed it from GitHub, the car doesn't show it, because Android Auto only shows navigation apps from Google Play. Your dials and the weather stay on the phone, because Google doesn't allow them there.|हाँ। Google Play से इंस्टॉल करने पर indieTrip गाड़ी की स्क्रीन के ऐप्स में अपने आप दिखता है, मैप, अगले मोड़, आपकी स्पीड और ट्रिप के बटन के साथ। GitHub से इंस्टॉल किया हो तो गाड़ी में नहीं दिखता, क्योंकि Android Auto सिर्फ़ Google Play के नेविगेशन ऐप दिखाता है। आपके डायल और मौसम फ़ोन पर ही रहते हैं, क्योंकि Google वहाँ उनकी अनुमति नहीं देता।
 Auto-start trips|ट्रिप अपने-आप शुरू करें
 Auto-stop when parked|पार्क करने पर अपने-आप बंद करें
 Automatic trips|अपने-आप शुरू हुई ट्रिप

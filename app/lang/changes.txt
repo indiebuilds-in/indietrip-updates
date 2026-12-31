@@ -1,6 +1,8 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.38.0|-|2026-12-31
+- The Android Auto screen is now part of the normal Android app. Installed from Google Play, indieTrip appears in the car by itself. More under [[Help>settings/help]]. || Android Auto की स्क्रीन अब सामान्य Android ऐप का हिस्सा है। Google Play से इंस्टॉल करने पर indieTrip गाड़ी में अपने आप दिखता है। और जानकारी [[मदद>settings/help]] में।
 # 1.37.0|-|2026-12-31
 - indieTrip for Android Auto: the map, the next turn, your speed and the trip buttons on the car's screen. It is a version of its own from Google Play. More under [[Help>settings/help]]. || Android Auto के लिए indieTrip: गाड़ी की स्क्रीन पर मैप, अगला मोड़, आपकी स्पीड और ट्रिप के बटन। यह Google Play का अलग वर्ज़न है। और जानकारी [[मदद>settings/help]] में।
 # 1.36.0|-|2026-12-31

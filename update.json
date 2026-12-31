@@ -1,7 +1,7 @@
 {
-  "versionCode": 52,
-  "versionName": "1.37.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.37.0-direct.apk",
-  "sha256": "7d72dbb2731601f89d64c2e14b191862b40bb54f7dda8de3baf895064d2bd036",
-  "notes": "indieTrip for Android Auto is ready to try, as a version of its own from Google Play. More in Settings, Help."
+  "versionCode": 53,
+  "versionName": "1.38.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.38.0-direct.apk",
+  "sha256": "59b7f4663d13c003e6a16fb850ad0975412bef1f7cea5dbd24730bb432b9eb35",
+  "notes": "The Android Auto screen is now part of the normal Android app. It shows in the car when indieTrip is installed from Google Play."
 }
