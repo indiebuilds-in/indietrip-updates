@@ -1,7 +1,7 @@
 {
-  "versionCode": 49,
-  "versionName": "1.34.3",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.34.3-direct.apk",
-  "sha256": "b27225e8c690347f9dcc32eda3cbfb85ca55e7e17da0ed7565f5e41d1481b82a",
-  "notes": "A demo drive is no longer saved: no trip, no kilometres on your vehicle and no 0-100 times."
+  "versionCode": 50,
+  "versionName": "1.35.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.35.0-direct.apk",
+  "sha256": "47399d0bbf31391b08578051ce80ab11739ca4c66ecc7e539be0ef5cce0cd7b9",
+  "notes": "Trips can start when your phone connects to the car's Bluetooth, and end when it disconnects. Choose your car in Settings, Driving."
 }

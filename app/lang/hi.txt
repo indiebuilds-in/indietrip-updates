@@ -89,6 +89,33 @@ AUTO|ऑटो
 Auto-start above {}|{} से ऊपर अपने-आप शुरू
 Auto-start is off. Start trips by hand, or turn it on in Settings.|ऑटो-स्टार्ट बंद है। ट्रिप खुद शुरू करें या सेटिंग में इसे चालू करें।
 Auto-start is on: trips begin by themselves once you drive.|ऑटो-स्टार्ट चालू है: गाड़ी चलते ही ट्रिप अपने-आप शुरू होगी।
+Start and stop with Bluetooth|ब्लूटूथ से शुरू और बंद करें
+The trip begins when your phone connects to the car, and ends when it disconnects. Works with the app closed and needs no GPS in between.|फ़ोन गाड़ी से जुड़ते ही ट्रिप शुरू होती है और कनेक्शन टूटने पर ख़त्म। ऐप बंद हो तब भी चलता है और बीच में GPS नहीं चाहिए।
+The trip begins when your phone connects to the car|फ़ोन गाड़ी से जुड़ते ही ट्रिप शुरू होती है
+Choose your car's Bluetooth|अपनी गाड़ी का ब्लूटूथ चुनें
+Add another device|एक और डिवाइस जोड़ें
+indieTrip needs the permission "Nearby devices" to notice the car.|गाड़ी को पहचानने के लिए indieTrip को "आस-पास के डिवाइस" की अनुमति चाहिए।
+End the trip when it disconnects|कनेक्शन टूटने पर ट्रिप ख़त्म करें
+While the car is connected, a long stop doesn't end the trip. After 30 minutes standing still it does.|गाड़ी जुड़ी रहे तो लंबे ठहराव से ट्रिप ख़त्म नहीं होती। 30 मिनट खड़ी रहने पर ख़त्म होती है।
+Wait before ending|ख़त्म करने से पहले रुकें
+If it connects again in that time, the same trip goes on. The waiting isn't counted.|इस बीच फिर जुड़ जाए तो वही ट्रिप चलती रहती है। इंतज़ार का समय गिना नहीं जाता।
+Nearby devices allowed|आस-पास के डिवाइस की अनुमति
+Otherwise indieTrip doesn't hear that the car connected.|वरना indieTrip को पता नहीं चलता कि गाड़ी जुड़ी।
+Without it you get a notification to tap, and the trip starts then.|इसके बिना एक नोटिफ़िकेशन आता है; उस पर टैप करने से ट्रिप शुरू होती है।
+With the app closed you get a notification when the car connects. Tap it to start the trip.|ऐप बंद हो तो गाड़ी जुड़ने पर नोटिफ़िकेशन आता है। ट्रिप शुरू करने के लिए उस पर टैप करें।
+Turn on Autostart (or background activity) for indieTrip in the phone's settings too, or the phone may hold the message back.|फ़ोन की सेटिंग में indieTrip के लिए ऑटोस्टार्ट (या बैकग्राउंड गतिविधि) भी चालू करें, वरना फ़ोन सूचना रोक सकता है।
+Which one is your car?|आपकी गाड़ी कौन-सी है?
+No paired devices. Pair your phone with the car first.|कोई जुड़ा डिवाइस नहीं। पहले फ़ोन को गाड़ी से पेयर करें।
+Pair a new one|नया पेयर करें
+Trips with this device go to:|इस डिवाइस की ट्रिप इसमें जाती हैं:
+The vehicle chosen at that time|उस समय चुनी हुई गाड़ी
+Connected to {}|{} से जुड़ा
+Connected to {} — recording started|{} से जुड़ा, रिकॉर्डिंग शुरू
+Your phone connected to {}.|आपका फ़ोन {} से जुड़ा।
+Your phone disconnected from the car.|आपका फ़ोन गाड़ी से अलग हुआ।
+Tap to start the trip.|ट्रिप शुरू करने के लिए टैप करें।
+Bluetooth disconnected — trip saved|ब्लूटूथ अलग हुआ, ट्रिप सेव हो गई
+Trips begin when your phone connects to the car's Bluetooth.|फ़ोन गाड़ी के ब्लूटूथ से जुड़ते ही ट्रिप शुरू होती है।
 Auto-start trips|ट्रिप अपने-आप शुरू करें
 Auto-stop when parked|पार्क करने पर अपने-आप बंद करें
 Automatic trips|अपने-आप शुरू हुई ट्रिप
