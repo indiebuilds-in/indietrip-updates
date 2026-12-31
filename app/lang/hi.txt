@@ -2083,3 +2083,16 @@ For pumps, food, hotels, speed limits and cameras, indieTrip asks the map servic
 Stop there|वहाँ रुकें
 Why is no speed limit or camera shown?|गति सीमा या कैमरा क्यों नहीं दिखता?
 They come from OpenStreetMap, a free map made by volunteers. Many roads in India have no speed limit there yet, and many cameras and pumps are missing. Always follow the signs on the road.|ये OpenStreetMap से आते हैं, जो स्वयंसेवकों का बनाया मुफ़्त मैप है। भारत की कई सड़कों की गति सीमा वहाँ अभी नहीं है, और कई कैमरे और पंप भी नहीं हैं। हमेशा सड़क के संकेतों का पालन करें।
+You're driving. indieTrip is recording the trip.|आप गाड़ी चला रहे हैं। indieTrip ट्रिप रिकॉर्ड कर रहा है।
+Parked. Your trip is saved when you open indieTrip.|गाड़ी खड़ी है। indieTrip खोलने पर आपकी ट्रिप सेव हो जाएगी।
+Over your limit of {}|आपकी {} की सीमा से ज़्यादा
+indieTrip needs it for your speed and your trips. Open the settings, tap Location, choose "While Using the App" and turn on Precise Location.|indieTrip को आपकी स्पीड और ट्रिप के लिए इसकी ज़रूरत है। सेटिंग्स खोलें, लोकेशन पर टैप करें, "While Using the App" चुनें और Precise Location चालू करें।
+Open the settings|सेटिंग्स खोलें
+A running trip goes on when you lock the phone or use another app. Don't swipe indieTrip away meanwhile.|फ़ोन लॉक करने या दूसरा ऐप खोलने पर भी चल रही ट्रिप जारी रहती है। इस बीच indieTrip को स्वाइप करके बंद न करें।
+Not needed for recording. It only keeps the speed in sight|रिकॉर्डिंग के लिए ज़रूरी नहीं। इससे बस स्पीड दिखती रहती है
+Also when indieTrip is closed|indieTrip बंद होने पर भी
+Notices a drive after about half a kilometre and records it. Needs the location permission "Always"|करीब आधा किलोमीटर बाद ड्राइव पहचानकर उसे रिकॉर्ड करता है। लोकेशन की "Always" अनुमति चाहिए
+Messages from your groups|आपके ग्रुप के संदेश
+They arrive while indieTrip is open. Notifications for them with the app closed are not in the iPhone app yet.|ये indieTrip खुला होने पर आते हैं। ऐप बंद होने पर इनकी सूचनाएँ iPhone ऐप में अभी नहीं हैं।
+Allow "Always"|"Always" की अनुमति दें
+iPhones only let apps notice drives with this permission. Open the settings, tap Location and choose "Always". Then switch this on again.|iPhone इसी अनुमति से ऐप को ड्राइव पहचानने देता है। सेटिंग्स खोलें, लोकेशन पर टैप करें और "Always" चुनें। फिर इसे दोबारा चालू करें।

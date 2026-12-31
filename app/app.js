@@ -21,13 +21,14 @@ import * as news from './news.js'
 import { askSky, clearSky, driving, paintSky, startSky } from './skyview.js'
 import { T, useLanguage } from './lang.js'
 import { Copies, minor, old as old30, report } from './safe.js'
+import { SITE, goesOn, native, replay, wish } from './native.js'
 
 const LIVE_URL = 'https://indiebuildstrip-default-rtdb.asia-southeast1.firebasedatabase.app'
 // Which Firebase project this is. Public names, not secrets.
 const FIREBASE = { key: 'AIzaSyCDpoaEFT0Pfwg2v32Uggszs0lygFAtbVg', app: '1:746356789151:web:f673c33c4084129729f7aa', project: 'indiebuildstrip', vapid: 'BHbWEAwVeflr7tOUldhFfaEn5Jm2SuieYh3eQM_UBIzc5tBDHVZldyEWjmqjymOMAvsc8Q_RfBitozNniCTaDUo' }
 const PUSH_URL = 'https://indietrip-push-indie-builds.vercel.app/api/push'
-const JOIN_URL = new URL('../join.html', location.href.split(/[?#]/)[0]).href
-const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
+const JOIN_URL = native ? SITE + 'join.html' : new URL('../join.html', location.href.split(/[?#]/)[0]).href
+const standalone = !!native || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
 export const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 
 // ------------------------------------------------------------------ small helpers
@@ -137,16 +138,20 @@ const editTrip = (t, patch) => store.update(d => { d.trips = d.trips.map(x => x.
 
 // ------------------------------------------------------------------ GPS, screen, sound
 let gps = 'off', watchId = null, lock = null, audio = null
+let late = false       // positions from the time when the iPhone app was in the background are being gone through
 export const rec = new Recorder(store, on => {
+  if (late && (on === 'fix' || on === 'alert')) return
   if (on === 'alert') beep()
-  if (on === 'calm') return void news.note('speed', 'Over the speed limit', `You reached ${U.spd(rec.fast.peak, data.settings)}. Your limit is ${U.spd(rec.fast.limit, data.settings)}.`)
-  if (on === 'start') news.note('start', 'Trip started', rec.auto ? "indieTrip noticed you're moving and is recording." : 'Recording started by hand.', { calm: !rec.auto })
-  if (on === 'stop') { const t = rec.done; news.note(t ? 'saved' : 'short', t ? 'Trip saved' : 'Trip not saved', t ? `${U.dist(t.distanceM, data.settings)} · ${U.durShort(t.durationS)}` : 'It was too short.', t ? { to: 'trip/' + t.id, calm: !t.auto } : {}) }
-  if (on !== 'fix' && on !== 'alert') { saveDraft(); keepAwake(); tabs(); if (tab === 'speedo') draw() }
+  if (on === 'calm') return void news.note('speed', 'Over the speed limit', `You reached ${U.spd(rec.fast.peak, data.settings)}. Your limit is ${U.spd(rec.fast.limit, data.settings)}.`, past())
+  if (on === 'start') news.note('start', 'Trip started', rec.auto ? "indieTrip noticed you're moving and is recording." : 'Recording started by hand.', { calm: !rec.auto, ...past() })
+  if (on === 'stop') { const t = rec.done; news.note(t ? 'saved' : 'short', t ? 'Trip saved' : 'Trip not saved', t ? `${U.dist(t.distanceM, data.settings)} · ${U.durShort(t.durationS)}` : 'It was too short.', { ...(t && { to: 'trip/' + t.id, calm: !t.auto }), ...past() }) }
+  if (on !== 'fix' && on !== 'alert') { if (!late) tellNative(); saveDraft(); keepAwake(); tabs(); if (tab === 'speedo') draw() }
   if (on === 'stop' && rec.done) tellDue()       // the odometer moved on
   if (rec.message) { if (on !== 'start' || !news.popups.on) toast(rec.message); rec.message = null }
   if (tab === 'speedo') paint()
 })
+/** For the list of notifications: when it really was, and without a popup for each. */
+const past = () => late ? { at: rec.now(), calm: true } : {}
 export let account = null, live = null, sync = null, cloud = null, totals = null, alerts = null, guide = null; let walkie = null, help = []
 const rest = new Rest(haversine)
 /** Driven on the trip that is still being recorded: the odometer only gets it at the end. */
@@ -174,29 +179,57 @@ function listen() {
   if (gps === 'ok' && now - (rec.live.good ?? 0) > LOST) { gps = 'wait'; rec.live.kmh = 0; if (tab === 'speedo') draw() }
   if (document.visibilityState === 'visible' && now - fixedAt > 60000) { fixedAt = now; startGps() }
 }
+const stopGps = () => { if (watchId != null && !native) navigator.geolocation.clearWatch(watchId); watchId = null; gps = 'off'; tellNative() }
 export function startGps() {
+  if (native) { if (gps !== 'ok') gps = 'wait'; fixedAt = Date.now(); watchId = 0; return tellNative() }
   if (!navigator.geolocation) { gps = 'none'; return draw() }
   if (watchId != null) navigator.geolocation.clearWatch(watchId)
   if (gps !== 'ok') gps = 'wait'; fixedAt = Date.now()
-  watchId = navigator.geolocation.watchPosition(p => {
+  watchId = navigator.geolocation.watchPosition(heardGps, noGps, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 })
+}
+function heardGps(p) {
     const c = p.coords, now = Date.now(), t = Math.abs(p.timestamp - now) < 60000 ? p.timestamp : now, was = gps
     fixedAt = now; localStorage.gps = '1'
     rec.fix(c.latitude, c.longitude, c.speed, c.altitude, c.accuracy, t); driving.fix(t, rec.live.kmh ?? 0); gps = now - (rec.live.good ?? 0) < LOST ? 'ok' : 'wait'; if (gps !== 'ok') rec.live.kmh = 0; live.fix(c.latitude, c.longitude, rec.live.kmh, c.accuracy); guide.fix(c.latitude, c.longitude, c.accuracy); if ((c.accuracy ?? 0) <= 40) pumps.fix(c.latitude, c.longitude, rec.live.kmh, t)
     if (!live.active) rest.reset(); else if ((c.accuracy ?? 0) <= 100 && rest.fix(c.latitude, c.longitude, now)) live.circles.filter(x => live.sharing(x)).forEach(x => alerts.tell(x, 'rest', live.here))
     if (was !== gps && tab === 'speedo') draw()
     if (tab === 'live') liveScreen.places?.()
-  }, e => { const was = gps; if (e.code === 1) { gps = 'denied'; localStorage.removeItem('gps') } else gps = 'wait'; if (was !== gps) { if (tab === 'speedo') draw(); if (tab === 'live') liveScreen.list?.() } },
-  { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 })
+}
+function noGps(e) { const was = gps; if (e.code === 1) { gps = 'denied'; localStorage.removeItem('gps') } else gps = 'wait'; if (was !== gps) { if (tab === 'speedo') draw(); if (tab === 'live') liveScreen.list?.() } }
+// ---- in the iPhone app
+/** Notice drives while the app is closed. A choice of this phone, so it isn't in the settings that travel with a backup. */
+const detects = () => localStorage.detect === '1'
+function tellNative() {
+  if (!native || !account) return; const s = data.settings
+  native.state(wish(rec, s, { gps: watchId != null && account.ready, detect: detects(), above: startAbove(s, activeVehicle(data)?.type),
+    words: { drive: T("You're driving. indieTrip is recording the trip."), parked: T('Parked. Your trip is saved when you open indieTrip.'), speeding: T(`Over your limit of ${U.spd(s.speedLimitKmh, s)}`) } }))
+}
+if (native) {
+  native.hear = l => {
+    // After a drive was noticed with the app closed, nobody has tapped "Allow location" on this page yet.
+    if (watchId == null && account?.ready) { watchId = 0; localStorage.gps = '1' }
+    if (!account?.ready) return
+    const status = rec.status; let last = null
+    replay(rec, l, (f, old) => {
+      late = old; if (!old) return heardGps({ timestamp: f.t, coords: { latitude: f.lat, longitude: f.lng, speed: f.speed ?? null, altitude: f.alt ?? null, accuracy: f.acc } })
+      rec.fix(f.lat, f.lng, f.speed ?? null, f.alt ?? null, f.acc, f.t); if (f.acc <= 40) pumps.fix(f.lat, f.lng, rec.live.kmh, f.t); last = f
+    })
+    late = false; if (last) { rec.live.at = rec.live.good = last.t; if (rec.status !== 'idle' || status !== rec.status) saveDraft(); if (tab === 'speedo') draw() }
+    tellNative()
+  }
+  native.refuse = () => noGps({ code: 1 })
 }
 async function keepAwake() {
   const want = document.visibilityState === 'visible' && ((data.settings.keepScreenOn && rec.status === 'recording') || live?.active || walkie?.enabled)
+  if (native) return native.awake(want).catch(() => {})
   try {
     if (want && (!lock || lock.released)) { lock = await navigator.wakeLock?.request('screen') ?? null } else if (!want && lock) { const l = lock; lock = null; await l.release() }
   } catch { lock = null }
 }
 addEventListener('pointerdown', () => { try { audio ??= new (window.AudioContext ?? window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); if (!lock || lock.released) keepAwake() } catch {} })
 function beep() {
-  navigator.vibrate?.([180, 120, 180]); if (!audio) return
+  if (native && document.visibilityState === 'hidden') return       // the app itself warns then
+  native?.buzz(); navigator.vibrate?.([180, 120, 180]); if (!audio) return
   for (const at of [0, .22]) { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at; o.frequency.value = 1150; g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .17) }
 }
 // ------------------------------------------------------------------ walkie-talkie: microphone and speaker
@@ -265,14 +298,14 @@ const saveDraft = () => {
 }
 let ticks = 0
 setInterval(() => {
-  listen()
+  listen(); tellNative()
   if (rec.status === 'recording' && ++ticks % 5 === 0) saveDraft()
   live?.expire(); if (tab === 'speedo') { if (account?.ready) askSky(rec.live); paint() }
 }, 1000)
-setInterval(() => document.visibilityState === 'visible' && news.lookUpdate(), 30000)      // it asks the server every five minutes
+setInterval(() => !native && document.visibilityState === 'visible' && news.lookUpdate(), 30000)      // it asks the server every five minutes
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') setTimeout(() => news.lookUpdate(), 1500)
-  if (document.visibilityState === 'hidden') { saveDraft(); live?.unwatch(); walkie?.release(); return }
+  if (!native && document.visibilityState === 'visible') setTimeout(() => news.lookUpdate(), 1500)
+  if (document.visibilityState === 'hidden') { saveDraft(); tellNative(); live?.unwatch(); walkie?.release(); return }
   if (!account?.ready) { if (account?.user) account.checked().catch(() => {}); return }
   readHelp()
   if (localStorage.gps) startGps()       // iPhones stop location updates while the app is away
@@ -329,7 +362,7 @@ function speedo(root) {
   const s = data.settings, v = activeVehicle(data), idle = rec.status === 'idle'
   const chip = h('span.chip'), strip = h('div.row.between'), way = h('button.way', { type: 'button', onclick: () => s.showCoords && rec.live.lat != null && pages.copyText(U.coords(rec.live.lat, rec.live.lng, s)) }), face = h('canvas', { role: 'img' }), info = h('div.grow'), grid = h('div.grid' + (s.statsBig ? '.large' : '')), sky = h('div.sky')
   const askGps = () => { startGps(); draw() }
-  const trouble = gps === 'denied' ? h('div.panel.stack', {}, h('b', {}, 'Location is blocked'), h('p.sub', {}, apple ? 'Open the iPhone Settings app → Privacy & Security → Location Services → Safari Websites, choose "While Using the App" and turn on Precise Location. Then come back and try again.' : 'Allow location for this site in your browser settings, then try again.'), btn('Try again', askGps, 'main'))
+  const trouble = gps === 'denied' ? h('div.panel.stack', {}, h('b', {}, 'Location is blocked'), h('p.sub', {}, native ? 'indieTrip needs it for your speed and your trips. Open the settings, tap Location, choose "While Using the App" and turn on Precise Location.' : apple ? 'Open the iPhone Settings app → Privacy & Security → Location Services → Safari Websites, choose "While Using the App" and turn on Precise Location. Then come back and try again.' : 'Allow location for this site in your browser settings, then try again.'), native ? btn('Open the settings', native.settings, 'main') : btn('Try again', askGps, 'main'))
     : gps === 'none' ? h('div.panel', {}, 'This browser has no location service.')
     : gps === 'off' ? h('div.panel.stack', {}, h('b', {}, 'Turn on GPS'), h('p.sub', {}, 'indieTrip needs your location for the speedometer and to record trips. Your trips are saved in your account. Others only see where you are when you share it live.'), btn('Allow location', askGps, 'main')) : null
   const hint = apple && !standalone && !localStorage.hint && installHint()
@@ -340,7 +373,7 @@ function speedo(root) {
     h('div.side', {}, kids([sky, h('div.panel.row.limit', {}, h('button.sign' + (s.alertsOn ? '' : '.off'), { type: 'button', 'aria-label': 'Speed alerts ' + (s.alertsOn ? 'on' : 'off'), onclick: () => { set({ alertsOn: !s.alertsOn }); draw() } }, Math.round(U.speed(s.speedLimitKmh, s))), info, h('button.chip' + (live?.active ? '.on' : ''), { type: 'button', onclick: () => go('live') }, icon('live'), 'Live')),
       // The button for the trip stays in sight: over the tabs when upright, above the numbers on a wide screen
       h('div.row.tripkeys', {}, idle ? btn('Start trip', startTrip, 'main big') : [rec.status === 'recording' ? btn('Pause', () => rec.pause(), 'big', 'pause') : btn('Resume', () => rec.resume(), 'main big', 'play'), btn('Stop & save', saveTrip, 'stop big')]), pumps?.here && btn('At a petrol pump? Tap here', () => pumps.yes(), 'wide', 'fuel'), live?.circles.filter(c => c.talk).map(c => talkButton(c, true)), idle && pages.todayCard(), grid,
-      h('p.sub.gap', {}, 'Keep indieTrip open with the screen on. GPS stops when the phone is locked or you use another app.'), gps === 'ok' && hint]))))
+      h('p.sub.gap', {}, native ? 'A running trip goes on when you lock the phone or use another app. Don\'t swipe indieTrip away meanwhile.' : 'Keep indieTrip open with the screen on. GPS stops when the phone is locked or you use another app.'), gps === 'ok' && hint]))))
   paint = () => {
     const s = data.settings, c = colors(), on = gps === 'ok', k = rec.live.kmh
     chip.replaceChildren(h('i.dot.' + ({ ok: 'ok', wait: 'wait', denied: 'bad', none: 'bad' }[gps] ?? 'x')), on ? `±${Math.round(rec.live.acc ?? 0)} m` : T({ wait: 'Searching', denied: 'Blocked' }[gps] ?? 'GPS off'))
@@ -471,9 +504,9 @@ function settings(root) {
   const slide = (title, val, lo, hi, presets, save) => { const t = h('b', {}, `${title}: ${Math.round(val)} ${U.speedUnit(s)}`); return h('div', {}, t, h('input', { type: 'range', min: lo, max: hi, value: Math.round(val), 'aria-label': title, oninput: e => { t.textContent = T(`${title}: ${e.target.value} ${U.speedUnit(s)}`) }, onchange: e => save(U.toKmh(+e.target.value, s)) }), seg(presets.map(p => [p, String(p)]), Math.round(val), p => save(U.toKmh(p, s)), title)) }
   const opt = (l, o, k) => h('div', {}, h('span.label', {}, l), seg(o, s[k], x => up({ [k]: x }), l)), above = startAbove(s, v?.type)
   if (sub) return pages.settingsPage(root, {
-    awake: toggle('Keep screen on while recording', 'GPS needs the screen on', s.keepScreenOn, x => { up({ keepScreenOn: x }); keepAwake() }),
+    awake: toggle('Keep screen on while recording', native ? 'Not needed for recording. It only keeps the speed in sight' : 'GPS needs the screen on', s.keepScreenOn, x => { up({ keepScreenOn: x }); keepAwake() }),
     alerts: h('div.panel', {}, toggle('Beep over the limit', 'Turn off silent mode to hear it', s.alertsOn, x => up({ alertsOn: x })), slide('Limit', U.speed(s.speedLimitKmh, s), 10, mi ? 100 : 160, mi ? [20, 30, 45, 55, 65, 75] : [30, 50, 60, 80, 100, 120], k => up({ speedLimitKmh: k }))),
-    driving: h('div.panel', {}, toggle('Auto-start trips', 'Starts after about 15 s above the speed you pick, while indieTrip is open', s.autoStart, x => up({ autoStart: x })), s.autoStart && slide('Start above', U.speed(above, s), mi ? 3 : 5, mi ? 25 : 40, mi ? [3, 5, 10, 15, 20] : [5, 10, 15, 20, 30], k => up({ autoStartKmh: k })), s.autoStart && above < 8 && h('p.small.amber', {}, 'This is about walking speed, so a walk can start a trip too.'), toggle('Auto-stop when parked', 'Ends the trip after you stay still, and trims the parked time', s.autoStop, x => up({ autoStop: x })), s.autoStop && opt('Stop after', [2, 3, 5, 10].map(x => [x, x + ' min']), 'autoStopMinutes'), toggle('Ask at petrol pumps', 'When you stop at a pump on the map or one you saved, offers to log the fill-up. indieTrip has to be open', s.pumpCheck, x => up({ pumpCheck: x })), s.pumpCheck && opt('Ask after a stop of', [[30, '30 s'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']], 'pumpAfterS')),
+    driving: h('div.panel', {}, toggle('Auto-start trips', 'Starts after about 15 s above the speed you pick, while indieTrip is open', s.autoStart, x => up({ autoStart: x })), s.autoStart && slide('Start above', U.speed(above, s), mi ? 3 : 5, mi ? 25 : 40, mi ? [3, 5, 10, 15, 20] : [5, 10, 15, 20, 30], k => up({ autoStartKmh: k })), native && s.autoStart && toggle('Also when indieTrip is closed', 'Notices a drive after about half a kilometre and records it. Needs the location permission "Always"', detects(), noticeDrives), s.autoStart && above < 8 && h('p.small.amber', {}, 'This is about walking speed, so a walk can start a trip too.'), toggle('Auto-stop when parked', 'Ends the trip after you stay still, and trims the parked time', s.autoStop, x => up({ autoStop: x })), s.autoStop && opt('Stop after', [2, 3, 5, 10].map(x => [x, x + ' min']), 'autoStopMinutes'), toggle('Ask at petrol pumps', 'When you stop at a pump on the map or one you saved, offers to log the fill-up. indieTrip has to be open', s.pumpCheck, x => up({ pumpCheck: x })), s.pumpCheck && opt('Ask after a stop of', [[30, '30 s'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']], 'pumpAfterS')),
     notify: pushPanel(false),
     data: h('div.panel.stack', {}, h('p.sub', {}, `${count(data.trips.length, 'trip')} · ${count(data.fuel.length, 'fill-up')} · ${count(data.expenses.length, 'expense')}. Backups work in the Android app too. Trip and invoice photos stay on this phone and are not in the backup file.`), btn('Back up everything', () => shareFile(`indietrip-backup-${day(Date.now())}.json`, 'application/json', JSON.stringify(data))),
       btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.${sync.code ? ' Cloud sync is turned off here; the cloud copy stays as it is.' : ''}`, 'Replace', () => replaceAll(d)) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),
@@ -482,12 +515,12 @@ function settings(root) {
       btn('Erase all data', () => confirmBox('Erase everything?', 'All trips, costs and settings on this phone are deleted. Live groups stay.' + (sync.code ? ' Cloud sync is turned off here, but the cloud copy and your other phones keep everything.' : ''), 'Erase', () => { cloud.pause(); const pics = [...data.trips, ...data.expenses, ...data.trash.map(x => x.trip)].flatMap(t => t.photos ?? []); copies.clear(cloud.state.uid).catch(() => {}); data = emptyData(); photos.drop(pics); news.clearNotices(); clearSky(); persist().then(ok => ok && toast('Everything is erased')); draw() }), 'danger')) })
   pages.settingsMenu(root, [apple && !standalone && h('div.note', {}, h('b', {}, 'Your trips can be deleted by Safari'), h('p', {}, 'Safari clears websites you haven\'t opened for a week. Add indieTrip to your Home Screen (Share → Add to Home Screen) to keep them, and make backups.')), h('div.panel.stack', {}, h('div', {}, h('b.cut', {}, account.user.name || 'Logged in'), h('div.sub.cut', {}, account.user.email)), btn('Log out', () => confirmBox('Log out?', 'You stop sharing your location and get no notifications. Your trips stay in your account and come back when you log in.', 'Log out', async () => { quiet(); if (navigator.onLine && sync.code) { toast('Saving to your account…'); await Promise.race([sync.run(), new Promise(r => setTimeout(r, 8000))]) } await told(); account.logOut() })),
       btn('Delete account', () => confirmBox('Delete your account?', 'Your login and the cloud copy of your trips are deleted for good. Trips and groups stay on this phone. To delete those too, use "Erase all data" and leave your groups first.', 'Delete', () => { cloud.leave().then(() => { quiet(); return told() }).then(() => account.remove()).then(() => { cloud.save({ uid: null, paused: false }) }, e => toast(e instanceof Trouble ? e.message : 'No connection. Nothing was deleted.')) }), 'danger'))],
-    h('p.sub.gap', {}, 'indieTrip for the web ' + news.VERSION + ' · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
+    h('p.sub.gap', {}, (native ? 'indieTrip for iPhone · ' : 'indieTrip for the web ') + news.VERSION + ' · no tracking, no ads. Maps and place names © OpenStreetMap contributors.'))
 }
 
 // ------------------------------------------------------------------ login
 let way = 'in', typed = { name: '', email: '' }, said = null, askJoin = null
-const APP_URL = location.href.split(/[?#]/)[0]
+const APP_URL = native ? SITE + 'app/' : location.href.split(/[?#]/)[0]
 /** Shown before everything else until someone is logged in with a confirmed email address. */
 function loginScreen(root) {
   const u = account.user, f = [], note = h('p.small', { role: 'alert' }), tell = (t, ok) => { note.textContent = T(t ?? ''); note.className = 'small ' + (ok ? 'accent' : 'red') }
@@ -514,7 +547,7 @@ function loginScreen(root) {
       else if (way === 'up') await account.signUp(name.trim().slice(0, 40), email, p)
       else { await account.forgot(email); return `If ${email} has an account, a link is on its way. Look in the spam folder too.` }
     })
-    const google = act(async () => { const { go, wait } = await account.googleStart(APP_URL); localStorage.google = JSON.stringify({ ...wait, invite: askJoin }); location.assign(go); await new Promise(r => setTimeout(r, 8000)) })
+    const google = act(async () => { const { go, wait } = await account.googleStart(APP_URL); if (native) { const back = await native.login(go); if (!back) return; return account.googleEnd(back, wait) } localStorage.google = JSON.stringify({ ...wait, invite: askJoin }); location.assign(go); await new Promise(r => setTimeout(r, 8000)) })
     body = [h('h2', {}, { in: 'Log in', up: 'Create an account', forgot: 'Forgot password' }[way]),
       way === 'forgot' ? h('p.muted', {}, "We'll send you a link to choose a new one.") : [btn([h('b.accent', {}, 'G'), ' Continue with Google'], google), h('p.sub.or', {}, 'or with email')],
       h('form.stack', { onsubmit: e => { e.preventDefault(); go() } }, way === 'up' && field('Your name', { value: typed.name, maxLength: 40, autocomplete: 'name', oninput: keep('name') }), field('Email', { type: 'email', value: typed.email, autocomplete: 'email', autocapitalize: 'none', oninput: keep('email') }),
@@ -541,6 +574,7 @@ function stopPush() { pushOn = null; live.key = null; follow(); DB.write({}, ['p
 const told = () => Promise.race([live.queue, new Promise(r => setTimeout(r, 5000))])
 function quiet() { live.stopAll(); live.circles.filter(c => c.talk).forEach(c => live.talk(c.code, false)); stopPush(); live.announce(); walkie.sync(); restMode(); keepAwake() }
 function pushPanel(onlyIfOff) {
+  if (native) return h('div.note', {}, h('b', {}, 'Messages from your groups'), h('p', {}, 'They arrive while indieTrip is open. Notifications for them with the app closed are not in the iPhone app yet.'))
   const on = !!pushOn && pushable() && Notification.permission === 'granted'
   if (on) return onlyIfOff ? null : h('div.panel', {}, toggle('Notifications', 'Walkie-talkie calls, joining and sharing, someone who has stopped, and calls for help', true, () => { stopPush(); live.announce(); draw() }))
   if (!pushable()) return h('div.note', {}, h('b', {}, 'Notifications are off'), h('p', {}, apple && !standalone ? 'On iPhone they work only in the Home Screen app: tap Share → Add to Home Screen, then open indieTrip from there.' : apple ? 'They need iOS 16.4 or newer. Update your iPhone in Settings → General → Software Update.' : "This browser doesn't support them."))
@@ -549,6 +583,12 @@ function pushPanel(onlyIfOff) {
   return h('div.panel.stack', {}, h('b', {}, 'Turn on notifications'), h('p.sub', {}, 'Walkie-talkie calls, joining and sharing, someone who has stopped, and calls for help. They arrive with the app closed too.'), b)
 }
 export const mapLink = (p, dir) => apple ? `https://maps.apple.com/?${dir ? 'daddr' : 'q'}=${p.lat},${p.lng}` : dir ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}` : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`
+async function noticeDrives(on) {
+  if (!on) { localStorage.removeItem('detect'); tellNative(); return draw() }
+  const p = await native.always().catch(() => 'no')
+  if (p === 'always') localStorage.detect = '1'; else sheet('Allow "Always"', h('p.muted', {}, 'iPhones only let apps notice drives with this permission. Open the settings, tap Location and choose "Always". Then switch this on again.'), { ok: 'Open the settings', save: () => { native.settings() } })
+  tellNative(); draw()
+}
 const readHelp = async () => { try { help = (await DB.all()).help ?? [] } catch {} if (tab === 'live') liveScreen.list?.() }
 /** Takes away what a blocked person sent. */
 const forget = p => { help = help.filter(x => !x.id.endsWith(p.id)); DB.write({ help }).catch(() => {}); totals.run(); walkie.sync(); restMode(); keepAwake() }
@@ -575,7 +615,7 @@ navigator.serviceWorker?.addEventListener('message', e => { if (!account?.ready)
 let begun = false, old = false
 /** Everything that waits for the login. */
 function begin(first) {
-  if (!account.ready) { news.clearPops(); live.unwatch(); if (begun) { rec.pause(); if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; gps = 'off'; document.querySelectorAll('dialog').forEach(d => d.remove()); go('speedo') } else { tabs(); draw() } return }
+  if (!account.ready) { news.clearPops(); live.unwatch(); if (begun) { rec.pause(); stopGps(); document.querySelectorAll('dialog').forEach(d => d.remove()); go('speedo') } else { tabs(); draw() } return }
   if (localStorage.gps) startGps()
   begun = true; way = 'in'; go(first ?? (askJoin ? 'live' : rec.status === 'idle' && STARTS.some(x => x[0] === data.settings.startTab) ? data.settings.startTab : 'speedo')); if (askJoin) { joinForm('join', askJoin); askJoin = null }
   news.saidUpdate(old); tellDue(); startPush().catch(() => {}); if (tab !== 'live') follow(); guide.look(); keepAwake(); nameLater(); syncLater(1500)
@@ -585,8 +625,15 @@ const wrong = e => { if (!minor(e)) try { localStorage.wrong = report(e, news.VE
 addEventListener('error', e => wrong(e.error)); addEventListener('unhandledrejection', e => wrong(e.reason))
 /** Puts a copy or a backup in place of what is here. */
 export function replaceAll(d) { cloud.pause(); data = d; persist().then(ok => ok && toast('Backup restored')); draw() }
+/** The iPhone app opens this page in a login window, because Google only answers to this address. The answer goes back to the app. */
+function forApp(hash, google) {
+  if (hash.startsWith('#ios=')) { let u; try { u = new URL(decodeURIComponent(hash.slice(5))) } catch { return false } if (u.origin !== 'https://accounts.google.com') return false; sessionStorage.ios = '1'; location.replace(u.href); return true }
+  if (!google || !sessionStorage.ios) return false
+  sessionStorage.removeItem('ios'); location.replace('indietrip-login://back?' + hash.slice(1)); return true
+}
 async function main() {
   const hash = location.hash, google = /[#&](state|id_token|error)=/.test(hash)
+  if (!native && forApp(hash, google)) return
   askJoin = google ? null : Codes.find(decodeURIComponent(hash.slice(1).replace(/%(?![0-9a-f]{2})/gi, '')))
   if (hash) history.replaceState(null, '', location.pathname)     // neither a code nor a login should stay in the address bar
   let kv = {}
@@ -597,7 +644,7 @@ async function main() {
   account = new Account({ key: FIREBASE.key, load: kv.account, save: u => DB.write(u ? { account: u } : {}, u ? [] : ['account']).catch(failed), on: () => { if (account.ready !== was) { was = account.ready; cloud.enter().catch(failed).then(() => begin()) } else if (!was) draw() } })
   const ours = door(LIVE_URL, async () => account.user ? account.token() : null)
   live = new Live({ url: LIVE_URL, ...ours, load: kv.live, save: v => DB.write({ live: JSON.parse(JSON.stringify(v)) }).catch(failed), on: () => { tabs(); if (tab === 'live') redrawLive() } })
-  alerts = new Alerts({ live, server: PUSH_URL, bearer: () => account.token() }); live.key = pushOn?.token ?? null; live.heard = heard; live.tell = (c, k) => account.ready && alerts.tell(c, k)
+  alerts = new Alerts({ live, server: PUSH_URL, bearer: () => account.token(), ...(native && { fetch: native.push }) }); live.key = pushOn?.token ?? null; live.heard = heard; live.tell = (c, k) => account.ready && alerts.tell(c, k)
   guide = new Guide({ url: LIVE_URL, fetch: ours.fetch, live, load: kv.guide, save: v => { DB.write({ guide: v }).catch(failed) }, tell: (c, to) => account.ready && alerts.tell(c, 'plan', null, to || 'Point on the map'), kind: () => activeVehicle(data)?.type === 'bicycle' ? 'bike' : 'car', on: () => { if (tab === 'live') redrawLive(); else if (tab === 'speedo') dash.dashPaint() } })
   let beat = 0; setInterval(() => { if (account.ready && document.visibilityState === 'visible' && live.circles.length && (tab === 'live' || (guide.plan || live.active) && beat++ % 3 === 0)) guide.look() }, 20000)
   walkie = new Walkie({ live, sound: speaker, on: walkieChanged }); walkie.alert = c => alerts.talking(c); walkie.tidy(); walkie.sync(); restMode()
@@ -619,6 +666,7 @@ async function main() {
   pumps = new Pumps({ data: () => data, vehicle: () => rec.status === 'idle' ? activeVehicle(data) : data.vehicles.find(x => x.id === rec.vehicleId), load: kv.pumps, save: v => { DB.write({ pumps: v }).catch(failed) }, found: atPump, unknown: () => { if (tab === 'speedo') draw() } })
   startSky(kv.sky, v => { DB.write(v ? { sky: v } : {}, v ? [] : ['sky']).catch(failed) })
   live.expire(); live.retry(); if (kv.draft) { made = kv.draft.blocks ?? 0; rec.restore(draftOf(kv)) }
+  if (native) { const n = await native.ready(); if (account.ready && goesOn(n, draftOf(kv))) { rec.message = null; const c = rec.now; if (n.first < Date.now() - 5000) rec.now = () => n.first; rec.resume(); rec.now = c } if (n.permission === 'no') localStorage.removeItem('gps'); else if (n.permission !== 'ask') localStorage.gps = '1' }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
   navigator.storage?.persist?.().catch(() => {})
   if (google) {
