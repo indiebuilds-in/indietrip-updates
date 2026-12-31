@@ -41,7 +41,7 @@ export function speedoStat(id, r, d, v, km, now = Date.now()) {
     case 'fuel': { const t = tank(); return ['Fuel left', t ? '~' + t.percent : '—', t ? '%' : '', t && t.percent <= LOW ? 'amber' : null] }
     case 'range': { const t = tank(); return ['Range', t?.km != null ? '~' + Math.round(U.distVal(t.km * 1000, s)) : '—', U.distUnit(s)] }
     case 'temp': return ['Outside', ...(r.sky ? U.temp(r.sky.temp, s) : ['—', ''])]
-    case 'aqi': { const a = aqi(r.air, scaleOf(s)); return ['Air quality', a?.value ?? '—', '', a && a.color !== 'green' ? a.color : null] }
+    case 'aqi': { const a = aqi(r.air, scaleOf(s)); return ['Air quality', a?.text ?? '—', '', a && a.color !== 'green' ? a.color : null] }
     case 'wind': return ['Wind', r.sky?.wind == null ? '—' : Math.round(U.speed(r.sky.wind, s)), U.speedUnit(s)]
     case 'rain': { const c = chance(r.sky, now); return ['Rain chance', c ?? '—', c == null ? '' : '%'] }
     case 'sun': { const n = nextSun(r.sky, now); return [n?.[0] ?? 'Sunset', n ? U.time(n[1]) : '—'] }

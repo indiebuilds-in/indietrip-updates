@@ -1,7 +1,8 @@
 // Weather and air quality around the vehicle, and what to look out for. The Android app has the same in data/Weather.kt; both are tested with sky-cases.json.
-// It comes from Open-Meteo.com, asked only while the app is open, with a rounded place (about 1 km) and nothing else.
+// Weather comes from Open-Meteo.com, asked only while the app is open, with a rounded place (about 1 km) and nothing else.
+// Air is what the nearest official station in India measures (push/api/air.js). Far from one, Open-Meteo's estimate stands in, marked with ~.
 import { haversine } from './core.js'
-export const SKY_URL = 'https://api.open-meteo.com/v1/forecast', AIR_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality'
+export const SKY_URL = 'https://api.open-meteo.com/v1/forecast', AIR_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality', STATIONS_URL = 'https://indietrip-push-indie-builds.vercel.app/api/air'
 const MIN = 60000, HOUR = 60 * MIN
 export const askSky = (lat, lng) => `${SKY_URL}?latitude=${lat.toFixed(2)}&longitude=${lng.toFixed(2)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,visibility,uv_index&minutely_15=precipitation&forecast_minutely_15=12&hourly=precipitation_probability&forecast_hours=3&daily=sunrise,sunset&forecast_days=2&timeformat=unixtime&timezone=auto`
 export const askAir = (lat, lng) => `${AIR_URL}?latitude=${lat.toFixed(2)}&longitude=${lng.toFixed(2)}&current=us_aqi,pm2_5,pm10&hourly=pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide,ozone,carbon_monoxide&past_hours=24&forecast_hours=1&timeformat=unixtime`
@@ -27,11 +28,23 @@ export function indiaIndex(hourly) {
   return dust ? worst : null
 }
 export function airOf(o) { const c = o?.current; if (!c) throw Error('no air'); return { pm25: num(c.pm2_5), pm10: num(c.pm10), us: num(c.us_aqi), in: indiaIndex(o.hourly) } }
+
+// The stations give India's index for each kind of dust. Backwards it is the dust in the air, and from that comes the American index.
+const along = (x, from, to) => { let i = 1; while (i < from.length - 1 && x > from[i]) i++; return Math.min(to[to.length - 1], to[i - 1] + (x - from[i - 1]) / (from[i] - from[i - 1]) * (to[i] - to[i - 1])) }
+const US_STEPS = [0, 50, 100, 150, 200, 300, 500], US = { pm2_5: [0, 9, 35.4, 55.4, 125.4, 225.4, 325.4], pm10: [0, 54, 154, 254, 354, 424, 604] }
+export const inIndia = (lat, lng) => lat > 6 && lat < 38 && lng > 68 && lng < 98
+/** What the nearest station measured in the last four hours, or null when none is within 30 km. */
+export function nearest(o, lat, lng, now) {
+  let best = null, far = 30000
+  for (const [place, a, b, t, index, p25, p10] of o?.s ?? []) { const m = haversine(a, b, lat, lng), age = now - t * 1000; if (m > far || age < -HOUR || age >= 4 * HOUR) continue; far = m; best = { place, at: t * 1000, km: Math.round(m / 100) / 10, in: index, p25, p10 } }
+  if (!best) return null; const { p25, p10, ...r } = best, pm25 = p25 == null ? null : along(p25, STEPS, LIMITS.pm2_5), pm10 = p10 == null ? null : along(p10, STEPS, LIMITS.pm10), us = [pm25 != null && along(pm25, US.pm2_5, US_STEPS), pm10 != null && along(pm10, US.pm10, US_STEPS)].filter(v => v !== false)
+  return { ...r, pm25, pm10, us: us.length ? Math.max(...us) : null }
+}
 const BANDS = { in: [[50, 'Good', 'green'], [100, 'Satisfactory', 'green'], [200, 'Moderate', 'amber'], [300, 'Poor', 'red'], [400, 'Very poor', 'red'], [1e9, 'Severe', 'red']], us: [[50, 'Good', 'green'], [100, 'Moderate', 'amber'], [150, 'Unhealthy for some', 'amber'], [200, 'Unhealthy', 'red'], [300, 'Very unhealthy', 'red'], [1e9, 'Hazardous', 'red']] }
 const HERE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return '' } })()
 export const scaleOf = (s, zone = HERE) => s.aqiScale === 'in' || s.aqiScale === 'us' ? s.aqiScale : /^Asia\/(Kolkata|Calcutta)$/.test(zone) ? 'in' : 'us'
-/** { value, word, color } or null. */
-export function aqi(air, scale) { const v = air?.[scale]; if (v == null) return null; const [, word, color] = BANDS[scale].find(b => v <= b[0]); return { value: Math.round(v), word, color } }
+/** { value, text, word, color } or null. An estimate has a ~ in its text. */
+export function aqi(air, scale) { const v = air?.[scale]; if (v == null) return null; const [, word, color] = BANDS[scale].find(b => v <= b[0]); return { value: Math.round(v), text: (air.place ? '' : '~') + Math.round(v), word, color } }
 
 /** Words and a picture for a weather code. */
 export function look(code, day = true) {
@@ -76,15 +89,16 @@ export class Weather {
   /** What is known and still true enough to show. */
   part(k, keep) { const p = this.kept[k], t = this.now(); return p && t - p.at >= -MIN && t - p.at < keep ? p.v : null }
   get sky() { return this.part('sky', 90 * MIN) }
-  get air() { return this.part('air', 4 * HOUR) }
+  get air() { const v = this.part('air', 4 * HOUR); return v?.at && this.now() - v.at >= 4 * HOUR ? null : v }
   get at() { return this.kept.sky?.at ?? null }
-  async check(lat, lng) { if (lat == null) return; await Promise.all([this.one('sky', lat, lng, 20 * MIN, askSky, skyOf), this.one('air', lat, lng, 60 * MIN, askAir, airOf)]) }
+  async check(lat, lng) { if (lat == null) return; await Promise.all([this.one('sky', lat, lng, 20 * MIN, askSky, skyOf), this.one('air', lat, lng, (this.kept.air?.v.place ? 30 : 60) * MIN, askAir, airOf)]) }
+  async measured(la, ln) { if (!inIndia(la, ln)) return null; try { return nearest(await this.get(STATIONS_URL), la, ln, this.now()) } catch { return null } }
   async one(k, lat, lng, every, ask, read) {
     const p = this.kept[k], t = this.now(), age = p ? t - p.at : Infinity, w = this.wait[k]
     if (this.busy[k] || (w && t < w.until && t > w.until - 2 * HOUR)) return
     if (age >= 0 && age < every && (age < 5 * MIN || haversine(p.lat, p.lng, lat, lng) < 10000)) return
     this.busy[k] = true; const la = +lat.toFixed(2), ln = +lng.toFixed(2)
-    try { const v = read(await this.get(ask(la, ln))); this.kept = { ...this.kept, [k]: { at: this.now(), lat: la, lng: ln, v } }; delete this.wait[k]; this.save(this.kept); this.on() }
+    try { const v = (k === 'air' && await this.measured(la, ln)) || read(await this.get(ask(la, ln))); this.kept = { ...this.kept, [k]: { at: this.now(), lat: la, lng: ln, v } }; delete this.wait[k]; this.save(this.kept); this.on() }
     catch (e) { const n = (w?.n ?? 0) + 1; this.wait[k] = { n, until: this.now() + (e?.status === 429 ? 60 : Math.min(30, 2 ** n)) * MIN } }
     finally { this.busy[k] = false }
   }

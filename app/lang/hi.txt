@@ -1758,7 +1758,9 @@ Gusts|झोंके
 Visibility|दृश्यता
 UV index|UV सूचकांक
 Show less|कम दिखाएँ
-For a rounded place near you. A weather model works out the air quality, so a measuring station nearby can say something else.|आपके पास की एक मोटी जगह के लिए। हवा की गुणवत्ता एक मौसम मॉडल से निकाली जाती है, इसलिए पास का मापन केंद्र कुछ और बता सकता है।
+Air quality measured at {}, {} km from you, at {}. It is an average of the last 24 hours, as India's index works.|हवा की गुणवत्ता {} में मापी गई, आपसे {} किमी दूर, {} बजे। यह पिछले 24 घंटों का औसत है, जैसा भारत का सूचकांक काम करता है।
+The ~ means an estimate: no measuring station near you answered. The real air can be much worse.|~ का मतलब अनुमान है: पास के किसी मापन केंद्र से जवाब नहीं मिला। असली हवा इससे कहीं ख़राब हो सकती है।
+Air quality data by CPCB, data.gov.in|हवा की गुणवत्ता के आँकड़े: CPCB, data.gov.in
 Weather and air quality|मौसम और हवा की गुणवत्ता
 On the Speedo tab and the dashboard, with a warning for rain, fog, wind, ice, heat and poor air. Asks Open-Meteo.com for a rounded place near you while indieTrip is open|स्पीडो टैब और डैशबोर्ड पर, बारिश, कोहरा, तेज़ हवा, बर्फ़, गर्मी और ख़राब हवा की चेतावनी के साथ। indieTrip खुला रहने पर Open-Meteo.com से आपके पास की एक मोटी जगह का मौसम पूछता है
 Air quality index|हवा की गुणवत्ता का सूचकांक

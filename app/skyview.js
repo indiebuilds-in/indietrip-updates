@@ -28,15 +28,16 @@ export function paintSky(box) {
   const s = data.settings, { sky, air } = skyNow(), now = Date.now(), a = aqi(air, scaleOf(s)), warn = signs().all, sun = nextSun(sky, now), rain = chance(sky, now)
   const key = JSON.stringify([sky, air, warn, opened, s, rain, sun]); if (box.dataset.key === key) return; box.dataset.key = key
   const [word, pic] = sky ? look(sky.code, sky.day) : ['Air quality', 'air'], t = sky && U.temp(sky.temp, s), cell = (l, v, u = '') => v != null && stat(l, v, u), fast = (l, v) => v != null && stat(l, Math.round(U.speed(v, s)), U.speedUnit(s)), round = v => v == null ? null : Math.round(v), metric = s.units === 'metric'
-  box.replaceChildren(...[(sky || a) && h('button.skyline', { type: 'button', 'aria-expanded': String(opened), onclick: () => { opened = !opened; paintSky(box) } }, icon(pic), t && h('b.num', { translate: 'no' }, t[0] + '°'), h('span.grow.cut', {}, word), a && h('span.aqi.' + a.color, {}, h('b.num', { translate: 'no' }, 'AQI ' + a.value), h('span.cut', {}, a.word))),
+  box.replaceChildren(...[(sky || a) && h('button.skyline', { type: 'button', 'aria-expanded': String(opened), onclick: () => { opened = !opened; paintSky(box) } }, icon(pic), t && h('b.num', { translate: 'no' }, t[0] + '°'), h('span.grow.cut', {}, word), a && h('span.aqi.' + a.color, {}, h('b.num', { translate: 'no' }, 'AQI ' + a.text), h('span.cut', {}, a.word))),
     ...warn.map(([id, words, col]) => h('div.warnline.' + col, {}, icon(id), h('span', {}, words))),
     opened && (sky || a) && h('div.grid', {}, sky && [cell('Feels like', sky.feels == null ? null : U.temp(sky.feels, s)[0], t[1]), cell('Rain chance', rain, '%'), cell('Humidity', round(sky.humidity), '%'), fast('Wind', sky.wind), fast('Gusts', sky.gust), cell('Visibility', sky.seeing == null ? null : +(sky.seeing / (metric ? 1000 : 1609.344)).toFixed(sky.seeing < 10000 ? 1 : 0), metric ? 'km' : 'mi'), cell('UV index', round(sky.uv)), sun && cell(sun[0], U.time(sun[1]))],
       air && [cell('PM2.5', round(air.pm25), 'µg/m³'), cell('PM10', round(air.pm10), 'µg/m³')]),
-    opened && (sky || a) && h('p.sub', {}, 'For a rounded place near you. A weather model works out the air quality, so a measuring station nearby can say something else.'),
+    opened && a && h('p.sub', {}, air.place ? `Air quality measured at ${air.place}, ${air.km} km from you, at ${U.time(air.at)}. It is an average of the last 24 hours, as India's index works.` : 'The ~ means an estimate: no measuring station near you answered. The real air can be much worse.'),
+    opened && air?.place && h('p.sub', {}, h('a', { href: 'https://www.data.gov.in/resource/real-time-air-quality-index-various-locations', target: '_blank', rel: 'noopener', translate: 'no' }, 'Air quality data by CPCB, data.gov.in')),
     opened && (sky || a) && h('p.sub', {}, h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener', translate: 'no' }, 'Weather data by Open-Meteo.com'), weather.at && h('span.num', {}, ' · ' + U.time(weather.at)))].filter(Boolean))
 }
 /** Temperature and air in a few letters. */
 export function skyShort(ink) {
-  const s = data.settings, { sky, air } = skyNow(), a = aqi(air, scaleOf(s)), c = ink ?? colors(), q = a && h('b.num', { translate: 'no' }, 'AQI ' + a.value); if (q && a.color !== 'green') q.style.color = c[a.color]
+  const s = data.settings, { sky, air } = skyNow(), a = aqi(air, scaleOf(s)), c = ink ?? colors(), q = a && h('b.num', { translate: 'no' }, 'AQI ' + a.text); if (q && a.color !== 'green') q.style.color = c[a.color]
   if (q) q.title = T(a.word); return [sky && icon(look(sky.code, sky.day)[1]), sky && h('b.num', { translate: 'no' }, U.temp(sky.temp, s)[0] + '°'), q].filter(Boolean)
 }

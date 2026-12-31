@@ -1,6 +1,8 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.39.1|1.32.1|2026-12-31
+- Air quality (AQI) can now come from the nearest official measuring station in India, with its name and the time. A ~ before the number means an estimate. || हवा की गुणवत्ता (AQI) अब भारत के सबसे नज़दीकी सरकारी मापन केंद्र से आ सकती है, उसके नाम और समय के साथ। संख्या से पहले ~ का मतलब अनुमान है।
 # -|1.32.0|2026-12-31
 w Made ready for the indieTrip app for iPhone. Nothing changes in the web app. || iPhone के लिए indieTrip ऐप की तैयारी। वेब ऐप में कुछ नहीं बदलता।
 # 1.39.0|1.31.3|2026-12-31
