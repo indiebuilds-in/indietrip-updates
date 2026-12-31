@@ -1,7 +1,7 @@
 {
-  "versionCode": 50,
-  "versionName": "1.35.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.35.0-direct.apk",
-  "sha256": "47399d0bbf31391b08578051ce80ab11739ca4c66ecc7e539be0ef5cce0cd7b9",
-  "notes": "Trips can start when your phone connects to the car's Bluetooth, and end when it disconnects. Choose your car in Settings, Driving."
+  "versionCode": 51,
+  "versionName": "1.36.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.36.0-direct.apk",
+  "sha256": "bdebe0087ef8dbcb52d6e8cb9215d038be5527b28608fe06c371a494d46a3a25",
+  "notes": "Demo drives that older versions saved can be cleaned up. indieTrip asks you once, and can take their distance off the odometer."
 }

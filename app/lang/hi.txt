@@ -116,6 +116,14 @@ Your phone disconnected from the car.|आपका फ़ोन गाड़ी 
 Tap to start the trip.|ट्रिप शुरू करने के लिए टैप करें।
 Bluetooth disconnected — trip saved|ब्लूटूथ अलग हुआ, ट्रिप सेव हो गई
 Trips begin when your phone connects to the car's Bluetooth.|फ़ोन गाड़ी के ब्लूटूथ से जुड़ते ही ट्रिप शुरू होती है।
+Clean up old demo drives?|पुरानी डेमो ड्राइव हटाएँ?
+1 demo drive is saved with your trips.|आपकी ट्रिप में 1 डेमो ड्राइव सेव है।
+{} demo drives are saved with your trips.|आपकी ट्रिप में {} डेमो ड्राइव सेव हैं।
+They go to Recently deleted for 30 days. Their made-up 0–100 times are removed. Your real trips stay as they are.|वे 30 दिन के लिए "हाल में हटाई गई" में जाती हैं। उनके नकली 0–100 समय हट जाते हैं। आपकी असली ट्रिप वैसी ही रहती हैं।
+Take their distance off the odometer|उनकी दूरी ओडोमीटर से घटाएँ
+Switch this off if you've already corrected the odometer yourself.|अगर आपने ओडोमीटर ख़ुद ठीक कर लिया है तो इसे बंद करें।
+Keep them|रहने दें
+Clean up|हटाएँ
 Auto-start trips|ट्रिप अपने-आप शुरू करें
 Auto-stop when parked|पार्क करने पर अपने-आप बंद करें
 Automatic trips|अपने-आप शुरू हुई ट्रिप

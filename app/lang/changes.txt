@@ -1,6 +1,8 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.36.0|-|2026-12-31
+- Demo drives that older versions saved can be cleaned up. indieTrip asks you once, and can take their distance off the odometer. || पुराने वर्ज़न में सेव हुई डेमो ड्राइव अब हटाई जा सकती हैं। indieTrip एक बार पूछता है और उनकी दूरी ओडोमीटर से घटा सकता है।
 # 1.35.0|-|2026-12-31
 - Trips can start by themselves when your phone connects to the car's Bluetooth, and end when it disconnects. Choose your car under [[Driving>settings/driving]]. || फ़ोन गाड़ी के ब्लूटूथ से जुड़ते ही ट्रिप अपने-आप शुरू हो सकती है और अलग होते ही ख़त्म। अपनी गाड़ी [[ड्राइविंग>settings/driving]] में चुनें।
 # 1.34.3|-|2026-12-30
