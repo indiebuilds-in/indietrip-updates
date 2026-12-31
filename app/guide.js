@@ -32,10 +32,10 @@ function kindOf({ type, modifier: m = '' }) {
 /** An answer of the routing service (OSRM) as {pts, cum, length, secs, turns: [{at, kind, exit, name}]}. Null when there is no way. */
 export function readWay(o) {
   const r = o?.routes?.[0]; if (!r) return null; const pts = [], cum = [], turns = []
-  for (const s of r.legs.flatMap(l => l.steps)) {
-    const kind = kindOf(s.maneuver), line = unpack(s.geometry)
+  for (const [leg, s] of r.legs.flatMap((l, i) => l.steps.map(s => [i, s]))) {
+    const k0 = kindOf(s.maneuver), kind = k0 === 'arrive' && leg < r.legs.length - 1 ? 'stop' : k0, line = unpack(s.geometry)
     for (const p of line) { const q = pts.at(-1); if (q && q[0] === p[0] && q[1] === p[1]) continue; cum.push(q ? cum.at(-1) + haversine(...q, ...p) : 0); pts.push(p) }
-    if (kind) { const first = line[0], k = kind === 'arrive' ? pts.length - 1 : pts.findLastIndex(p => first && p[0] === first[0] && p[1] === first[1]); turns.push({ at: cum[k] ?? 0, kind, exit: s.maneuver.exit ?? 0, name: s.name || s.ref || '' }) }
+    if (kind) { const first = line[0], k = k0 === 'arrive' ? pts.length - 1 : pts.findLastIndex(p => first && p[0] === first[0] && p[1] === first[1]); turns.push({ at: cum[k] ?? 0, kind, exit: s.maneuver.exit ?? 0, name: s.name || s.ref || '' }) }
   }
   return pts.length > 1 ? { pts, cum, length: cum.at(-1), secs: r.duration, turns } : null
 }
@@ -64,7 +64,7 @@ export function coast(at, fixAt, kmh, now) {
   if (!at?.way || !fixAt || now - fixAt < 4000 || at.off > 70 || kmh < 5) return null
   return Math.min(at.way.length, at.along + kmh / 3.6 * Math.min(now - fixAt, 120000) / 1000)
 }
-const SAY = { left: 'Turn left', right: 'Turn right', 'slight-left': 'Keep left', 'slight-right': 'Keep right', 'sharp-left': 'Turn sharp left', 'sharp-right': 'Turn sharp right', uturn: 'Make a U-turn', arrive: 'Arrive at the destination' }
+const SAY = { left: 'Turn left', right: 'Turn right', 'slight-left': 'Keep left', 'slight-right': 'Keep right', 'sharp-left': 'Turn sharp left', 'sharp-right': 'Turn sharp right', uturn: 'Make a U-turn', arrive: 'Arrive at the destination', stop: 'Arrive at your stop' }
 export const sayTurn = t => t.kind === 'round' ? t.exit ? `Roundabout: take exit ${t.exit}` : 'Enter the roundabout' : SAY[t.kind] ?? 'Go on'
 /** A distance to a turn, rounded so it doesn't flicker. */
 export function near(m, s) { if (U.metric(s)) return m < 950 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} km`; const mi = m / 1609.344; return mi < .19 ? `${Math.max(50, Math.round(m * 3.28084 / 50) * 50)} ft` : `${mi.toFixed(mi < 9.95 ? 1 : 0)} mi` }
@@ -72,9 +72,9 @@ export const lasts = secs => { const m = Math.max(1, Math.round(secs / 60)); ret
 
 // ------------------------------------------------------------------ the plan
 const spot = p => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180 ? { n: String(p.n ?? '').slice(0, 60), lat: p.lat, lng: p.lng } : null
-export function readPlan(text) { try { const o = JSON.parse(text); return Number.isFinite(o.at) ? { from: spot(o.from), to: spot(o.to), n: String(o.n ?? '').slice(0, 24), at: o.at } : null } catch { return null } }
+export function readPlan(text) { try { const o = JSON.parse(text); return Number.isFinite(o.at) ? { from: spot(o.from), to: spot(o.to), n: String(o.n ?? '').slice(0, 24), at: o.at, ...(Array.isArray(o.via) && o.via.length && { via: o.via.map(spot).filter(Boolean).slice(0, 5) }) } : null } catch { return null } }
 /** The plan as text that fits in one record. */
-export function writePlan(p) { for (let size = 60; ; size -= 10) { const cut = s => s && { n: [...s.n].slice(0, size).join(''), lat: +s.lat.toFixed(6), lng: +s.lng.toFixed(6) }, t = JSON.stringify({ from: cut(p.from), to: cut(p.to), n: p.n, at: p.at }); if (size <= 10 || new TextEncoder().encode(t).length <= 560) return t } }
+export function writePlan(p) { for (let size = 60; ; size -= 10) { const cut = s => s && { n: [...s.n].slice(0, size).join(''), lat: +s.lat.toFixed(6), lng: +s.lng.toFixed(6) }, t = JSON.stringify({ from: cut(p.from), to: cut(p.to), n: p.n, at: p.at, ...(p.via?.length && { via: p.via.map(cut) }) }); if (size <= 0 || new TextEncoder().encode(t).length <= 560) return t } }
 
 export class Guide {
   /** `kind()` says which roads to use: car or bike. `tell(circle, place)` lets the others know. */
@@ -89,8 +89,10 @@ export class Guide {
     const { solo, plans, off } = this.state, all = this.live.circles.map(c => plans[c.code] && { ...plans[c.code], code: c.code }).filter(p => p?.to && p.at > (off[p.code] ?? 0) && this.now() - p.at < DAYS); if (solo?.to) all.push(solo)
     const p = all.sort((a, b) => b.at - a.at)[0]; return p ? { ...p, codes: all.filter(x => x.code && x.at === p.at).map(x => x.code) } : null
   }
-  set(from, to, codes) {
-    const at = Math.max(this.now(), ...Object.values(this.state.plans).map(p => p.at + 1)), p = { from: spot(from), to: spot(to), n: this.live.name, at }; this.reset()
+  /** The stops still to come. Only the Android app sets them; here they are followed. */
+  get stops() { const p = this.plan; return p?.via?.slice(this.state.done?.at === p.at ? this.state.done.n : 0) ?? [] }
+  set(from, to, codes, via = []) {
+    const at = Math.max(this.now(), ...Object.values(this.state.plans).map(p => p.at + 1)), p = { from: spot(from), to: spot(to), n: this.live.name, at, ...(via.length && { via }) }; this.reset()
     if (codes.length) { this.state.solo = null; for (const c of codes) this.state.plans[c] = p; this.state.wait = [...new Set([...this.state.wait, ...codes])] } else this.state.solo = p
     this.save(); this.on(); this.live.circles.filter(c => codes.includes(c.code)).forEach(c => this.tell(c, p.to.n)); this.work(); return this.send(true)
   }
@@ -124,8 +126,8 @@ export class Guide {
     }).then(() => this.state.wait.length && this.send())
   }
   fix(lat, lng, acc) { if (acc != null && acc > 60) return; this.here = { lat, lng }; this.work() }
-  async load(a, b) {
-    const bike = this.kind() === 'bike', at = `/route/v1/driving/${[a, b].map(p => p.lng.toFixed(5) + ',' + p.lat.toFixed(5)).join(';')}?overview=false&steps=true&geometries=polyline`; let far = null
+  async load(a, b, via = []) {
+    const bike = this.kind() === 'bike', at = `/route/v1/driving/${[a, ...via, b].map(p => p.lng.toFixed(5) + ',' + p.lat.toFixed(5)).join(';')}?overview=false&steps=true&geometries=polyline`; let far = null
     for (const root of [`${WAYS}/routed-${bike ? 'bike' : 'car'}`, ...(bike ? [] : [SPARE])]) try {
       const r = await this.fetch(root + at, { credentials: 'omit', signal: AbortSignal.timeout?.(20000) }), o = await r.json(); if (o.code === 'NoRoute' || o.code === 'NoSegment') { far = 'No road leads there.'; continue } const w = r.ok && readWay(o); if (w) return w
     } catch { /* the other one */ }
@@ -138,15 +140,19 @@ export class Guide {
     if (way && here) {
       let f = locate(way, here.lat, here.lng, this.at?.along)
       if (this.own && this.shared) { const g = locate(this.shared, here.lat, here.lng); if (g.off < 25) { this.own = null; way = this.shared; f = g } }       // back on the way that everyone has
+      // A stop counts when we were at it, or have driven past it
+      const from = this.own ? this.base ?? 0 : 0, was = this.at?.way === way ? this.at.along : null
+      way.turns.filter(t => t.kind === 'stop').forEach((t, i) => { const n = this.state.done?.at === p.at ? this.state.done.n : 0; if (from + i !== n) return; const q = placeOn(way, t.at)
+        if (haversine(q.lat, q.lng, here.lat, here.lng) < 60 || was != null && was < t.at && f.along >= t.at && f.along - was < 500) { this.state.done = { at: p.at, n: n + 1 }; this.save() } })
       this.at = { ...f, way, ...ahead(way, f.along) }; this.astray = f.off > OFF ? this.astray + 1 : 0
       if (!this.arrived && this.at.left < 40 && f.off < OFF) this.arrived = p.at
     }
     const need = !this.shared && p.from ? 'shared' : here && (!way || this.astray >= 3) && this.arrived !== p.at ? 'own' : null
     if (!need || this.busy || this.now() - this.triedAt < this.pause) return this.on()
-    this.busy = true; this.triedAt = this.now(); let w = null, trouble = null
-    try { w = await this.load(need === 'shared' ? p.from : here, p.to) } catch (e) { trouble = e.message }
+    this.busy = true; this.triedAt = this.now(); let w = null, trouble = null; const done = p.via?.length && this.state.done?.at === p.at ? this.state.done.n : 0
+    try { w = await this.load(need === 'shared' ? p.from : here, p.to, (p.via ?? []).slice(need === 'shared' ? 0 : done)) } catch (e) { trouble = e.message }
     this.busy = false; if (this.plan?.at !== p.at) { this.triedAt = 0; return this.work() }       // another plan came meanwhile
-    this.problem = trouble; if (w) { this[need] = w; this.astray = 0; this.at = null; this.pause = 15000; if (need === 'shared') this.triedAt = 0 } else this.pause = Math.min(300000, this.pause * 2)
+    this.problem = trouble; if (w) { this[need] = w; if (need === 'own') this.base = done; this.astray = 0; this.at = null; this.pause = 15000; if (need === 'shared') this.triedAt = 0 } else this.pause = Math.min(300000, this.pause * 2)
     return w ? this.work() : this.on()
   }
 }

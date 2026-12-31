@@ -1993,3 +1993,93 @@ Version {} is here|वर्शन {} आ गया है
 An update is here|अपडेट आ गया है
 Weather on the dashboard|डैशबोर्ड पर मौसम
 Rain, snow, fog, clouds and lightning move behind the dials, as it is outside right now|डायल के पीछे बारिश, बर्फ़, कोहरा, बादल और बिजली, जैसा अभी बाहर मौसम है
+In {} metres|{} मीटर बाद
+In {} kilometres|{} किलोमीटर बाद
+In 1 kilometre|1 किलोमीटर बाद
+In {} feet|{} फ़ुट बाद
+In {} miles|{} मील बाद
+In 1 mile|1 मील बाद
+in {} metres|{} मीटर बाद
+in {} kilometres|{} किलोमीटर बाद
+in 1 kilometre|1 किलोमीटर बाद
+in {} feet|{} फ़ुट बाद
+in {} miles|{} मील बाद
+in 1 mile|1 मील बाद
+{} metres|{} मीटर
+{} kilometres|{} किलोमीटर
+1 kilometre|1 किलोमीटर
+{} feet|{} फ़ुट
+{} miles|{} मील
+1 mile|1 मील
+Route found|रास्ता मिल गया
+New route|नया रास्ता
+about {} minutes|लगभग {} मिनट
+about {} hours {} minutes|लगभग {} घंटे {} मिनट
+in about {} min|लगभग {} मिनट में
+in about {} h {} min|लगभग {} घंटे {} मिनट में
+the next pump is in {} metres|अगला पंप {} मीटर दूर है
+the next pump is in {} kilometres|अगला पंप {} किलोमीटर दूर है
+the next pump is in 1 kilometre|अगला पंप 1 किलोमीटर दूर है
+the next pump is in {} feet|अगला पंप {} फ़ुट दूर है
+the next pump is in {} miles|अगला पंप {} मील दूर है
+the next pump is in 1 mile|अगला पंप 1 मील दूर है
+no pump found nearby|पास में कोई पंप नहीं मिला
+Speed camera|स्पीड कैमरा
+Speed camera ahead|आगे स्पीड कैमरा है
+Sharp bend to the left|बाईं ओर तीखा मोड़
+Sharp bend to the right|दाईं ओर तीखा मोड़
+slow down|धीरे चलाएँ
+Arrive at your stop|पड़ाव पर पहुँचें
+You have reached your stop|आप अपने पड़ाव पर पहुँच गए
+You are at your vehicle|आप अपनी गाड़ी के पास हैं
+Your vehicle|आपकी गाड़ी
+Fuel is low|ईंधन कम है
+Fuel is low: {}%|ईंधन कम है: {}%
+Fuel for about {}|लगभग {} के लिए ईंधन बचा है
+No CNG pump found on the map within reach.|पहुँच में कोई CNG पंप नक्शे पर नहीं मिला।
+No petrol pump found on the map within reach.|पहुँच में कोई पेट्रोल पंप नक्शे पर नहीं मिला।
+CNG pump|CNG पंप
+Thunderstorm expected|आँधी-तूफ़ान की संभावना
+Snow or ice expected|बर्फ़ की संभावना
+Heavy rain expected|भारी बारिश की संभावना
+Fog expected|कोहरे की संभावना
+Rain expected|बारिश की संभावना
+Speed limit of the road: {}|सड़क की गति सीमा: {}
+Turn the voice off|आवाज़ बंद करें
+Turn the voice on|आवाज़ चालू करें
+Routes|रास्ते
+Fastest|सबसे तेज़
+Stop in {}|{} बाद पड़ाव
+Remove this stop|यह पड़ाव हटाएँ
+Add a stop|पड़ाव जोड़ें
+Hotel|होटल
+The map service didn't answer. Try again in a moment.|नक्शा सेवा ने जवाब नहीं दिया। थोड़ी देर में फिर कोशिश करें।
+The map service didn't answer. indieTrip tries again by itself.|नक्शा सेवा ने जवाब नहीं दिया। indieTrip अपने-आप फिर कोशिश करेगा।
+Looking along the way…|रास्ते के आसपास खोज रहे हैं…
+Nothing found on the map along the next 100 km.|अगले 100 km में नक्शे पर कुछ नहीं मिला।
+Pumps on the way|रास्ते के पंप
+Only CNG|केवल CNG
+Looking for pumps…|पंप खोज रहे हैं…
+No CNG pump on the map in the part looked at so far.|अब तक देखे गए हिस्से में नक्शे पर कोई CNG पंप नहीं है।
+No petrol pump on the map in the part looked at so far.|अब तक देखे गए हिस्से में नक्शे पर कोई पेट्रोल पंप नहीं है।
+Tap a pump to stop there. The map doesn't know every pump, or whether it's open.|वहाँ रुकने के लिए पंप पर टैप करें। नक्शे पर हर पंप नहीं है, और वह खुला है या नहीं, यह भी नहीं पता।
+Distance as the crow flies. The road is longer.|यह सीधी दूरी है। सड़क से दूरी ज़्यादा होगी।
+Add as a stop|पड़ाव बनाएँ
+Where I parked|गाड़ी कहाँ खड़ी है
+Walk back|पैदल जाएँ
+On foot|पैदल
+On the way|रास्ते में
+Voice directions|बोलकर दिशा बताना
+Says the next turn and the warnings, in the language of the app. If your phone has no Hindi voice, it speaks English|अगला मोड़ और चेतावनियाँ ऐप की भाषा में बोलता है। फ़ोन में हिंदी आवाज़ न हो तो अंग्रेज़ी में बोलता है
+Hear an example|नमूना सुनें
+Speed limit of the road|सड़क की गति सीमा
+Shown beside your speed. Many roads in India have no limit on the map, then nothing is shown|आपकी गति के पास दिखती है। भारत की कई सड़कों की सीमा नक्शे पर नहीं है, तब कुछ नहीं दिखता
+Speed cameras|स्पीड कैमरे
+Warns before a camera that is on the map. Many are missing there|नक्शे पर मौजूद कैमरे से पहले चेतावनी देता है। वहाँ कई कैमरे नहीं हैं
+Sharp bends|तीखे मोड़
+Warns when you come to a sharp bend too fast. Works while a route is shown|तीखे मोड़ पर बहुत तेज़ आने पर चेतावनी देता है। रास्ता दिखते समय काम करता है
+When fuel is left for about 50 km, shows a pump you can still reach. Needs the fuel level in the Garage|जब लगभग 50 km का ईंधन बचे, तो ऐसा पंप दिखाता है जहाँ तक आप पहुँच सकें। इसके लिए गैराज में ईंधन का स्तर भरा होना चाहिए
+For pumps, food, hotels, speed limits and cameras, indieTrip asks the map service Overpass. It gets the line of your route, or a place rounded to about 1 km. For the weather on the way, Open-Meteo.com gets rounded places on the route. Neither gets your name or account. The line of the route is only sent while you follow a route. Limits, cameras and the low fuel help can be turned off under Driving, the weather under Speedometer.|पंप, खाना, होटल, गति सीमा और कैमरों के लिए indieTrip नक्शा सेवा Overpass से पूछता है। उसे आपके रास्ते की रेखा या लगभग 1 km तक गोल की गई जगह मिलती है। रास्ते के मौसम के लिए Open-Meteo.com को रास्ते की गोल की गई जगहें मिलती हैं। दोनों को आपका नाम या खाता नहीं मिलता। रास्ते की रेखा तभी भेजी जाती है जब आप किसी रास्ते पर चल रहे हों। गति सीमा, कैमरे और कम ईंधन की मदद को ड्राइविंग में, और मौसम को स्पीडोमीटर में बंद कर सकते हैं।
+Stop there|वहाँ रुकें
+Why is no speed limit or camera shown?|गति सीमा या कैमरा क्यों नहीं दिखता?
+They come from OpenStreetMap, a free map made by volunteers. Many roads in India have no speed limit there yet, and many cameras and pumps are missing. Always follow the signs on the road.|ये OpenStreetMap से आते हैं, जो स्वयंसेवकों का बनाया मुफ़्त मैप है। भारत की कई सड़कों की गति सीमा वहाँ अभी नहीं है, और कई कैमरे और पंप भी नहीं हैं। हमेशा सड़क के संकेतों का पालन करें।

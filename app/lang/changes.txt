@@ -1,6 +1,14 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.39.0|1.31.3|2026-12-31
+a Spoken directions and warnings, in English or Hindi. Turn the voice on or off next to the route or under [[Driving>settings/driving]]. || बोलकर दिशा और चेतावनी, हिंदी या अंग्रेज़ी में। आवाज़ को रास्ते के पास या [[ड्राइविंग>settings/driving]] में चालू या बंद करें।
+a On the [[Live>live]] page: choose between routes, add stops for fuel, food or a hotel, and see the petrol and CNG pumps ahead with their distance. || [[लाइव>live]] पेज पर: रास्तों में से चुनें, ईंधन, खाने या होटल के लिए पड़ाव जोड़ें, और आगे के पेट्रोल और CNG पंप दूरी के साथ देखें।
+a When fuel runs low, indieTrip shows a pump you can still reach. || ईंधन कम होने पर indieTrip ऐसा पंप दिखाता है जहाँ तक आप पहुँच सकें।
+a The speed limit of the road beside your speed, and warnings for speed cameras and sharp bends, where the map knows them. || आपकी स्पीड के पास सड़क की गति सीमा, और स्पीड कैमरों व तीखे मोड़ों की चेतावनी, जहाँ मैप को पता हो।
+a Rain, fog or storms expected on your route at the time you get there. || रास्ते में बारिश, कोहरा या तूफ़ान, उस समय के लिए जब आप वहाँ पहुँचेंगे।
+a Where I parked: one tap on the [[Drive>speedo]] tab leads you back to your vehicle on foot. || गाड़ी कहाँ खड़ी है: [[ड्राइव>speedo]] टैब पर एक टैप आपको पैदल गाड़ी तक वापस ले जाता है।
+w Routes that a friend shares from the Android app now lead you along their stops too. || दोस्त के Android ऐप से साझा किए रास्ते अब आपको उनके पड़ावों से भी ले जाते हैं।
 # 1.38.0|-|2026-12-31
 - The Android Auto screen is now part of the normal Android app. Installed from Google Play, indieTrip appears in the car by itself. More under [[Help>settings/help]]. || Android Auto की स्क्रीन अब सामान्य Android ऐप का हिस्सा है। Google Play से इंस्टॉल करने पर indieTrip गाड़ी में अपने आप दिखता है। और जानकारी [[मदद>settings/help]] में।
 # 1.37.0|-|2026-12-31

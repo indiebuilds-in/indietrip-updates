@@ -10,7 +10,7 @@ const NS = 'http://www.w3.org/2000/svg', ANGLE = { left: -90, right: 90, 'slight
 export function turnIcon(t) {
   const s = document.createElementNS(NS, 'svg'), add = (n, a, text) => { const e = document.createElementNS(NS, n); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (text) e.textContent = text; s.append(e) }
   s.setAttribute('viewBox', '0 0 40 40'); s.setAttribute('class', 'bend'); s.setAttribute('aria-hidden', 'true')
-  if (t.kind === 'arrive') { add('path', { d: 'M20 37s-12-11-12-20a12 12 0 0 1 24 0c0 9-12 20-12 20z' }); add('circle', { cx: 20, cy: 17, r: 4 }) }
+  if (t.kind === 'arrive' || t.kind === 'stop') { add('path', { d: 'M20 37s-12-11-12-20a12 12 0 0 1 24 0c0 9-12 20-12 20z' }); add('circle', { cx: 20, cy: 17, r: 4 }) }
   else if (t.kind === 'round') { add('circle', { cx: 20, cy: 18, r: 10 }); add('path', { d: 'M20 38V28' }); if (t.exit) add('text', { x: 20, y: 22.5, 'text-anchor': 'middle' }, String(t.exit)) }
   else if (t.kind === 'uturn') add('path', { d: 'M28 36V15a8 8 0 0 0-16 0v13M6 22l6 6 6-6' })
   else { const a = (ANGLE[t.kind] ?? 0) * Math.PI / 180, x = 20 + 15 * Math.sin(a), y = 20 - 15 * Math.cos(a), w = d => `${(x - 8 * Math.sin(a + d)).toFixed(1)} ${(y + 8 * Math.cos(a + d)).toFixed(1)}`; add('path', { d: `M20 37V20L${x.toFixed(1)} ${y.toFixed(1)}M${w(.75)}L${x.toFixed(1)} ${y.toFixed(1)}L${w(-.75)}` }) }
@@ -21,7 +21,7 @@ export function turnIcon(t) {
 export function nextTurn(now = Date.now(), a = guide?.at) {
   const p = guide?.plan, s = data.settings; if (!p) return null; if (guide.arrived === p.at) return { turn: { kind: 'arrive' }, far: '', say: 'You have arrived', road: p.to.n, left: '' }
   if (!a) return { wait: guide.problem ?? (guide.here ? 'Finding the way…' : 'Waiting for GPS…'), road: p.to.n }
-  return { turn: a.turn, far: near(a.dist, s), say: sayTurn(a.turn), road: a.turn.kind === 'arrive' ? p.to.n : a.turn.name, left: `${near(a.left, s)} · ${lasts(a.secs)}`, eta: U.time(now + a.secs * 1000), off: a.off > 70 }
+  return { turn: a.turn, far: near(a.dist, s), say: sayTurn(a.turn), road: a.turn.kind === 'arrive' ? p.to.n : a.turn.kind === 'stop' ? guide.stops[0]?.n ?? '' : a.turn.name, left: `${near(a.left, s)} · ${lasts(a.secs)}`, eta: U.time(now + a.secs * 1000), off: a.off > 70 }
 }
 
 // ------------------------------------------------------------------ choosing the way
@@ -56,7 +56,7 @@ export function ridePanel() {
     return h('div.panel.stack', {}, h('b', {}, 'Where are you going?'), h('div', {}, line('From', nameOf(d.from, 'Where each rider is'), () => choose('from'), 'fit'), line('To', nameOf(d.to, 'Search for a place'), () => choose('to'), 'mark')),
       groups.length > 0 && h('div', {}, h('span.label', {}, 'Show it to'), h('div.wrap', {}, groups.map(c => h('button.chip' + (codes.includes(c.code) ? '.on' : ''), { type: 'button', 'aria-pressed': String(codes.includes(c.code)), onclick: () => flip(c.code) }, h('span', { translate: 'no' }, c.name))))),
       h('p.sub', {}, groups.length ? 'They see the start, the destination and the way, and get their own directions.' : 'Your directions show here and on the dashboard. Start a group to share them.'),
-      h('div.row', {}, draft && btn('Cancel', () => { draft = null; redrawLive() }), btn(codes.length ? 'Share the route' : 'Show the way', () => { if (!d.to) return choose('to'); const { from, to } = d; draft = null; if (gpsState() === 'off') startGps(); if (live.here) guide.here ??= live.here; guide.set(from, to, codes) }, 'main', 'way')))
+      h('div.row', {}, draft && btn('Cancel', () => { draft = null; redrawLive() }), btn(codes.length ? 'Share the route' : 'Show the way', () => { if (!d.to) return choose('to'); const { from, to } = d; draft = null; if (gpsState() === 'off') startGps(); if (live.here) guide.here ??= live.here; guide.set(from, to, codes, to === guide.plan?.to ? guide.stops : []) }, 'main', 'way')))
   }
   const n = nextTurn(), end = () => p.codes.length ? sheetEnd() : guide.end(false)
   const sheetEnd = () => { const d = sheet('End the route?', h('div.stack', {}, btn('For everyone', () => { shut(); guide.end(true) }, 'stop'), btn('Only for me', () => { shut(); guide.end(false) }))), shut = () => { d.close(); d.remove() } }
@@ -83,6 +83,6 @@ const pin = (at, col) => L.circleMarker(at, { radius: 8, color: '#fff', weight: 
 export function drawPlan(map, layer) {
   layer.clearLayers(); const p = guide.plan; if (!p) return []; const all = [], add = (l, col, w) => { if (l.length > 1) { L.polyline(l, { color: '#fff', weight: w + 4, opacity: .9, interactive: false }).addTo(layer); L.polyline(l, { color: col, weight: w, interactive: false }).addTo(layer); all.push(...l) } }
   if (guide.shared) add(guide.shared.pts, '#2f6fed', 6); if (guide.own) add(guide.at?.way === guide.own ? rest(guide.own, guide.at.along) : guide.own.pts, '#d6336c', 5)
-  for (const [s, col] of [[p.from, '#2bb673'], [p.to, '#d62839']]) if (s) { all.push([s.lat, s.lng]); pin([s.lat, s.lng], col).addTo(layer).bindTooltip(T(nameOf(s)), { permanent: true, direction: 'top', offset: [0, -8], className: 'spotname' }) }
+  for (const [s, col] of [[p.from, '#2bb673'], [p.to, '#d62839'], ...guide.stops.map(x => [x, '#e8930c'])]) if (s) { all.push([s.lat, s.lng]); pin([s.lat, s.lng], col).addTo(layer).bindTooltip(T(nameOf(s)), { permanent: true, direction: 'top', offset: [0, -8], className: 'spotname' }) }
   return all
 }
