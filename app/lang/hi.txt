@@ -124,6 +124,23 @@ Take their distance off the odometer|उनकी दूरी ओडोमी�
 Switch this off if you've already corrected the odometer yourself.|अगर आपने ओडोमीटर ख़ुद ठीक कर लिया है तो इसे बंद करें।
 Keep them|रहने दें
 Clean up|हटाएँ
+Log in to indieTrip on your phone first. Only look at your phone when it's safe.|पहले फ़ोन पर indieTrip में लॉग इन करें। फ़ोन तभी देखें जब सुरक्षित हो।
+indieTrip needs your location for the speed, the map and your trips. Only look at your phone when it's safe.|स्पीड, मैप और ट्रिप के लिए indieTrip को आपकी लोकेशन चाहिए। फ़ोन तभी देखें जब सुरक्षित हो।
+Allow on the phone|फ़ोन पर अनुमति दें
+No way yet|अभी रास्ता नहीं मिला
+Ready to drive|चलने को तैयार
+Location is turned off on the phone.|फ़ोन पर लोकेशन बंद है।
+If this stays, open indieTrip on your phone, but only when it's safe.|अगर ऐसा ही रहे तो फ़ोन पर indieTrip खोलें, पर तभी जब सुरक्षित हो।
+Stop trip|ट्रिप रोकें
+End route|रूट ख़त्म करें
+Petrol pumps nearby|पास के पेट्रोल पंप
+Say or type a place, then search.|जगह बोलें या लिखें, फिर खोजें।
+Nothing found. Try other words.|कुछ नहीं मिला। दूसरे शब्द आज़माएँ।
+The search needs an internet connection.|खोज के लिए इंटरनेट चाहिए।
+No petrol pump on the map within 3 km.|मैप पर 3 km के अंदर कोई पेट्रोल पंप नहीं।
+indieTrip can't do that yet.|indieTrip अभी यह नहीं कर सकता।
+Can I use indieTrip in Android Auto?|क्या indieTrip Android Auto में चलता है?
+Yes, with the Android Auto version. It shows the map, the next turn, your speed and the trip buttons on the car's screen. Google only allows it from Google Play, so the version that updates from GitHub doesn't appear in the car. Your dials and the weather stay on the phone, because Google doesn't allow them there.|हाँ, Android Auto वाले वर्ज़न से। वह गाड़ी की स्क्रीन पर मैप, अगला मोड़, आपकी स्पीड और ट्रिप के बटन दिखाता है। Google इसे सिर्फ़ Google Play से चलने देता है, इसलिए GitHub से अपडेट होने वाला वर्ज़न गाड़ी में नहीं दिखता। आपके डायल और मौसम फ़ोन पर ही रहते हैं, क्योंकि Google वहाँ उनकी अनुमति नहीं देता।
 Auto-start trips|ट्रिप अपने-आप शुरू करें
 Auto-stop when parked|पार्क करने पर अपने-आप बंद करें
 Automatic trips|अपने-आप शुरू हुई ट्रिप

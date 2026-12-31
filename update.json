@@ -1,7 +1,7 @@
 {
-  "versionCode": 51,
-  "versionName": "1.36.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.36.0-direct.apk",
-  "sha256": "bdebe0087ef8dbcb52d6e8cb9215d038be5527b28608fe06c371a494d46a3a25",
-  "notes": "Demo drives that older versions saved can be cleaned up. indieTrip asks you once, and can take their distance off the odometer."
+  "versionCode": 52,
+  "versionName": "1.37.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.37.0-direct.apk",
+  "sha256": "7d72dbb2731601f89d64c2e14b191862b40bb54f7dda8de3baf895064d2bd036",
+  "notes": "indieTrip for Android Auto is ready to try, as a version of its own from Google Play. More in Settings, Help."
 }
