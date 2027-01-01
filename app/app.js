@@ -1,4 +1,4 @@
-import { U, complete, emptyData, id, Recorder, Live, Codes, FOREVER, activeVehicle, startAbove, haversine, tripsCsv, tripFromPoints, readBackup, door, BLOCK, draftBlocks, draftOf } from './core.js'
+import { U, complete, emptyData, id, Recorder, Live, Codes, FOREVER, activeVehicle, startAbove, haversine, looking, tripsCsv, tripFromPoints, readBackup, door, BLOCK, draftBlocks, draftOf } from './core.js'
 import { refresh } from './insights.js'
 import { Names } from './names.js'
 import { Pumps } from './fuel.js'
@@ -143,7 +143,7 @@ export const rec = new Recorder(store, on => {
   if (late && (on === 'fix' || on === 'alert')) return
   if (on === 'alert') beep()
   if (on === 'calm') return void news.note('speed', 'Over the speed limit', `You reached ${U.spd(rec.fast.peak, data.settings)}. Your limit is ${U.spd(rec.fast.limit, data.settings)}.`, past())
-  if (on === 'start') news.note('start', 'Trip started', rec.auto ? "indieTrip noticed you're moving and is recording." : 'Recording started by hand.', { calm: !rec.auto, ...past() })
+  if (on === 'start') news.note('start', 'Trip started', rec.byRule ? 'By your rule: ' + rec.chosen(T) : rec.auto ? "indieTrip noticed you're moving and is recording." : 'Recording started by hand.', { calm: !rec.auto, ...past() })
   if (on === 'stop') { const t = rec.done; news.note(t ? 'saved' : 'short', t ? 'Trip saved' : 'Trip not saved', t ? `${U.dist(t.distanceM, data.settings)} · ${U.durShort(t.durationS)}` : 'It was too short.', { ...(t && { to: 'trip/' + t.id, calm: !t.auto }), ...past() }) }
   if (on !== 'fix' && on !== 'alert') { if (!late) tellNative(); saveDraft(); keepAwake(); tabs(); if (tab === 'speedo') draw() }
   if (on === 'stop' && rec.done) tellDue()       // the odometer moved on
@@ -201,7 +201,7 @@ function noGps(e) { const was = gps; if (e.code === 1) { gps = 'denied'; localSt
 const detects = () => localStorage.detect === '1'
 function tellNative() {
   if (!native || !account) return; const s = data.settings
-  native.state(wish(rec, s, { gps: watchId != null && account.ready, detect: detects(), above: startAbove(s, activeVehicle(data)?.type),
+  native.state(wish(rec, s, { gps: watchId != null && account.ready, detect: detects(), above: startAbove(s, activeVehicle(data)?.type), look: looking(data),
     words: { drive: T("You're driving. indieTrip is recording the trip."), parked: T('Parked. Your trip is saved when you open indieTrip.'), speeding: T(`Over your limit of ${U.spd(s.speedLimitKmh, s)}`) } }))
 }
 if (native) {
@@ -359,29 +359,31 @@ let sizing; addEventListener('resize', () => { clearTimeout(sizing); sizing = se
 let paint = () => {}
 export const gpsState = () => gps, startTrip = () => { if (gps === 'off' || gps === 'denied') startGps(); rec.start() }, saveTrip = () => { const t = rec.stop(); if (t) go('trips', t) }
 function speedo(root) {
-  const s = data.settings, v = activeVehicle(data), idle = rec.status === 'idle'
-  const chip = h('span.chip'), strip = h('div.row.between'), way = h('button.way', { type: 'button', onclick: () => s.showCoords && rec.live.lat != null && pages.copyText(U.coords(rec.live.lat, rec.live.lng, s)) }), face = h('canvas', { role: 'img' }), info = h('div.grow'), grid = h('div.grid' + (s.statsBig ? '.large' : '')), sky = h('div.sky')
+  const s = data.settings, v = rec.vehicle, idle = rec.status === 'idle'
+  const chip = h('span.chip'), strip = h('div.row.between'), run = [h('b.num'), h('b.num')], way = h('button.way', { type: 'button', onclick: () => s.showCoords && rec.live.lat != null && pages.copyText(U.coords(rec.live.lat, rec.live.lng, s)) }), face = h('canvas', { role: 'img' }), info = h('div.grow'), grid = h('div.grid' + (s.statsBig ? '.large' : '')), sky = h('div.sky')
   const askGps = () => { startGps(); draw() }
   const trouble = gps === 'denied' ? h('div.panel.stack', {}, h('b', {}, 'Location is blocked'), h('p.sub', {}, native ? 'indieTrip needs it for your speed and your trips. Open the settings, tap Location, choose "While Using the App" and turn on Precise Location.' : apple ? 'Open the iPhone Settings app → Privacy & Security → Location Services → Safari Websites, choose "While Using the App" and turn on Precise Location. Then come back and try again.' : 'Allow location for this site in your browser settings, then try again.'), native ? btn('Open the settings', native.settings, 'main') : btn('Try again', askGps, 'main'))
     : gps === 'none' ? h('div.panel', {}, 'This browser has no location service.')
     : gps === 'off' ? h('div.panel.stack', {}, h('b', {}, 'Turn on GPS'), h('p.sub', {}, 'indieTrip needs your location for the speedometer and to record trips. Your trips are saved in your account. Others only see where you are when you share it live.'), btn('Allow location', askGps, 'main')) : null
   const hint = apple && !standalone && !localStorage.hint && installHint()
+  // What this trip is. Under the strip when upright; on a wide screen the dial needs the height, so it is on the right (style.css)
+  const mine = k => !idle && h('button.tripnow', { type: 'button', 'aria-label': 'Change tags and vehicle', onclick: () => pages.nowSheet() }, icon(rec.byRule ? 'rule' : 'tag'), h('span.grow.cut', {}, [rec.tag === 'work' ? 'Work' : 'Personal', ...rec.tags, v?.name].filter(Boolean).map(T).join(' · ')), run[k])
   // Upright one under the other; on a wide screen the dial on the left and the rest on the right (style.css)
   const kids = l => l.flat().filter(Boolean)
   root.replaceChildren(h('div.drive', {}, h('div.top1', {}, kids([h('div.row', {}, h('h1.grow', {}, 'indieTrip'), iconBtn('turn', 'Landscape dashboard', dash.openDash), chip, h('button.chip', { type: 'button', onclick: pickVehicle }, h('span.cut', {}, v?.name ?? 'No vehicle'))), gps !== 'ok' && hint, trouble])),
-    h('div.dials', {}, strip, h('div.facebox', {}, face), way),
+    h('div.dials', {}, strip, mine(0), h('div.facebox', {}, face), way),
     h('div.side', {}, kids([sky, h('div.panel.row.limit', {}, h('button.sign' + (s.alertsOn ? '' : '.off'), { type: 'button', 'aria-label': 'Speed alerts ' + (s.alertsOn ? 'on' : 'off'), onclick: () => { set({ alertsOn: !s.alertsOn }); draw() } }, Math.round(U.speed(s.speedLimitKmh, s))), info, h('button.chip' + (live?.active ? '.on' : ''), { type: 'button', onclick: () => go('live') }, icon('live'), 'Live')),
       // The button for the trip stays in sight: over the tabs when upright, above the numbers on a wide screen
-      h('div.row.tripkeys', {}, idle ? btn('Start trip', startTrip, 'main big') : [rec.status === 'recording' ? btn('Pause', () => rec.pause(), 'big', 'pause') : btn('Resume', () => rec.resume(), 'main big', 'play'), btn('Stop & save', saveTrip, 'stop big')]), pumps?.here && btn('At a petrol pump? Tap here', () => pumps.yes(), 'wide', 'fuel'), live?.circles.filter(c => c.talk).map(c => talkButton(c, true)), idle && pages.todayCard(), grid,
+      h('div.row.tripkeys', {}, idle ? btn('Start trip', startTrip, 'main big') : [rec.status === 'recording' ? btn('Pause', () => rec.pause(), 'big', 'pause') : btn('Resume', () => rec.resume(), 'main big', 'play'), btn('Stop & save', saveTrip, 'stop big')]), mine(1), pumps?.here && btn('At a petrol pump? Tap here', () => pumps.yes(), 'wide', 'fuel'), live?.circles.filter(c => c.talk).map(c => talkButton(c, true)), idle && pages.todayCard(), grid,
       h('p.sub.gap', {}, native ? 'A running trip goes on when you lock the phone or use another app. Don\'t swipe indieTrip away meanwhile.' : 'Keep indieTrip open with the screen on. GPS stops when the phone is locked or you use another app.'), gps === 'ok' && hint]))))
   paint = () => {
     const s = data.settings, c = colors(), on = gps === 'ok', k = rec.live.kmh
     chip.replaceChildren(h('i.dot.' + ({ ok: 'ok', wait: 'wait', denied: 'bad', none: 'bad' }[gps] ?? 'x')), on ? `±${Math.round(rec.live.acc ?? 0)} m` : T({ wait: 'Searching', denied: 'Blocked' }[gps] ?? 'GPS off'))
     const st = rec.status === 'recording' ? [h('b.red.small', {}, '● REC'), h('span.num.small', {}, U.dur(rec.elapsed())), rec.auto && h('span.tag.accent', {}, 'AUTO'), rec.parked >= 20 && h('span.small.amber', {}, `Parked ${U.dur(rec.parked)} / ${s.autoStopMinutes}:00`)]
       : rec.status === 'paused' ? [h('b.amber.small', {}, rec.restored ? 'Unfinished trip recovered' : 'Paused'), h('span.num.small', {}, U.dur(rec.elapsed()))]
-      : [h('span.sub', {}, !s.autoStart ? 'Ready' : rec.pending > 0 ? `Drive detected… starting in ${Math.max(0, Math.round(15 - rec.pending))} s` : 'Auto-start above ' + U.spd(startAbove(s, v?.type), s))]
+      : [h('span.sub', {}, !s.autoStart ? looking(data) ? 'Your rules start trips' : 'Ready' : rec.pending > 0 ? `Drive detected… starting in ${Math.max(0, Math.round(15 - rec.pending))} s` : 'Auto-start above ' + U.spd(startAbove(s, v?.type), s))]
     strip.replaceChildren(h('div.row', {}, st.filter(Boolean)), h('span'))
-    strip.style.minHeight = '40px'
+    strip.style.minHeight = '40px'; if (v) for (const e of run) e.textContent = U.odo(v.odometerKm + runKm(v.id), s)
     const fb = face.parentNode; face.style.width = wide() ? Math.floor(Math.min(fb.clientWidth, fb.clientHeight * faceRatio(s.gaugeStyle))) + 'px' : ''
     glide(face, k, on, q => drawFace(face, s.gaugeStyle, q, s, v?.type, on)); face.setAttribute('aria-label', T(on ? U.spd(k, s) : 'No speed yet'))
     const L = rec.live, facts = [s.showCompass && L.heading != null && `${U.compass(L.heading)} ${Math.round(L.heading) % 360}°`, s.showG && on && `${L.g < 0 ? '−' : '+'}${Math.abs(L.g ?? 0).toFixed(2)} g`, s.showCoords && L.lat != null && U.coords(L.lat, L.lng, s)].filter(Boolean); way.textContent = facts.join('  ·  '); way.hidden = !facts.length
@@ -394,7 +396,7 @@ function speedo(root) {
 function installHint() {
   return h('div.note', {}, h('b', {}, 'Use it like an app'), h('p', {}, 'In Safari tap Share, then "Add to Home Screen", and open indieTrip from there. Do this first: the Home Screen app keeps its own trips and groups.'), h('button.accent', { type: 'button', onclick: () => { localStorage.hint = '1'; draw() } }, h('u', {}, 'Hide this')))
 }
-function pickVehicle() { const d = sheet('Vehicle', h('div', {}, data.vehicles.map(v => h('button.item', { type: 'button', onclick: () => { set({ activeVehicleId: v.id }); d.close(); d.remove(); draw() } }, v.name)))) }
+function pickVehicle() { const d = sheet('Vehicle', h('div', {}, data.vehicles.map(v => h('button.item', { type: 'button', onclick: () => { set({ activeVehicleId: v.id }); rec.choose({ vehicle: v.id }); d.close(); d.remove(); draw() } }, v.name)))) }
 
 // ------------------------------------------------------------------ maps
 const ROUTE = ['#4fd88a', '#c8f53c', '#ffb53d', '#ff5a4f']
@@ -506,7 +508,7 @@ function settings(root) {
   if (sub) return pages.settingsPage(root, {
     awake: toggle('Keep screen on while recording', native ? 'Not needed for recording. It only keeps the speed in sight' : 'GPS needs the screen on', s.keepScreenOn, x => { up({ keepScreenOn: x }); keepAwake() }),
     alerts: h('div.panel', {}, toggle('Beep over the limit', 'Turn off silent mode to hear it', s.alertsOn, x => up({ alertsOn: x })), slide('Limit', U.speed(s.speedLimitKmh, s), 10, mi ? 100 : 160, mi ? [20, 30, 45, 55, 65, 75] : [30, 50, 60, 80, 100, 120], k => up({ speedLimitKmh: k }))),
-    driving: h('div.panel', {}, toggle('Auto-start trips', 'Starts after about 15 s above the speed you pick, while indieTrip is open', s.autoStart, x => up({ autoStart: x })), s.autoStart && slide('Start above', U.speed(above, s), mi ? 3 : 5, mi ? 25 : 40, mi ? [3, 5, 10, 15, 20] : [5, 10, 15, 20, 30], k => up({ autoStartKmh: k })), native && s.autoStart && toggle('Also when indieTrip is closed', 'Notices a drive after about half a kilometre and records it. Needs the location permission "Always"', detects(), noticeDrives), s.autoStart && above < 8 && h('p.small.amber', {}, 'This is about walking speed, so a walk can start a trip too.'), toggle('Auto-stop when parked', 'Ends the trip after you stay still, and trims the parked time', s.autoStop, x => up({ autoStop: x })), s.autoStop && opt('Stop after', [2, 3, 5, 10].map(x => [x, x + ' min']), 'autoStopMinutes'), toggle('Ask at petrol pumps', 'When you stop at a pump on the map or one you saved, offers to log the fill-up. indieTrip has to be open', s.pumpCheck, x => up({ pumpCheck: x })), s.pumpCheck && opt('Ask after a stop of', [[30, '30 s'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']], 'pumpAfterS')),
+    driving: h('div.panel', {}, toggle('Auto-start trips', 'Starts after about 15 s above the speed you pick, while indieTrip is open', s.autoStart, x => up({ autoStart: x })), s.autoStart && slide('Start above', U.speed(above, s), mi ? 3 : 5, mi ? 25 : 40, mi ? [3, 5, 10, 15, 20] : [5, 10, 15, 20, 30], k => up({ autoStartKmh: k })), native && looking(data) && toggle('Also when indieTrip is closed', 'Notices a drive after about half a kilometre and records it. Needs the location permission "Always"', detects(), noticeDrives), s.autoStart && above < 8 && h('p.small.amber', {}, 'This is about walking speed, so a walk can start a trip too.'), toggle('Auto-stop when parked', 'Ends the trip after you stay still, and trims the parked time', s.autoStop, x => up({ autoStop: x })), s.autoStop && opt('Stop after', [2, 3, 5, 10].map(x => [x, x + ' min']), 'autoStopMinutes'), toggle('Ask at petrol pumps', 'When you stop at a pump on the map or one you saved, offers to log the fill-up. indieTrip has to be open', s.pumpCheck, x => up({ pumpCheck: x })), s.pumpCheck && opt('Ask after a stop of', [[30, '30 s'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']], 'pumpAfterS')),
     notify: pushPanel(false),
     data: h('div.panel.stack', {}, h('p.sub', {}, `${count(data.trips.length, 'trip')} · ${count(data.fuel.length, 'fill-up')} · ${count(data.expenses.length, 'expense')}. Backups work in the Android app too. Trip and invoice photos stay on this phone and are not in the backup file.`), btn('Back up everything', () => shareFile(`indietrip-backup-${day(Date.now())}.json`, 'application/json', JSON.stringify(data))),
       btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.${sync.code ? ' Cloud sync is turned off here; the cloud copy stays as it is.' : ''}`, 'Replace', () => replaceAll(d)) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),

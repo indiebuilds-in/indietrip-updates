@@ -1,7 +1,7 @@
 {
-  "versionCode": 55,
-  "versionName": "1.39.1",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.39.1-direct.apk",
-  "sha256": "1f6db8f52ad76660e8433a728e377c08390e519c527e38a596f14d7c26e06375",
-  "notes": "Air quality from the nearest official measuring station in India. A ~ before the number means an estimate."
+  "versionCode": 56,
+  "versionName": "1.40.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.40.0-direct.apk",
+  "sha256": "9a7865ea0775393ccb3045b128fe1fb7f3e998858fcdb91f7031734e9601ef9c",
+  "notes": "Automation: a rule can start the trip by itself, and sets its tags and vehicle as soon as you drive off. A tag can have its own vehicle, and the kilometres go to that odometer."
 }

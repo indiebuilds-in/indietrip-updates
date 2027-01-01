@@ -20,7 +20,7 @@ export function replay(rec, list, hear, now = Date.now()) {
 export const goesOn = ({ was, first }, draft) => was === 'recording' && first > 0 && !!draft?.points?.length && first - draft.points.at(-1).t < 900000
 
 /** What the GPS has to know while the screens sleep. See Wish in Watch.swift. */
-export const wish = (rec, s, { gps, detect, above, words }) => ({ status: rec.status, gps, detect: detect && s.autoStart, startAbove: above, autoStop: s.autoStop, autoStopMinutes: s.autoStopMinutes, limit: s.alertsOn ? s.speedLimitKmh : null, words })
+export const wish = (rec, s, { gps, detect, above, words, look = s.autoStart }) => ({ status: rec.status, gps, detect: detect && look, startAbove: above, autoStop: s.autoStop, autoStopMinutes: s.autoStopMinutes, limit: s.alertsOn ? s.speedLimitKmh : null, words })
 
 export const native = door ? {
   hear: null, refuse: null, said: '',

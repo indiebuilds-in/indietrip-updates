@@ -1,6 +1,11 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.40.0|1.33.0|2027-01-02
+- A rule can start the trip by itself when place, day and time fit, also with auto-start switched off. Turn it on under [[Automation rules>more/rules]]. || नियम अब जगह, दिन और समय मेल खाने पर ट्रिप अपने आप शुरू कर सकता है, ऑटो-स्टार्ट बंद होने पर भी। इसे [[ऑटोमेशन नियम>more/rules]] में चालू करें।
+- Your rules now choose tags and vehicle as soon as the trip starts. The Drive tab shows that vehicle and its odometer, and a tap there changes both. || आपके नियम अब ट्रिप शुरू होते ही टैग और गाड़ी चुनते हैं। ड्राइव टैब पर वही गाड़ी और उसका ओडोमीटर दिखता है, और वहाँ टैप करके दोनों बदल सकते हैं।
+- Give a tag its own vehicle under [[Tags>settings/tags]]. A trip that gets the tag, from you or from a rule, goes to that vehicle with its kilometres. || [[टैग>settings/tags]] में टैग को उसकी अपनी गाड़ी दें। जिस ट्रिप को आप या कोई नियम वह टैग देता है, वह अपने किलोमीटर के साथ उस गाड़ी में जाती है।
+- When you move a saved trip to another vehicle, its kilometres move from one odometer to the other. || सेव की हुई ट्रिप को दूसरी गाड़ी में डालने पर उसके किलोमीटर भी एक ओडोमीटर से दूसरे में चले जाते हैं।
 # 1.39.1|1.32.1|2026-12-31
 - Air quality (AQI) can now come from the nearest official measuring station in India, with its name and the time. A ~ before the number means an estimate. || हवा की गुणवत्ता (AQI) अब भारत के सबसे नज़दीकी सरकारी मापन केंद्र से आ सकती है, उसके नाम और समय के साथ। संख्या से पहले ~ का मतलब अनुमान है।
 # -|1.32.0|2026-12-31

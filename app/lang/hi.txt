@@ -2098,3 +2098,26 @@ Messages from your groups|आपके ग्रुप के संदेश
 They arrive while indieTrip is open. Notifications for them with the app closed are not in the iPhone app yet.|ये indieTrip खुला होने पर आते हैं। ऐप बंद होने पर इनकी सूचनाएँ iPhone ऐप में अभी नहीं हैं।
 Allow "Always"|"Always" की अनुमति दें
 iPhones only let apps notice drives with this permission. Open the settings, tap Location and choose "Always". Then switch this on again.|iPhone इसी अनुमति से ऐप को ड्राइव पहचानने देता है। सेटिंग्स खोलें, लोकेशन पर टैप करें और "Always" चुनें। फिर इसे दोबारा चालू करें।
+By your rule: {}|आपके नियम से: {}
+Your rules start trips|आपके नियम ट्रिप शुरू करते हैं
+Auto-start is off, but your rules start trips by themselves.|ऑटो-स्टार्ट बंद है, पर आपके नियम ट्रिप अपने आप शुरू करते हैं।
+Auto-start is off, but your rules start trips by themselves. Turn on background detection in Settings to catch drives with the app closed.|ऑटो-स्टार्ट बंद है, पर आपके नियम ट्रिप अपने आप शुरू करते हैं। ऐप बंद होने पर भी ड्राइव पहचानने के लिए सेटिंग में बैकग्राउंड पहचान चालू करें।
+A trip starts when you drive and one of your rules fits|जब आप गाड़ी चलाते हैं और आपका कोई नियम लागू होता है, तब ट्रिप शुरू होती है
+Change tags and vehicle|टैग और गाड़ी बदलें
+Chosen by your rule|आपके नियम ने चुना
+The kilometres go to this vehicle's odometer. What you choose here stays, also when a rule says something else.|किलोमीटर इसी गाड़ी के ओडोमीटर में जुड़ते हैं। यहाँ जो चुनें वही रहता है, चाहे कोई नियम कुछ और कहे।
+{} are on this odometer, now {}.|{} इस ओडोमीटर में जुड़े हैं, अब {}।
+The kilometres move to the vehicle you choose.|किलोमीटर आपकी चुनी गाड़ी में चले जाते हैं।
+Move its kilometres too|इसके किलोमीटर भी ले जाएँ
+{} go from one odometer to the other|{} एक ओडोमीटर से दूसरे में जाते हैं
+Starts the trip|ट्रिप शुरू करता है
+They run when a trip starts and when it ends|ट्रिप शुरू होने पर और ख़त्म होने पर चलते हैं
+Give a tag a vehicle: a trip that gets the tag, from you or from a rule, goes to that vehicle with its kilometres.|टैग को गाड़ी दें: जिस ट्रिप को आप या कोई नियम यह टैग देता है, वह अपने किलोमीटर के साथ उस गाड़ी में जाती है।
+Vehicle for this tag|इस टैग की गाड़ी
+From now on a trip that gets this tag goes to that vehicle, with its kilometres. Trips that already have the tag stay where they are.|अब से जिस ट्रिप को यह टैग मिलता है, वह अपने किलोमीटर के साथ उस गाड़ी में जाती है। जिन ट्रिप पर यह टैग पहले से है, वे जहाँ हैं वहीं रहती हैं।
+Start the trip by itself|ट्रिप अपने आप शुरू करें
+When you drive off and the place, day and time fit, also with auto-start switched off|जब आप निकलें और जगह, दिन और समय मेल खाएँ, ऑटो-स्टार्ट बंद होने पर भी
+With the app closed this needs "Detect drives in the background" in Settings, Driving.|ऐप बंद होने पर इसके लिए सेटिंग, ड्राइविंग में "बैकग्राउंड में ड्राइव पहचानें" चाहिए।
+As the tag says: {}|टैग के अनुसार: {}
+Vehicle and odometer|गाड़ी और ओडोमीटर
+Tags and vehicle are set as soon as the trip starts. With a place under To or a distance, that happens when the trip ends.|टैग और गाड़ी ट्रिप शुरू होते ही लग जाते हैं। "तक" में जगह या दूरी हो, तो यह ट्रिप ख़त्म होने पर होता है।

@@ -1,6 +1,6 @@
 // Logic without any screen: units, distances, the trip recorder and live sharing. Same rules as the Android app.
-import { locale } from './lang.js'
-import { bearing, tagged } from './insights.js'
+import { T, locale } from './lang.js'
+import { bearing, begun, starters, starts, tagged, vehicleOf } from './insights.js'
 export const MI = 1.609344
 export const DEFAULTS = {
   units: 'metric', speedLimitKmh: 80, alertsOn: true, currency: '₹', activeVehicleId: null, gaugeStyle: 'analog',
@@ -16,7 +16,7 @@ export const LISTS = ['trips', 'sprints', 'fuel', 'expenses', 'reminders', 'plac
 /** The user's own names. null: the usual ones, see names() in insights.js. */
 export const NAMES = ['fuelTypes', 'payTypes', 'stations']
 export function complete(d) {
-  const out = { vehicles: d.vehicles.map(v => ({ tankL: null, tankKg: null, perL: null, perKg: null, gauge: null, levelL: null, levelKg: null, onPetrol: false, ...v })), settings: { ...DEFAULTS, ...d.settings } }
+  const out = { vehicles: d.vehicles.map(v => ({ tankL: null, tankKg: null, perL: null, perKg: null, gauge: null, levelL: null, levelKg: null, onPetrol: false, tags: [], ...v })), settings: { ...DEFAULTS, ...d.settings } }
   for (const k of LISTS) out[k] = (Array.isArray(d[k]) ? d[k] : []).filter(Boolean).map(x => NEW[k] ? { ...NEW[k], ...x } : x)
   for (const t of out.trips) { t.points ??= []; t.violations ??= []; t.tags ??= []; t.photos ??= []; t.engine ??= null }
   for (const k of NAMES) out[k] = Array.isArray(d[k]) ? d[k].filter(x => typeof x === 'string' && x) : null
@@ -61,6 +61,8 @@ export const U = {
   zone: (k, lim) => k > lim ? 3 : k > lim * .85 ? 2 : k > lim * .45 ? 1 : 0,
 }
 export const startAbove = (s, type) => s.autoStartKmh ?? (type === 'bicycle' ? 12 : 20)
+/** Drives are looked for: every one, or those that a rule of the user starts. */
+export const looking = d => d.settings.autoStart || starters(d)
 export const activeVehicle = d => d.vehicles.find(v => v.id === d.settings.activeVehicleId) ?? d.vehicles[0]
 
 // ------------------------------------------------------------------ distances and trip numbers
@@ -116,16 +118,35 @@ export class Recorder {
     this.armed = false; this.sprintT = null; this.sprintPeak = 0; this.sprintNext = 0; this.prevS = null; this.lastSprint = null
     this.over = null; this.overPeak = 0; this.message = null; this.pending = 0; this.parked = 0; this.reset(); this.status = 'idle'
   }
-  reset() { this.points = []; this.cum = []; this.viol = []; this.lastRec = null; this.ref = null; this.distance = 0; this.moving = 0; this.max = 0; this.gain = 0; this.activeMs = 0; this.seg = 0; this.startedAt = 0; this.still = null; this.above = null; this.auto = false; this.gapS = 0; this.parked = 0; this.pending = 0; this.restored = false; this.tripId = ''; this.vehicleId = '' }
+  reset() { this.points = []; this.cum = []; this.viol = []; this.lastRec = null; this.ref = null; this.distance = 0; this.moving = 0; this.max = 0; this.gain = 0; this.activeMs = 0; this.seg = 0; this.startedAt = 0; this.still = null; this.above = null; this.auto = false; this.gapS = 0; this.parked = 0; this.pending = 0; this.restored = false; this.tripId = ''; this.vehicleId = ''; this.firstVehicle = ''; this.tag = 'personal'; this.tags = []; this.byHand = false; this.planned = false }
   get s() { return this.store.data().settings }
-  get vehicle() { return activeVehicle(this.store.data()) }
+  /** The vehicle of the trip that is being recorded, otherwise the chosen one. */
+  get vehicle() { const d = this.store.data(); return this.status !== 'idle' && d.vehicles.find(v => v.id === this.vehicleId) || activeVehicle(d) }
+  /** A rule has changed something about this trip. */
+  get byRule() { return !this.byHand && (this.vehicleId !== this.firstVehicle || this.tag !== 'personal' || this.tags.length > 0) }
+  /** What this trip is, in words. `say` translates. */
+  chosen(say = x => x) { const d = this.store.data(); return [this.tag === 'work' && 'Work', ...this.tags, d.vehicles.length > 1 && this.vehicle?.name].filter(Boolean).map(say).join(' · ') }
+  /** Asks the rules as soon as the first place is known. They can give tags and a vehicle right away; the rest follows when the trip ends. */
+  plan() {
+    if (this.planned || !this.points.length) return; this.planned = true; if (this.byHand) return
+    const x = begun(this.store.data(), { tag: 'personal', tags: [], vehicleId: this.firstVehicle, startedAt: this.startedAt, points: [this.points[0]], distanceM: 0 }); this.tag = x.tag; this.tags = x.tags; this.vehicleId = x.vehicleId
+  }
+  /** The user says what this trip is. From then on the rules leave it alone. */
+  choose({ vehicle, kind, own }) {
+    if (this.status === 'idle') return
+    const d = this.store.data(); let to = vehicle; this.byHand = true
+    if (kind && kind !== this.tag) { this.tag = kind; to = vehicleOf(d, kind) }
+    if (own) { if (this.tags.includes(own)) this.tags = this.tags.filter(t => t !== own); else { this.tags = [...this.tags, own]; to = vehicleOf(d, own) } }
+    if (to && d.vehicles.some(v => v.id === to)) this.vehicleId = to
+    this.on('choose')
+  }
   elapsed() { return (this.activeMs + (this.status === 'recording' ? this.now() - this.seg : 0)) / 1000 }
 
   start(auto = false, seed = []) {
     if (this.status !== 'idle') return
-    this.reset(); this.tripId = id(); this.vehicleId = this.vehicle?.id ?? ''; this.auto = auto
+    this.reset(); this.tripId = id(); this.vehicleId = this.firstVehicle = this.vehicle?.id ?? ''; this.auto = auto
     const now = this.now(); this.startedAt = seed[0]?.t ?? now; this.activeMs = seed.length ? now - this.startedAt : 0; this.seg = now
-    this.status = 'recording'; seed.forEach(p => this.record(p))
+    this.status = 'recording'; seed.forEach(p => this.record(p)); this.plan()
     if (seed.length) this.store.update(d => d.sprints.forEach(x => { if (!x.tripId && x.at >= this.startedAt) x.tripId = this.tripId }))
     this.message = auto ? 'Drive detected — recording started' : null; this.on('start')
   }
@@ -141,11 +162,11 @@ export class Recorder {
     const min = startAbove(this.s, this.vehicle?.type) < 10 ? 100 : 300
     let trip = null
     if (pts.length >= 2 && !(this.auto && st.distanceM < min)) {
-      trip = { id: this.tripId, vehicleId: this.vehicleId, name: (this.auto ? 'Drive' : 'Trip') + ' · ' + U.time(this.startedAt), tag: 'personal', startedAt: this.startedAt, endedAt: pts.at(-1).t,
+      trip = { id: this.tripId, vehicleId: this.byHand ? this.vehicleId : this.firstVehicle, name: (this.auto ? 'Drive' : 'Trip') + ' · ' + U.time(this.startedAt), tag: this.byHand ? this.tag : 'personal', startedAt: this.startedAt, endedAt: pts.at(-1).t,
         distanceM: st.distanceM, durationS: trimAfter != null ? st.durationS : this.activeMs / 1000, movingS: st.movingS, maxKmh: st.maxKmh, elevGainM: st.elevGainM, points: pts,
-        violations: this.viol.filter(v => trimAfter == null || v.t <= trimAfter), auto: this.auto, imported: false, from: null, to: null, note: null, fav: false, tags: [], skipStats: false, engine: null }
-      trip = tagged(this.store.data(), trip)
-      this.store.update(d => { d.trips.unshift(trip); if (trip.vehicleId !== this.vehicleId) d.sprints = d.sprints.map(x => x.tripId === trip.id ? { ...x, vehicleId: trip.vehicleId } : x); const v = d.vehicles.find(x => x.id === trip.vehicleId); if (v) v.odometerKm += st.distanceM / 1000 })
+        violations: this.viol.filter(v => trimAfter == null || v.t <= trimAfter), auto: this.auto, imported: false, from: null, to: null, note: null, fav: false, tags: this.byHand ? this.tags : [], skipStats: false, engine: null }
+      if (!this.byHand) trip = tagged(this.store.data(), trip)
+      this.store.update(d => { d.trips.unshift(trip); d.sprints = d.sprints.map(x => x.tripId === trip.id && x.vehicleId !== trip.vehicleId ? { ...x, vehicleId: trip.vehicleId } : x); const v = d.vehicles.find(x => x.id === trip.vehicleId); if (v) v.odometerKm += st.distanceM / 1000 })
     }
     const gap = this.gapS
     this.reset(); this.status = 'idle'
@@ -168,7 +189,7 @@ export class Recorder {
     this.live.g = w && p.t - w.t <= 4000 ? (kmh - w.kmh) / 3.6 / ((p.t - w.t) / 1000) / 9.80665 : 0
     this.sprint(p)
     const started = this.autoStart(p)
-    if (this.status === 'recording' && !started) this.record(p)
+    if (this.status === 'recording' && !started) { this.record(p); if (!this.planned) { this.plan(); if (this.byRule) { this.message = 'By your rule: ' + this.chosen(T); this.on('choose') } } }
     this.alerts(p)
     this.parked = 0
     if (this.status === 'recording' && this.s.autoStop) {
@@ -186,16 +207,18 @@ export class Recorder {
   }
   autoStart(p) {
     this.buffer.push(p); while (this.buffer.length && this.buffer[0].t < p.t - 120000) this.buffer.shift()
-    if (this.status !== 'idle' || !this.s.autoStart) { this.above = null; return false }
+    if (this.status !== 'idle' || !looking(this.store.data())) { this.above = null; return false }
     const min = startAbove(this.s, this.vehicle?.type)
     if (p.kmh < min) { if (this.above != null && p.t - this.aboveLast > DIP) this.above = null; return false }
     if (this.above != null && p.t - this.aboveLast > GAP) this.above = null
-    this.aboveLast = p.t; this.above ??= p.t
+    if (this.above == null) { this.above = p.t; this.from = null }; this.aboveLast = p.t
     if (p.t - this.above < 15000) return false
     const b = this.buffer; let i = Math.max(0, b.findIndex(x => x.t >= this.above))
     if (haversine(b[i].lat, b[i].lng, p.lat, p.lng) < min / 3.6 * 7.5) return false
     while (i > 0 && b[i - 1].kmh > 0 && b[i - 1].t >= this.above - 60000) i--
     if (i > 0) i--
+    // With auto-start off only the drives that a rule asks for are recorded. Passing a place on the way isn't starting there.
+    if (!this.s.autoStart && !starts(this.store.data(), this.from ??= b[i], p.t, this.vehicle?.id)) return false
     this.above = null; this.start(true, b.slice(i)); return true
   }
   sprint(p) {
@@ -221,10 +244,10 @@ export class Recorder {
     if (!this.over) { if (p.kmh > lim + 1) { this.over = p; this.overPeak = p.kmh; this.on('alert') } }
     else { this.overPeak = Math.max(this.overPeak, p.kmh); if (p.kmh < lim - 2) { if (this.status === 'recording') this.viol.push({ t: this.over.t, lat: this.over.lat, lng: this.over.lng, peakKmh: this.overPeak, limitKmh: lim }); this.over = null; if (this.status === 'recording') { this.fast = { peak: this.overPeak, limit: lim }; this.on('calm') } } }
   }
-  draft() { return this.status === 'idle' || !this.points.length ? null : { tripId: this.tripId, vehicleId: this.vehicleId, startedAt: this.startedAt, activeMs: this.elapsed() * 1000, auto: this.auto, points: this.points, viol: this.viol } }
+  draft() { return this.status === 'idle' || !this.points.length ? null : { tripId: this.tripId, vehicleId: this.vehicleId, firstVehicle: this.firstVehicle, tag: this.tag, tags: this.tags, byHand: this.byHand, startedAt: this.startedAt, activeMs: this.elapsed() * 1000, auto: this.auto, points: this.points, viol: this.viol } }
   restore(d) {
     if (!d?.points?.length || this.status !== 'idle') return
-    this.reset(); this.tripId = d.tripId; this.vehicleId = d.vehicleId; this.startedAt = d.startedAt; this.auto = d.auto
+    this.reset(); this.tripId = d.tripId; this.vehicleId = d.vehicleId; this.firstVehicle = d.firstVehicle ?? d.vehicleId; this.tag = d.tag ?? 'personal'; this.tags = d.tags ?? []; this.byHand = !!d.byHand; this.planned = true; this.startedAt = d.startedAt; this.auto = d.auto
     d.points.forEach(p => this.record(p)); this.lastRec = null; this.viol = d.viol ?? []; this.activeMs = d.activeMs; this.gapS = 0; this.restored = true; this.status = 'paused'
     this.message = 'Recovered an unfinished trip'; this.on('pause')
   }

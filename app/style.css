@@ -66,6 +66,7 @@ button.row,button.grow{text-align:left}.panel>.seg+div{margin-top:12px}
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.month button{min-height:40px;border-radius:9px;background:var(--surface2);color:var(--muted);font-size:13px}.month .some{color:var(--text);font-weight:700}
 .week{display:grid;grid-template-columns:34px repeat(24,minmax(0,1fr));gap:3px 1px;font-size:11px;color:var(--muted);align-items:center}.week i{height:17px;border-radius:3px;background:var(--surface2)}.week .hour{grid-column:span 6;font-size:10px}
 .progress{height:9px;border-radius:5px;background:var(--surface2);overflow:hidden;margin:7px 0 4px}.progress i{display:block;height:100%;border-radius:5px}.huge{font-size:34px;color:var(--accent)}.note.wide{display:block;width:100%;text-align:left}
+.tripnow{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;margin:2px auto 0;padding:0 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font-size:14px;cursor:pointer}.tripnow svg{width:18px;height:18px;flex:none;color:var(--accent)}.tripnow .num{color:var(--muted);font-size:14px;flex:none}
 .way{display:block;width:100%;text-align:center;color:var(--muted);font-size:14px;font-weight:600;min-height:32px;font-variant-numeric:tabular-nums;white-space:pre-wrap}.demo{max-width:240px;margin:10px auto 0}details.panel{padding:0 16px}summary{min-height:52px;display:flex;align-items:center;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}details .sub{padding-bottom:14px;font-size:14px}
 #print{display:none}
 @media print{body>*{display:none!important}body>#print{display:block!important;color:#14181b;font-size:11px}html{background:#fff}#print h1{font-size:22px}#print table{width:100%;border-collapse:collapse;margin:12px 0}#print th,#print td{text-align:left;border-bottom:1px solid #d9dcd2;padding:5px 8px 5px 0;vertical-align:top}#print tr{break-inside:avoid}}
@@ -106,7 +107,9 @@ a.chip{color:inherit;text-decoration:none}
 @media(max-width:380px){#tabs button{font-size:10px}#tabs span{width:40px}}
 /* Wide screens: car screens, tablets, computers and phones on their side. Tabs at the side, the Speedo tab in two halves. */
 .facebox{display:grid;place-items:center}
+.side .tripnow{display:none}
 @media (orientation:landscape) and (min-width:540px){
+.dials .tripnow{display:none}.side .tripnow{display:flex;margin:10px 0 0}
 :root{--rail:calc(84px + env(safe-area-inset-left))}
 #tabs{inset:0 auto 0 0;width:var(--rail);flex-direction:column;border-top:0;border-right:1px solid var(--border);padding:calc(env(safe-area-inset-top) + 2px) 0 calc(env(safe-area-inset-bottom) + 2px) env(safe-area-inset-left)}#tabs button{max-width:none;width:100%;min-height:0;justify-content:center;gap:1px}
 body:has(>#tabs:not([hidden]))>main{margin-left:var(--rail);max-width:none;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 16px) 20px}body:has(>#tabs:not([hidden]))>main>*{max-width:860px;margin-left:auto;margin-right:auto}main>.scroll{padding:0}

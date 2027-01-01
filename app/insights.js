@@ -139,16 +139,52 @@ export const refresh = d => ({ ...d, trips: d.trips.map(t => { if (t.points.leng
 /** What a rule gives: "work" or "personal", and the user's own tags. */
 export const kindOf = r => r.tag === 'work' || r.tag === 'personal' ? r.tag : null
 export const ownTags = r => [...new Set([r.tag, ...r.tags ?? []])].filter(t => t && t !== 'work' && t !== 'personal')
-/** Applies the user's rules to a new trip. Every rule looks at the trip as it was recorded, so their order doesn't matter much. */
+const KINDS = ['work', 'personal']
+/** The vehicle that trips with this tag belong to, if the user has given it one. */
+export const vehicleOf = (d, tag) => d.vehicles.find(v => v.tags?.includes(tag))?.id ?? null
+/** The vehicle a rule gives: the one it names, else that of its tags. */
+const ruleVehicle = (d, r) => d.vehicles.some(v => v.id === r.setVehicleId) ? r.setVehicleId : [...ownTags(r), kindOf(r)].map(t => t && vehicleOf(d, t)).find(Boolean) ?? null
+const near = (d, id, p) => !!p && d.places.some(q => q.id === id && haversine(q.lat, q.lng, p.lat, p.lng) <= q.radiusM)
+/** Day and time of a rule fit. */
+function inTime(r, at) {
+  const n = new Date(at), day = (n.getDay() + 6) % 7 + 1, minute = n.getHours() * 60 + n.getMinutes(), a = r.fromHour == null ? 0 : r.fromHour * 60 + (r.fromMin ?? 0), b = r.toHour == null ? 1440 : r.toHour * 60 + (r.toMin ?? 0)
+  return (!r.days?.length || r.days.includes(day)) && (a <= b ? minute >= a && minute < b : minute >= a || minute < b)
+}
+/** Every rule looks at the trip as it was recorded, so their order doesn't matter much. */
+const apply = (d, t, hit) => d.rules.reduce((x, r) => r.off || !hit(r) ? x : { ...x, tag: kindOf(r) ?? x.tag, tags: [...new Set([...x.tags, ...ownTags(r)])], vehicleId: ruleVehicle(d, r) ?? x.vehicleId, ...(r.fav && { fav: true }), ...(r.noStats && { skipStats: true }) }, t)
+/** Applies the user's rules to a new trip. */
 export function tagged(d, t) {
-  const n = new Date(t.startedAt), day = (n.getDay() + 6) % 7 + 1, minute = n.getHours() * 60 + n.getMinutes(), first = t.points[0], last = t.points.at(-1)
-  const near = (id, p) => !!p && d.places.some(q => q.id === id && haversine(q.lat, q.lng, p.lat, p.lng) <= q.radiusM), way = (a, b) => (a == null || near(a, first)) && (b == null || near(b, last))
-  return d.rules.reduce((x, r) => {
-    const a = r.fromHour == null ? 0 : r.fromHour * 60 + (r.fromMin ?? 0), b = r.toHour == null ? 1440 : r.toHour * 60 + (r.toMin ?? 0)
-    const hit = !r.off && (r.placeId == null || near(r.placeId, first) || near(r.placeId, last)) && (way(r.fromPlaceId, r.toPlaceId) || r.bothWays && way(r.toPlaceId, r.fromPlaceId)) && (r.vehicleId == null || r.vehicleId === t.vehicleId) && (r.minKm == null || t.distanceM >= r.minKm * 1000) && (r.maxKm == null || t.distanceM <= r.maxKm * 1000) &&
-      (!r.days.length || r.days.includes(day)) && (a <= b ? minute >= a && minute < b : minute >= a || minute < b)
-    return !hit ? x : { ...x, tag: kindOf(r) ?? x.tag, tags: [...new Set([...x.tags, ...ownTags(r)])], ...(r.setVehicleId && d.vehicles.some(v => v.id === r.setVehicleId) && { vehicleId: r.setVehicleId }), ...(r.fav && { fav: true }), ...(r.noStats && { skipStats: true }) }
-  }, t)
+  const first = t.points[0], last = t.points.at(-1), way = (a, b) => (a == null || near(d, a, first)) && (b == null || near(d, b, last))
+  return apply(d, t, r => (r.placeId == null || near(d, r.placeId, first) || near(d, r.placeId, last)) && (way(r.fromPlaceId, r.toPlaceId) || r.bothWays && way(r.toPlaceId, r.fromPlaceId)) &&
+    (r.vehicleId == null || r.vehicleId === t.vehicleId) && (r.minKm == null || t.distanceM >= r.minKm * 1000) && (r.maxKm == null || t.distanceM <= r.maxKm * 1000) && inTime(r, t.startedAt))
+}
+/** What the rules say about a trip that has just begun: only those that don't wait for its end or its length. At the end `tagged` looks at all of them again. */
+export const begun = (d, t) => apply(d, t, r => r.toPlaceId == null && r.minKm == null && (r.placeId == null || near(d, r.placeId, t.points[0])) && (r.fromPlaceId == null || near(d, r.fromPlaceId, t.points[0])) && (r.vehicleId == null || r.vehicleId === t.vehicleId) && inTime(r, t.startedAt))
+/** Some rule starts trips by itself. */
+export const starters = d => d.rules.some(r => r.start && !r.off)
+/** A rule wants a drive recorded that began at `p`. Where it will end is not known yet. */
+export const starts = (d, p, now, vehicleId) => d.rules.some(r => r.start && !r.off && (r.placeId == null || near(d, r.placeId, p)) && (r.fromPlaceId == null || near(d, r.fromPlaceId, p) || !!r.bothWays && near(d, r.toPlaceId, p)) && (r.vehicleId == null || r.vehicleId === vehicleId) && inTime(r, now))
+/** Gives trips to another vehicle. Their 0-100 times go along, and with `km` so do their kilometres, from one odometer to the other. */
+export function give(d, ids, vehicleId, km = true) {
+  const go = d.trips.filter(t => ids.has(t.id) && t.vehicleId !== vehicleId); if (!go.length || !d.vehicles.some(v => v.id === vehicleId)) return d
+  const moved = new Set(go.map(t => t.id)), far = km ? go.filter(t => !t.imported) : [], to = x => ({ ...x, vehicleId }), sum = l => l.reduce((a, t) => a + t.distanceM, 0)
+  return { ...d, trips: d.trips.map(t => moved.has(t.id) ? to(t) : t), sprints: d.sprints.map(x => moved.has(x.tripId) ? to(x) : x),
+    vehicles: d.vehicles.map(v => { const by = v.id === vehicleId ? sum(far) : -sum(far.filter(t => t.vehicleId === v.id)); return by ? { ...v, odometerKm: Math.max(0, v.odometerKm + by / 1000) } : v }) }
+}
+/** Gives a tag to trips or takes it away. "work" and "personal" take each other's place. Trips that get a tag with a vehicle go to that vehicle, with their kilometres. */
+export function tag(d, ids, name, on = true) {
+  const kind = KINDS.includes(name), has = t => kind ? t.tag === name : t.tags.includes(name), change = new Set(d.trips.filter(t => ids.has(t.id) && has(t) !== on).map(t => t.id)); if (!change.size || kind && !on) return d
+  const x = { ...d, trips: d.trips.map(t => !change.has(t.id) ? t : kind ? { ...t, tag: name } : { ...t, tags: on ? [...t.tags, name] : t.tags.filter(y => y !== name) }) }, v = on && vehicleOf(d, name)
+  return v ? give(x, change, v) : x
+}
+/** The vehicle for a tag, or none. A tag has one at most. */
+export const link = (d, name, vehicleId) => ({ ...d, vehicles: d.vehicles.map(v => { const on = v.id === vehicleId, l = v.tags ?? []; return l.includes(name) === on ? v : { ...v, tags: on ? [...l, name] : l.filter(t => t !== name) } }) })
+/** It does something. */
+export const useful = r => !!(kindOf(r) || ownTags(r).length || r.setVehicleId || r.fav || r.noStats || r.start)
+/** Another name for a tag, or none to delete it: on the trips, in the rules and at the vehicles. */
+export function renameTag(d, old, name) {
+  const swap = l => [...new Set((l ?? []).map(t => t === old ? name : t).filter(t => t != null))], some = l => l.map(x => x.tags?.includes(old) ? { ...x, tags: swap(x.tags) } : x)
+  return { ...d, tags: swap(d.tags), trips: some(d.trips), vehicles: some(d.vehicles), rules: d.rules.map(r => ownTags(r).includes(old) ? { ...r, tag: r.tag === old ? name ?? '' : r.tag, tags: swap(r.tags) } : r).filter(useful) }
 }
 /** What may be shared: without the first and last 500 m when the user wants those kept private. */
 export function shareable(t, s) {

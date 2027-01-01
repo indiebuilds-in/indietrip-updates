@@ -1,6 +1,6 @@
 // The dashboard for a phone on its side, the replay on the whole screen, saved videos and the numbers of the Speedo tab.
 import { T } from './lang.js'
-import { U, activeVehicle, haversine } from './core.js'
+import { U, haversine } from './core.js'
 import * as I from './insights.js'
 import { colors, drawFace, gaugeMax, lineChart, prepare, ratioOf } from './gauge.js'
 import { Camera, fingers, onScreen, place, world } from './camera.js'
@@ -20,7 +20,7 @@ import { SAMPLES, play, scene } from './skyart.js'
 const odo = v => v ? v.odometerKm + runKm(v.id) : 0
 const nowOf = () => ({ distance: rec.distance, elapsed: rec.elapsed(), moving: rec.moving, max: rec.max, alt: rec.live.alt, alerts: rec.viol.length, climb: rec.gain, heading: rec.live.heading, g: rec.live.g, ...skyNow() })
 export function numbers(ids, ink) {
-  const v = activeVehicle(data), r = nowOf(), c = ink ? { red: ink.red, amber: ink.amber } : colors()
+  const v = rec.vehicle, r = nowOf(), c = ink ? { red: ink.red, amber: ink.amber } : colors()
   return ids.map(k => speedoStat(k, r, data, v, odo(v))).filter(Boolean).map(([l, x, u, col]) => stat(l, x, u, col && c[col]))
 }
 
@@ -45,11 +45,11 @@ const tankSays = (t, s) => !t ? T('Tap to set fuel level') : `~${t.percent}%` + 
 /** The words for the tank in use, and for the second one when something is known about it. */
 export const tankLines = (t, s) => [(t.now || t.two ? fuelName(t, t.gas) + ' ' : '') + tankSays(t.now, s), t.other && `${fuelName(t, !t.gas)} ${tankSays(t.other, s)}`].filter(Boolean)
 /** The user turned the switch of the kit: from here the other tank goes down. */
-export const runOn = gas => { const v = activeVehicle(data); store.update(d => { d.vehicles = d.vehicles.map(x => x.id === v.id ? { ...keep(d.fuel.filter(f => f.vehicleId === x.id), x, odo(x)), onPetrol: !gas } : x) }); dashPaint() }
+export const runOn = gas => { const v = rec.vehicle; store.update(d => { d.vehicles = d.vehicles.map(x => x.id === v.id ? { ...keep(d.fuel.filter(f => f.vehicleId === x.id), x, odo(x)), onPetrol: !gas } : x) }); dashPaint() }
 const fuelSwitch = t => { const b = h('button.swap', { type: 'button', 'aria-label': t.gas ? 'Running on CNG' : 'Running on petrol', title: t.gas ? 'Change to petrol' : 'Change to CNG', onclick: e => { e.stopPropagation(); runOn(!t.gas) } }, icon('swap'), h('span', {}, t.gas ? 'CNG' : 'Petrol')); return b }
 /** What the fuel gauge in the vehicle shows now. With it, the size of the tank and the mileage, the app counts down from there; no full tank is needed. */
 export function fuelSheet() {
-  const s = data.settings, v = activeVehicle(data); if (!v) return
+  const s = data.settings, v = rec.vehicle; if (!v) return
   const fills = data.fuel.filter(f => f.vehicleId === v.id), now = odo(v), gal = U.metric(s) ? 1 : 3.78541, small = x => x ? String(+x.toFixed(1)) : '', num = { inputMode: 'decimal' }
   let kg = onGas(v, fills) || !fills.length && !v.levelL && !v.gauge && !v.onPetrol, f, size, per; const kinds = h('div'), rest = h('div.row.top'), says = h('b.num'), level = h('input', { type: 'range', min: 0, max: 100, 'aria-label': 'Fuel level', oninput: () => { says.textContent = level.value + '%' } })
   const show = k => {
@@ -95,7 +95,7 @@ function trySky() {
 
 /** The night dashboard: speed, the way so far on a map, and the last two minutes. */
 function night() {
-  const s = data.settings, v = activeVehicle(data), on = gpsState() === 'ok', at = rec.live, k = at.kmh, now = Date.now(), tanks = tanksOf(data, v, odo(v)), tank = tanks.now, lit = lampsOn(data, v, odo(v), { over: rec.over, gps: gpsState(), recording: rec.status === 'recording' })
+  const s = data.settings, v = rec.vehicle, on = gpsState() === 'ok', at = rec.live, k = at.kmh, now = Date.now(), tanks = tanksOf(data, v, odo(v)), tank = tanks.now, lit = lampsOn(data, v, odo(v), { over: rec.over, gps: gpsState(), recording: rec.status === 'recording' })
   const mine = s.dashStyle === 'mine', c = mine && colors(), ink = mine ? { back: c.bg, deep: c.surface, line: c.border, dim: c.muted, text: c.text, blue: c.accent, cyan: c.accent, orange: c.accent, red: c.red, green: c.green, amber: c.amber } : INK
   box.classList.add('night'); box.classList.toggle('mine', mine)
   if (!parts) {
@@ -146,7 +146,7 @@ export function dashPaint() {
   if (parts && parts.style !== data.settings.dashStyle) { parts.drop?.(); parts = null }
   if (data.settings.dashStyle !== 'dials') return night()
 
-  box.classList.remove('night', 'mine'); const s = data.settings, v = activeVehicle(data), on = gpsState() === 'ok', k = rec.live.kmh, tanks = tanksOf(data, v, odo(v)), tank = tanks.now, lit = lampsOn(data, v, odo(v), { over: rec.over, gps: gpsState(), recording: rec.status === 'recording' })
+  box.classList.remove('night', 'mine'); const s = data.settings, v = rec.vehicle, on = gpsState() === 'ok', k = rec.live.kmh, tanks = tanksOf(data, v, odo(v)), tank = tanks.now, lit = lampsOn(data, v, odo(v), { over: rec.over, gps: gpsState(), recording: rec.status === 'recording' })
   const says = tankLines(tanks, s)
   // Buttons stay in place while they do the same thing, or a tap could be lost between two rounds.
   if (!parts) {

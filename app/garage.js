@@ -36,7 +36,7 @@ const pic = (k, o) => { const p = h('span.pic', {}, icon(catOf(k)[3])); p.style.
 
 // ------------------------------------------------------------------ forms
 export function editVehicle(o) {
-  const s = data.settings, nu = !o; o ??= { id: id(), name: '', type: 'car', plate: null, odometerKm: 0, tankL: null, tankKg: null, perL: null, perKg: null, gauge: null, levelL: null, levelKg: null, onPetrol: false }
+  const s = data.settings, nu = !o; o ??= { id: id(), name: '', type: 'car', plate: null, odometerKm: 0, tankL: null, tankKg: null, perL: null, perKg: null, gauge: null, levelL: null, levelKg: null, onPetrol: false, tags: [] }
   const gal = U.metric(s) ? 1 : 3.78541, tank = (i, was, per) => { const x = number(i); return !x ? null : was && Math.abs(x - +(was / per).toFixed(1)) < .001 ? was : x * per }, small = x => x ? String(+x.toFixed(1)) : ''
   const f = [], type = h('select', {}, [['car', 'Car'], ['motorcycle', 'Motorcycle'], ['bicycle', 'Bicycle'], ['truck', 'Truck']].map(([a, b]) => h('option', { value: a, selected: a === o.type }, b)))
   sheet(nu ? 'Add vehicle' : 'Edit vehicle', h('div.stack', {}, field('Name', { value: o.name, maxLength: 40 }, f), h('label.field', {}, 'Type', type), field('Plate (optional)', { value: o.plate ?? '', maxLength: 20 }, f), field(`Odometer (${U.distUnit(s)})`, { ...NUM, value: o.odometerKm ? shown(o.odometerKm) : '' }, f),
