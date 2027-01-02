@@ -50,11 +50,20 @@ export const askWhere = lang => async (lat, lng) => {
   if (!r.ok) throw Error('where ' + r.status); return spotOf((await r.json()).address)
 }
 
+/** The welcome: the user's own words, or ours by the time of day. Own words in Hindi letters are read by the Hindi voice. */
+export const welcomeOf = (text, hour) => text?.trim() || `Good ${hour >= 4 && hour < 12 ? 'morning' : hour >= 12 && hour < 17 ? 'afternoon' : 'evening'}. Welcome to indieTrip. Have a safe journey.`
+export const scriptOf = text => /[\u0900-\u097f]/.test(text) ? 'hi' : 'en'
+/** The app was away for so long that opening it counts as coming back. */
+export const AWAY = 30 * 60000
+
 /** The phone's own voice. Hindi when the app is in Hindi and the phone can speak it. */
 const voices = l => { const all = globalThis.speechSynthesis?.getVoices() ?? [], of = x => all.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(x)); return l === 'hi' ? of('hi')[0] : of('en-in')[0] ?? of('en')[0] }
 export const speaks = lang => lang === 'hi' && !voices('hi') && globalThis.speechSynthesis?.getVoices().length ? 'en' : lang
-export function speak(text, T, lang) {
-  const s = globalThis.speechSynthesis; if (!s) return false; const l = speaks(lang), u = new SpeechSynthesisUtterance(l === 'hi' ? T(text) : text); u.lang = l === 'hi' ? 'hi-IN' : 'en-IN'; const v = voices(l); if (v) u.voice = v
+export const speak = (text, T, lang) => { const l = speaks(lang); return utter(l === 'hi' ? T(text) : text, l) }
+/** The user's own words, as they are. */
+export const speakOwn = text => utter(text, scriptOf(text))
+function utter(text, l) {
+  const s = globalThis.speechSynthesis; if (!s) return false; const u = new SpeechSynthesisUtterance(text); u.lang = l === 'hi' ? 'hi-IN' : 'en-IN'; const v = voices(l); if (v) u.voice = v
   s.speak(u); return true
 }
 export const hush = () => globalThis.speechSynthesis?.cancel()

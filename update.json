@@ -1,7 +1,7 @@
 {
-  "versionCode": 57,
-  "versionName": "1.41.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.41.0-direct.apk",
-  "sha256": "9aef8cbf82b462e25aaef0ca06601d7c922472013cf504f40d84b84014367bba",
-  "notes": "More map on the dashboard, with + and - buttons. It shows the area, city and state you are in, and a voice says them when you come into a new one."
+  "versionCode": 58,
+  "versionName": "1.42.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.42.0-direct.apk",
+  "sha256": "025449f9d683acab81340253b71489527dbf726aee85bdb1dd13c36fa36fedb8",
+  "notes": "A voice welcomes you when you open the app. Write your own words for it in Settings, Driving. The Re-centre button on the dashboard is in the middle now."
 }

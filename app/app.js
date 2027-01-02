@@ -1,7 +1,7 @@
 import { U, complete, emptyData, id, Recorder, Live, Codes, FOREVER, activeVehicle, startAbove, haversine, looking, tripsCsv, tripFromPoints, readBackup, door, BLOCK, draftBlocks, draftOf } from './core.js'
 import { refresh } from './insights.js'
 import { Names } from './names.js'
-import { Where, askWhere, hush, speak as aloud, speaks, wakeVoice, wordsOf } from './where.js'
+import { AWAY, Where, askWhere, hush, speak as aloud, speakOwn, speaks, wakeVoice, welcomeOf, wordsOf } from './where.js'
 import { Pumps } from './fuel.js'
 import * as pages from './pages.js'
 import { fill, garage, tellDue } from './garage.js'
@@ -145,6 +145,7 @@ export const rec = new Recorder(store, on => {
   if (on === 'alert') beep()
   if (on === 'calm') return void news.note('speed', 'Over the speed limit', `You reached ${U.spd(rec.fast.peak, data.settings)}. Your limit is ${U.spd(rec.fast.limit, data.settings)}.`, past())
   if (on === 'start') news.note('start', 'Trip started', rec.byRule ? 'By your rule: ' + rec.chosen(T) : rec.auto ? "indieTrip noticed you're moving and is recording." : 'Recording started by hand.', { calm: !rec.auto, ...past() })
+  if (on === 'start' && !late && data.settings.voice && data.settings.welcome === 'trip') greeting()
   if (on === 'stop') { const t = rec.done; news.note(t ? 'saved' : 'short', t ? 'Trip saved' : 'Trip not saved', t ? `${U.dist(t.distanceM, data.settings)} · ${U.durShort(t.durationS)}` : 'It was too short.', { ...(t && { to: 'trip/' + t.id, calm: !t.auto }), ...past() }) }
   if (on !== 'fix' && on !== 'alert') { if (!late) tellNative(); saveDraft(); keepAwake(); tabs(); if (tab === 'speedo') draw() }
   if (on === 'stop' && rec.done) tellDue()       // the odometer moved on
@@ -181,6 +182,11 @@ export const placeNow = () => data.settings.placeNames ? where.here(rec.live.lat
 /** The voice on or off. Turned on, it says the place right away. */
 export const turnVoice = on => { set({ voice: on }); if (on) sayPlace(); else hush() }
 export const sayPlace = () => { const p = placeNow(); if (p && !aloud(`You are in ${wordsOf(p).join(', ')}`, T, tongue())) toast("This browser can't speak") }
+/** The welcome, when the app is opened after a while or when a trip starts. Browsers only let a page speak after a tap, so an opened app waits for the first one. */
+const greeting = () => { const s = data.settings, t = welcomeOf(s.welcomeText, new Date().getHours()); return s.welcomeText?.trim() ? speakOwn(t) : aloud(t, T, tongue()) }
+let hello = Date.now() - (+localStorage.seen || 0) > AWAY
+function greet() { if (!hello || !account?.ready) return; hello = false; if (data.settings.voice && data.settings.welcome === 'open' && rec.status === 'idle') greeting() }
+addEventListener('pointerup', () => setTimeout(greet))
 function lookAround(lat, lng, acc) {
   const s = data.settings, loud = s.voice && s.sayPlace !== 'off', run = rec.status === 'recording'; if (!s.placeNames || gps !== 'ok' || (acc ?? 0) > 150) return
   if (dash.dashOpen() || run && loud) where.fix(lat, lng)
@@ -320,9 +326,9 @@ setInterval(() => {
 setInterval(() => !native && document.visibilityState === 'visible' && news.lookUpdate(), 30000)      // it asks the server every five minutes
 document.addEventListener('visibilitychange', () => {
   if (!native && document.visibilityState === 'visible') setTimeout(() => news.lookUpdate(), 1500)
-  if (document.visibilityState === 'hidden') { saveDraft(); tellNative(); live?.unwatch(); walkie?.release(); return }
+  if (document.visibilityState === 'hidden') { localStorage.seen = Date.now(); saveDraft(); tellNative(); live?.unwatch(); walkie?.release(); return }
   if (!account?.ready) { if (account?.user) account.checked().catch(() => {}); return }
-  readHelp()
+  readHelp(); hello ||= Date.now() - (+localStorage.seen || 0) > AWAY; if (navigator.userActivation?.hasBeenActive) greet()
   if (localStorage.gps) startGps()       // iPhones stop location updates while the app is away
   if (Date.now() - synced > 60000) syncLater(500); keepAwake(); follow(true); live?.retry(); walkie?.sync(true); audio?.resume().catch(() => {}); draw(); tellDue()
 })
@@ -524,7 +530,9 @@ function settings(root) {
     awake: toggle('Keep screen on while recording', native ? 'Not needed for recording. It only keeps the speed in sight' : 'GPS needs the screen on', s.keepScreenOn, x => { up({ keepScreenOn: x }); keepAwake() }),
     alerts: h('div.panel', {}, toggle('Beep over the limit', 'Turn off silent mode to hear it', s.alertsOn, x => up({ alertsOn: x })), slide('Limit', U.speed(s.speedLimitKmh, s), 10, mi ? 100 : 160, mi ? [20, 30, 45, 55, 65, 75] : [30, 50, 60, 80, 100, 120], k => up({ speedLimitKmh: k }))),
     driving: h('div.panel', {}, toggle('Auto-start trips', 'Starts after about 15 s above the speed you pick, while indieTrip is open', s.autoStart, x => up({ autoStart: x })), s.autoStart && slide('Start above', U.speed(above, s), mi ? 3 : 5, mi ? 25 : 40, mi ? [3, 5, 10, 15, 20] : [5, 10, 15, 20, 30], k => up({ autoStartKmh: k })), native && looking(data) && toggle('Also when indieTrip is closed', 'Notices a drive after about half a kilometre and records it. Needs the location permission "Always"', detects(), noticeDrives), s.autoStart && above < 8 && h('p.small.amber', {}, 'This is about walking speed, so a walk can start a trip too.'), toggle('Auto-stop when parked', 'Ends the trip after you stay still, and trims the parked time', s.autoStop, x => up({ autoStop: x })), s.autoStop && opt('Stop after', [2, 3, 5, 10].map(x => [x, x + ' min']), 'autoStopMinutes'), toggle('Ask at petrol pumps', 'When you stop at a pump on the map or one you saved, offers to log the fill-up. indieTrip has to be open', s.pumpCheck, x => up({ pumpCheck: x })), s.pumpCheck && opt('Ask after a stop of', [[30, '30 s'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']], 'pumpAfterS'),
-      h('div', {}, opt('Say where I am', [['area', 'Every area'], ['city', 'City, state'], ['off', 'Off']], 'sayPlace'), h('p.sub', {}, 'Says the area, city and state when you come into a new one. The dashboard shows them too.'), !s.placeNames && h('p.small.amber', {}, 'Needs "Place names" under Location and sharing'), s.sayPlace !== 'off' && !s.voice && h('p.small.amber', {}, 'The voice is off'), s.sayPlace !== 'off' && btn(s.voice ? 'Hear an example' : 'Turn the voice on', () => { if (!s.voice) up({ voice: true }); aloud('You are in Indiranagar, Bengaluru, Karnataka', T, tongue()) }, 'plain'))),
+      h('div', {}, opt('Say where I am', [['area', 'Every area'], ['city', 'City, state'], ['off', 'Off']], 'sayPlace'), h('p.sub', {}, 'Says the area, city and state when you come into a new one. The dashboard shows them too.'), !s.placeNames && h('p.small.amber', {}, 'Needs "Place names" under Location and sharing'), s.sayPlace !== 'off' && !s.voice && h('p.small.amber', {}, 'The voice is off'), s.sayPlace !== 'off' && btn(s.voice ? 'Hear an example' : 'Turn the voice on', () => { if (!s.voice) up({ voice: true }); aloud('You are in Indiranagar, Bengaluru, Karnataka', T, tongue()) }, 'plain')),
+      h('div.stack', {}, opt('Welcome voice', [['open', 'App opens'], ['trip', 'Trip starts'], ['off', 'Off']], 'welcome'), s.welcome !== 'off' && field('What to say', { value: s.welcomeText, maxLength: 200, placeholder: 'Good morning. Welcome to indieTrip. Have a safe journey.', oninput: e => { data.settings.welcomeText = e.target.value.trim(); persist() } }),
+        s.welcome !== 'off' && h('p.sub', {}, s.welcome === 'open' ? 'Write your own words, in English or Hindi, or leave it empty. You hear it at your first tap after indieTrip was away for 30 minutes.' : 'Write your own words, in English or Hindi, or leave it empty.'), s.welcome !== 'off' && !s.voice && h('p.small.amber', {}, 'The voice is off'), s.welcome !== 'off' && btn('Hear the welcome', () => greeting() || toast("This browser can't speak"), 'plain'))),
     notify: pushPanel(false),
     data: h('div.panel.stack', {}, h('p.sub', {}, `${count(data.trips.length, 'trip')} · ${count(data.fuel.length, 'fill-up')} · ${count(data.expenses.length, 'expense')}. Backups work in the Android app too. Trip and invoice photos stay on this phone and are not in the backup file.`), btn('Back up everything', () => shareFile(`indietrip-backup-${day(Date.now())}.json`, 'application/json', JSON.stringify(data))),
       btn('Restore a backup', () => pickFile('.json,application/json', text => { const d = readBackup(text); if (!d) return toast("That file isn't an indieTrip backup."); confirmBox('Replace everything here?', `The backup has ${count(d.trips.length, 'trip')}. It replaces the ${count(data.trips.length, 'trip')} on this phone.${sync.code ? ' Cloud sync is turned off here; the cloud copy stays as it is.' : ''}`, 'Replace', () => replaceAll(d)) })), btn('Export trips (CSV)', () => shareFile('indietrip-trips.csv', 'text/csv', tripsCsv(data))),

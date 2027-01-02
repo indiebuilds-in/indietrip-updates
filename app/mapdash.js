@@ -4,10 +4,10 @@
 export const INK = { back: '#070c22', deep: '#101c46', line: '#26397a', dim: '#7f8fbd', text: '#f2f6ff', blue: '#3f7bff', cyan: '#35d8ff', orange: '#ff9a3d', red: '#ff5a5a', green: '#3fdc97', amber: '#ffc14d' }
 /** Where things are on a screen of w × h. The map fills all of it; the rings stay `safe` away from the sides, where the camera may be.
  *  `car` is where the vehicle stands, a little low so more of the way ahead shows. `between`: the width between the two rings at a height.
- *  `keys`: the buttons +, − and north, along the edge of the right ring. `slim`: the width between them and the same on the left. `back`: the left end of "Re-centre". */
+ *  `keys`: the buttons +, − and north, along the edge of the right ring. `slim`: the width between them and the same on the left. */
 export function places(w, h, safe = 0) {
   const r = Math.min(h * .31, (w - 2 * safe) * .155), x = safe + 8 + r, car = [w / 2, h * .6], between = y => w - 2 * (x + Math.sqrt(Math.max(0, r * r - (y - h / 2) ** 2)))
-  return { r, left: [x, h / 2], right: [w - x, h / 2], car, between, keys: [-24, 24, 72].map(d => [w - x - Math.sqrt((r + 27) ** 2 - d * d), h / 2 + d]), back: [x + Math.sqrt((r + 6) ** 2 - 2500), h / 2 + 72], slim: w - 2 * (x + r + 52) }
+  return { r, left: [x, h / 2], right: [w - x, h / 2], car, between, keys: [-24, 24, 72].map(d => [w - x - Math.sqrt((r + 27) ** 2 - d * d), h / 2 + d]), slim: w - 2 * (x + r + 52) }
 }
 const rad = d => d * Math.PI / 180, FROM = 135, SWEEP = 270
 

@@ -36,7 +36,6 @@ export class Camera {
     this.from = this.at; this.goal = { ...this.goal, zoom: this.near() }; this.start = null; this.took = 300; this.still = false
   }
   /** The user has changed what the map shows, so "Re-centre" is offered. */
-  get own() { return !!this.free || this.closer !== 0 }
   /** A finger is on the map. */
   touch() { this.free = this.pick(this.view); this.soft = this.back = null; this.still = false }
   pick(v) { return { c: v.c, zoom: v.zoom, turn: v.turn } }
