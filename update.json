@@ -1,7 +1,7 @@
 {
-  "versionCode": 56,
-  "versionName": "1.40.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.40.0-direct.apk",
-  "sha256": "9a7865ea0775393ccb3045b128fe1fb7f3e998858fcdb91f7031734e9601ef9c",
-  "notes": "Automation: a rule can start the trip by itself, and sets its tags and vehicle as soon as you drive off. A tag can have its own vehicle, and the kilometres go to that odometer."
+  "versionCode": 57,
+  "versionName": "1.41.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.41.0-direct.apk",
+  "sha256": "9aef8cbf82b462e25aaef0ca06601d7c922472013cf504f40d84b84014367bba",
+  "notes": "More map on the dashboard, with + and - buttons. It shows the area, city and state you are in, and a voice says them when you come into a new one."
 }

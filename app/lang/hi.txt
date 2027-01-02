@@ -1063,8 +1063,8 @@ Time driving|ड्राइविंग का समय
 Times are for planning your day, not for racing. Amber: over your speed alert.|समय दिन की योजना के लिए है, रेस के लिए नहीं। पीला: आपके स्पीड अलर्ट से ऊपर।
 Timing sprint… {} s|स्प्रिंट नापी जा रही है… {} s
 To|तक
-To find the names, the first and last point of each trip are sent to OpenStreetMap's search service. The route and your account are never sent.|नाम ढूँढने के लिए हर ट्रिप का पहला और आखिरी बिंदु OpenStreetMap की खोज सेवा को भेजा जाता है। रास्ता और आपका खाता कभी नहीं भेजा जाता।
-To find the names, the first and last point of each trip are sent to your phone's map service (usually Google's) or, if that has no answer, to OpenStreetMap's search service. The route and your account are never sent.|नाम ढूँढने के लिए हर ट्रिप का पहला और आखिरी बिंदु फ़ोन की मैप सेवा (आम तौर पर Google) को भेजा जाता है, और वहाँ जवाब न मिले तो OpenStreetMap की खोज सेवा को। रास्ता और आपका खाता कभी नहीं भेजा जाता।
+To find the names, the first and last point of each trip are sent to OpenStreetMap's search service. To show and say where you are, a place rounded to about 100 m is sent too, at most once a kilometre: while the dashboard is open, and during a trip when the voice is on. Your name and account are never sent.|नाम ढूँढने के लिए हर ट्रिप का पहला और आखिरी बिंदु OpenStreetMap की खोज सेवा को भेजा जाता है। आप कहाँ हैं, यह दिखाने और बोलने के लिए लगभग 100 मीटर तक गोल की गई जगह भी भेजी जाती है, हर किलोमीटर पर ज़्यादा से ज़्यादा एक बार: जब डैशबोर्ड खुला हो, और आवाज़ चालू हो तो ट्रिप के दौरान। आपका नाम और खाता कभी नहीं भेजा जाता।
+To find the names, the first and last point of each trip are sent to your phone's map service (usually Google's) or, if that has no answer, to OpenStreetMap's search service. To show and say where you are, your place is sent too, at most once a kilometre: while the dashboard is open, and during a trip when the voice is on. OpenStreetMap only gets it rounded to about 100 m. Your name and account are never sent.|नाम ढूँढने के लिए हर ट्रिप का पहला और आखिरी बिंदु फ़ोन की मैप सेवा (आम तौर पर Google) को भेजा जाता है, और वहाँ जवाब न मिले तो OpenStreetMap की खोज सेवा को। आप कहाँ हैं, यह दिखाने और बोलने के लिए आपकी जगह भी भेजी जाती है, हर किलोमीटर पर ज़्यादा से ज़्यादा एक बार: जब डैशबोर्ड खुला हो, और आवाज़ चालू हो तो ट्रिप के दौरान। OpenStreetMap को वह सिर्फ़ लगभग 100 मीटर तक गोल की हुई मिलती है। आपका नाम और खाता कभी नहीं भेजा जाता।
 Today|आज
 Yesterday|कल
 Today is {}|आज {} है
@@ -2121,3 +2121,16 @@ With the app closed this needs "Detect drives in the background" in Settings, Dr
 As the tag says: {}|टैग के अनुसार: {}
 Vehicle and odometer|गाड़ी और ओडोमीटर
 Tags and vehicle are set as soon as the trip starts. With a place under To or a distance, that happens when the trip ends.|टैग और गाड़ी ट्रिप शुरू होते ही लग जाते हैं। "तक" में जगह या दूरी हो, तो यह ट्रिप ख़त्म होने पर होता है।
+You are in {}|आप {} में हैं
+Now in {}|अब {} में
+Hear where you are|सुनें कि आप कहाँ हैं
+Zoom in|पास से देखें
+Zoom out|दूर से देखें
+The voice is on|आवाज़ चालू है
+The voice is off|आवाज़ बंद है
+Say where I am|बताएँ मैं कहाँ हूँ
+Every area|हर इलाका
+City, state|शहर, राज्य
+Says the area, city and state when you come into a new one. The dashboard shows them too.|नए इलाके, शहर या राज्य में आने पर उसका नाम बोलता है। डैशबोर्ड पर भी ये दिखते हैं।
+Needs "Place names" under Location and sharing|इसके लिए "लोकेशन और शेयरिंग" में "जगहों के नाम" चालू होना चाहिए
+This browser can't speak|यह ब्राउज़र बोल नहीं सकता

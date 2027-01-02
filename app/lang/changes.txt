@@ -1,6 +1,10 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.41.0|1.34.0|2027-01-02
+- The [[dashboard>dash]] shows much more of the map: the dials are smaller, and + and − bring the map closer or further away. || [[डैशबोर्ड>dash]] पर अब मैप बहुत ज़्यादा दिखता है: डायल छोटे हैं, और + और − से मैप पास या दूर होता है।
+- The dashboard shows where you are: area, city and state. A tap on it says it aloud. || डैशबोर्ड दिखाता है कि आप कहाँ हैं: इलाका, शहर और राज्य। उस पर टैप करने से वह बोलकर बताता है।
+- While you drive, a voice says the name when you come into a new area, city or state. Choose how often, or switch it off, under [[Driving>settings/driving]]. || गाड़ी चलाते समय नए इलाके, शहर या राज्य में आने पर आवाज़ उसका नाम बताती है। कितनी बार, या बंद, यह [[ड्राइविंग>settings/driving]] में चुनें।
 # 1.40.0|1.33.0|2027-01-02
 - A rule can start the trip by itself when place, day and time fit, also with auto-start switched off. Turn it on under [[Automation rules>more/rules]]. || नियम अब जगह, दिन और समय मेल खाने पर ट्रिप अपने आप शुरू कर सकता है, ऑटो-स्टार्ट बंद होने पर भी। इसे [[ऑटोमेशन नियम>more/rules]] में चालू करें।
 - Your rules now choose tags and vehicle as soon as the trip starts. The Drive tab shows that vehicle and its odometer, and a tap there changes both. || आपके नियम अब ट्रिप शुरू होते ही टैग और गाड़ी चुनते हैं। ड्राइव टैब पर वही गाड़ी और उसका ओडोमीटर दिखता है, और वहाँ टैप करके दोनों बदल सकते हैं।

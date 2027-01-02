@@ -18,15 +18,25 @@ const mix = (a, b, k) => ({ c: [a.c[0] + (b.c[0] - a.c[0]) * k, a.c[1] + (b.c[1]
 const ease = k => 1 - (1 - k) ** 3
 
 export class Camera {
-  constructor(tile = 256) { this.tile = tile; this.free = null; this.still = true }
+  constructor(tile = 256) { this.tile = tile; this.free = null; this.still = true; this.closer = 0; this.took = 900 }
   /** A new place of the vehicle, about once a second. Standing still the GPS wanders, so the direction only changes while we move. */
-  fix(w, heading, kmh, north, zoom) {
+  fix(w, heading, kmh, north, auto) {
+    this.auto = auto; const zoom = this.near()
     if (this.dir == null || kmh >= 4) this.dir = turned(this.dir, heading ?? 0)
     const g = this.goal, to = { c: w, zoom, turn: turned(g?.turn, north ? 0 : this.dir), dir: this.dir }
     if (g && g.c[0] === w[0] && g.c[1] === w[1] && g.zoom === zoom && g.turn === to.turn && g.dir === to.dir) return
-    this.from = !g || Math.hypot(w[0] - g.c[0], w[1] - g.c[1]) > 1e-5 ? to : this.at; this.goal = to; this.start = null; this.still = false
+    this.from = !g || Math.hypot(w[0] - g.c[0], w[1] - g.c[1]) > 1e-5 ? to : this.at; this.goal = to; this.start = null; this.took = 900; this.still = false
     if (!this.at) this.at = this.view = to
   }
+  near() { return Math.min(HIGH, Math.max(LOW, this.auto + this.closer)) }
+  /** The buttons + and −. The map keeps following the vehicle, closer or from further away, unless a finger has moved it. */
+  step(by) {
+    if (!this.goal) return; if (this.free) return this.zoomAt([0, 0], by)
+    const was = this.near(); this.closer += by; if (this.near() === was) { this.closer -= by; return }
+    this.from = this.at; this.goal = { ...this.goal, zoom: this.near() }; this.start = null; this.took = 300; this.still = false
+  }
+  /** The user has changed what the map shows, so "Re-centre" is offered. */
+  get own() { return !!this.free || this.closer !== 0 }
   /** A finger is on the map. */
   touch() { this.free = this.pick(this.view); this.soft = this.back = null; this.still = false }
   pick(v) { return { c: v.c, zoom: v.zoom, turn: v.turn } }
@@ -37,11 +47,11 @@ export class Camera {
   fling(vx, vy) { const v = this.free, far = 325; if (Math.hypot(vx, vy) > .15) this.slide(1500, k => { const d = far * (1 - Math.exp(-k * 1500 / far)); return moved(v, [0, 0], [vx * d, vy * d], 1, 0, this.tile) }) }
   zoomAt(p, by) { this.touch(); const v = this.free; this.slide(250, k => moved(v, p, p, 2 ** (by * ease(k)), 0, this.tile)) }
   northUp() { const v = this.free, a = turned(0, v.turn); this.slide(300, k => ({ ...v, turn: a * (1 - ease(k)) })) }
-  recentre() { if (!this.free) return; this.back = { from: this.free, start: null }; this.free = this.soft = null; this.still = false }
+  recentre() { if (this.closer) { this.closer = 0; if (this.goal) { this.from = this.at; this.goal = { ...this.goal, zoom: this.near() }; this.start = null; this.took = 300; this.still = false } } if (!this.free) return; this.back = { from: this.free, start: null }; this.free = this.soft = null; this.still = false }
   /** The view for this moment: its place, zoom and direction, and where the vehicle is and points to. */
   frame(now) {
     if (!this.goal) return null
-    this.start ??= now; const k = Math.min(1, (now - this.start) / 900), f = this.at = k >= 1 ? this.goal : mix(this.from, this.goal, k); let v = f, busy = k < 1
+    this.start ??= now; const k = Math.min(1, (now - this.start) / this.took), f = this.at = k >= 1 ? this.goal : mix(this.from, this.goal, k); let v = f, busy = k < 1
     if (this.free) {
       if (this.soft) { this.soft.start ??= now; const j = Math.min(1, (now - this.soft.start) / this.soft.ms); this.free = this.soft.f(j); if (j >= 1) this.soft = null; else busy = true }
       v = this.free

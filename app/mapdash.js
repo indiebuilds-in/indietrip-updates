@@ -3,10 +3,11 @@
 // The Android app draws the same in ui/MapDash.kt. Everything on it is measured; nothing is made up to fill a place.
 export const INK = { back: '#070c22', deep: '#101c46', line: '#26397a', dim: '#7f8fbd', text: '#f2f6ff', blue: '#3f7bff', cyan: '#35d8ff', orange: '#ff9a3d', red: '#ff5a5a', green: '#3fdc97', amber: '#ffc14d' }
 /** Where things are on a screen of w × h. The map fills all of it; the rings stay `safe` away from the sides, where the camera may be.
- *  `car` is where the vehicle stands, a little low so more of the way ahead shows. `between`: the width between the two rings at a height. */
+ *  `car` is where the vehicle stands, a little low so more of the way ahead shows. `between`: the width between the two rings at a height.
+ *  `keys`: the buttons +, − and north, along the edge of the right ring. `slim`: the width between them and the same on the left. `back`: the left end of "Re-centre". */
 export function places(w, h, safe = 0) {
-  const r = Math.min(h * .39, (w - 2 * safe) * .195), x = safe + 8 + r, car = [w / 2, h * .64], between = y => w - 2 * (x + Math.sqrt(Math.max(0, r * r - (y - h / 2) ** 2)))
-  return { r, left: [x, h / 2], right: [w - x, h / 2], car, between, north: w / 2 + between(car[1]) / 2 - 27 }
+  const r = Math.min(h * .31, (w - 2 * safe) * .155), x = safe + 8 + r, car = [w / 2, h * .6], between = y => w - 2 * (x + Math.sqrt(Math.max(0, r * r - (y - h / 2) ** 2)))
+  return { r, left: [x, h / 2], right: [w - x, h / 2], car, between, keys: [-24, 24, 72].map(d => [w - x - Math.sqrt((r + 27) ** 2 - d * d), h / 2 + d]), back: [x + Math.sqrt((r + 6) ** 2 - 2500), h / 2 + 72], slim: w - 2 * (x + r + 52) }
 }
 const rad = d => d * Math.PI / 180, FROM = 135, SWEEP = 270
 
@@ -26,7 +27,7 @@ export function drawNight(x, w, h, o) {
   const fade = (a, b, c, d, from, to) => { const g = x.createLinearGradient(a, b, c, d); g.addColorStop(0, from); g.addColorStop(1, to); return g }
   const none = C.back + '00'
   // Dark at the top and the bottom, where the numbers stand
-  x.fillStyle = fade(0, h * .1, 0, h * .33, C.back + 'f0', none); x.fillRect(0, 0, w, h * .33); x.fillStyle = fade(0, h * .94, 0, h * .74, C.back + 'e8', none); x.fillRect(0, h * .74, w, h * .26)
+  x.fillStyle = fade(0, h * .08, 0, h * .28, C.back + 'f0', none); x.fillRect(0, 0, w, h * .28); x.fillStyle = fade(0, h * .94, 0, h * .74, C.back + 'e8', none); x.fillRect(0, h * .74, w, h * .26)
   const disc = c => { const s = x.createRadialGradient(c[0], c[1], r * .9, c[0], c[1], r * 1.22); s.addColorStop(0, C.back + 'd0'); s.addColorStop(1, none); x.beginPath(); x.arc(c[0], c[1], r * 1.22, 0, 7); x.fillStyle = s; x.fill(); const g = x.createRadialGradient(c[0], c[1], r * .1, c[0], c[1], r); g.addColorStop(0, C.deep); g.addColorStop(1, C.back); x.beginPath(); x.arc(c[0], c[1], r, 0, 7); x.fillStyle = g; x.fill() }
   const at = (c, R, a) => [c[0] + R * Math.cos(rad(a)), c[1] + R * Math.sin(rad(a))], tick = (c, a, from, to, col, lw) => { x.beginPath(); x.moveTo(...at(c, from, a)); x.lineTo(...at(c, to, a)); x.strokeStyle = col; x.lineWidth = lw; x.lineCap = 'butt'; x.stroke() }
   /** A thin bright line around a ring, with a soft glow. */
@@ -35,11 +36,11 @@ export function drawNight(x, w, h, o) {
   const L = left, hot = o.over; disc(L)
   if (!o.mine) {
     const frac = Math.max(0, Math.min(1, o.speed / o.max)), step = [5, 10, 20, 25, 40, 50].find(s => o.max / s <= 12) ?? 50, A = v => FROM + SWEEP * v / o.max; rim(L, C.cyan, C.blue)
-    for (let v = 0; v <= o.max + .01; v += step / 4) { const big = Math.abs(v / step - Math.round(v / step)) < .01, on = o.live && v <= o.speed; tick(L, A(v), r * (big ? .79 : .83), r * .89, big ? on ? C.cyan : C.text : on ? C.blue : C.line, r * (big ? .02 : .013)); if (big) text(String(Math.round(v)), ...at(L, r * .685, A(v)), r * .092, on ? C.text : C.dim, on) }
+    for (let v = 0; v <= o.max + .01; v += step / 4) { const big = Math.abs(v / step - Math.round(v / step)) < .01, on = o.live && v <= o.speed; tick(L, A(v), r * (big ? .79 : .83), r * .89, big ? on ? C.cyan : C.text : on ? C.blue : C.line, r * (big ? .02 : .013)); if (big) text(String(Math.round(v)), ...at(L, r * .685, A(v)), r * .105, on ? C.text : C.dim, on) }
     arc(L, r * .54, FROM, SWEEP, C.line, r * .075); arc(L, r * .47, 0, 359.99, C.line, 1)
     if (o.live && frac > .004) { const g = fade(L[0] - r * .6, L[1], L[0] + r * .6, L[1], hot ? C.red : C.cyan, hot ? C.orange : C.blue); x.globalAlpha = .25; arc(L, r * .54, FROM, SWEEP * frac, g, r * .16); x.globalAlpha = 1; arc(L, r * .54, FROM, SWEEP * frac, g, r * .075) }
     if (o.limit != null && o.limit <= o.max) tick(L, A(o.limit), r * .77, r * .93, C.red, r * .035)
-    text(o.unit, L[0], L[1] - r * .24, r * .105, C.dim, true); text(o.text, L[0], L[1] + r * .04, r * .4, o.live ? hot ? C.red : C.text : C.dim, true, r * .8); text(o.foot, L[0], L[1] + r * .74, r * .115, C.dim, false, r * .72)
+    text(o.unit, L[0], L[1] - r * .25, r * .12, C.dim, true); text(o.text, L[0], L[1] + r * .04, r * .44, o.live ? hot ? C.red : C.text : C.dim, true, r * .8); text(o.foot, L[0], L[1] + r * .74, r * .13, C.dim, false, r * .72)
   }
   // The wave from edge to edge, and what is left in the tank below it
   const R = right, W = r * .955, base = R[1] + r * .3, tall = r * .52, l = o.wave, span = Math.max(30000, l.length ? o.now - l[0].t : 0); disc(R)
@@ -52,11 +53,11 @@ export function drawNight(x, w, h, o) {
   }
   x.setLineDash([r * .07, r * .06]); x.beginPath(); x.moveTo(R[0] - W, base - tall / 2); x.lineTo(R[0] + W, base - tall / 2); x.strokeStyle = C.dim + '70'; x.lineWidth = 1; x.stroke(); x.setLineDash([])
   x.beginPath(); x.moveTo(R[0] - W, base); x.lineTo(R[0] + W, base); x.strokeStyle = C.line; x.lineWidth = 1; x.stroke(); x.restore(); if (o.mine) arc(R, r * .965, 0, 359.99, C.line, r * .03); else rim(R, C.blue, C.cyan)
-  text(o.value, R[0], R[1] - r * .4, r * .25, C.text, true, r * 1.1); text(o.label, R[0], R[1] - r * .62, r * .1, C.dim, false, r * .95)
+  text(o.value, R[0], R[1] - r * .4, r * .25, C.text, true, r * 1.1); text(o.label, R[0], R[1] - r * .62, r * .115, C.dim, false, r * .95)
   // The tank runs along the bottom, from left to right
   arc(R, r * .78, 56, 68, C.line, r * .05); if (o.arc > 0) { const s = 68 * Math.min(1, o.arc); arc(R, r * .78, 124 - s, s, C[o.arcColor], r * .05) }
   // The second tank: a thin line below the first
   if (o.arc2 != null) { arc(R, r * .868, 56, 68, C.line, r * .028); if (o.arc2 > 0) { const s = 68 * Math.min(1, o.arc2); arc(R, r * .868, 124 - s, s, C.blue, r * .028) } }
-  if (o.second) text(o.second, R[0], R[1] + r * .57, r * .1, C.dim, false, r * .92)
-  text(o.arcText, R[0], R[1] + r * (o.second ? .42 : .53), r * .12, o.arcColor === 'amber' ? C.amber : C.text, false, r * 1.3)
+  if (o.second) text(o.second, R[0], R[1] + r * .58, r * .115, C.dim, false, r * .92)
+  text(o.arcText, R[0], R[1] + r * (o.second ? .42 : .53), r * .135, o.arcColor === 'amber' ? C.amber : C.text, false, r * 1.3)
 }
