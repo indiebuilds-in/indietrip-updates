@@ -22,13 +22,13 @@
       },
       "versions": [
         {
-          "version": "2.4.0",
-          "buildVersion": "8",
+          "version": "2.5.0",
+          "buildVersion": "9",
           "date": "2027-01-02",
-          "localizedDescription": "The map on the dashboard moves under your fingers, with + and − buttons and smaller dials, so you see more of it. The dashboard shows the area, city and state you are in, and a voice says them when you come into a new one. Turn it off under More > Driving. A voice also welcomes you, in your own words if you like.",
-          "downloadURL": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-iPhone-2.4.0.ipa",
-          "size": 9499825,
-          "sha256": "34a9f860c499230217168adc5b34aa03fd82c0b19bad7bb5c26afd57e03cf7af",
+          "localizedDescription": "Everything belongs to your login now. Fuel, costs, reminders, documents, workshops, places, rules, segments, your settings and the chosen vehicle are the same on every phone with this account, and sync runs by itself while indieTrip is open. New: documents and workshops in the Garage, and your segments in Insights. Update the Android app to 1.43.0 first.",
+          "downloadURL": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-iPhone-2.5.0.ipa",
+          "size": 9933940,
+          "sha256": "dc10296884bff08848d2a9941598df3d0fe02a99b84b9d780b081e61e4dec5c6",
           "minOSVersion": "16.4"
         }
       ]
