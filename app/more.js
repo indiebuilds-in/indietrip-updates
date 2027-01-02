@@ -22,7 +22,7 @@ function turnOn() {
   toast('Looking…'); cloud.look().then(n => {
     if (!n || cloud.blank()) return go()
     let how = 'join'; const box = h('div.stack'), show = () => box.replaceChildren(quiet(`Your account has ${count(n.trips, 'trip')}. This phone has ${count(data.trips.length, 'trip')}.`), seg([['join', 'Join both'], ['replace', "Use the account's"]], how, x => { how = x; show() }, 'What to keep'),
-      h('p.small.' + (how === 'replace' ? 'amber' : 'muted'), {}, how === 'replace' ? "Trips, vehicles and costs on this phone are replaced by the account's. Settings stay." : 'Everything from both is kept, on all your phones.')); show()
+      h('p.small.' + (how === 'replace' ? 'amber' : 'muted'), {}, how === 'replace' ? "Trips, vehicles and costs on this phone are replaced by the account's." : 'Everything from both is kept, on all your phones.')); show()
     sheet('Turn on cloud sync', box, { ok: 'Turn on', save: () => { go(how) } })
   }, () => toast('No connection. Try again.'))
 }
@@ -30,9 +30,10 @@ export function syncPage(root) {
   const able = 'CompressionStream' in window, live = on(), off = cloud.state.paused || cloud.off
   line = h('p', {}, state()); line.on = live; line.className = 'small ' + (trouble() ? 'amber' : 'accent')
   page(root, 'Cloud sync', off ? 'Off' : 'Your trips are saved in your account', panel(h('span.label', {}, 'Your account'), h('b.cut', {}, account.user?.email ?? ''), !able ? h('p.amber', {}, 'This needs iOS 16.4 or later.') : off ? [quiet(cloud.state.paused ? 'Cloud sync is off on this phone. New trips are only kept here.' : 'The cloud copy was deleted. New trips are only kept on your phones.'), btn('Turn on', turnOn, 'main')] : [line, btn('Sync now', () => cloud.link(), 'main')]),
-    panel(h('b', {}, 'The same on every phone'), quiet('Log in with this account on another phone, Android or iPhone, and your trips, vehicles, fuel, costs and places are there. Changes travel whenever indieTrip is open.')),
+    !off && panel(h('b', {}, 'On this phone and in your account'), h('div.counts', {}, [['Trips', 'trips'], ['Vehicles', 'vehicles'], ['Fill-ups', 'fuel'], ['Expenses', 'expenses'], ['Reminders', 'reminders'], ['Documents', 'docs'], ['Workshops', 'workshops'], ['Places', 'places'], ['Rules', 'rules'], ['Segments', 'segments']].map(([l, k]) => h('div.row', {}, h('span.grow.sub', {}, l), h('b.num', {}, String(data[k].length))))), sync.unread > 0 && h('p.small.amber', {}, `${sync.unread} in the cloud can't be read here. Update indieTrip on all your phones.`)),
+    panel(h('b', {}, 'The same on every phone'), quiet('Log in with this account on another phone, Android or iPhone, and everything is there: trips, vehicles, fuel, costs, reminders, documents, rules and settings. Changes travel by themselves whenever indieTrip is open.')),
     panel(h('b', {}, 'How it is kept'), quiet('Your trips are encrypted before they leave the phone. The key is kept with your account, so logging in is all you need.')),
-    panel(quiet('Not included: trip photos and videos, settings and live groups. They stay on this phone.')),
+    panel(quiet('Not included: photos, videos and live groups. They stay on this phone.')),
     !off && panel(btn('Turn off on this phone', () => confirmBox('Turn off cloud sync here?', 'Everything stays on this phone and in your account. New trips are only kept on this phone.', 'Turn off', () => { cloud.pause(); draw() })), btn('Delete the cloud copy', () => confirmBox('Delete the cloud copy?', 'Sync stops on all your phones. What is on the phones stays there.', 'Delete', () => cloud.erase().then(() => { toast('The cloud copy is deleted'); draw() }, () => toast('No connection. Nothing was deleted.'))), 'danger')))
 }
 

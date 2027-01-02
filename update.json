@@ -1,7 +1,7 @@
 {
-  "versionCode": 58,
-  "versionName": "1.42.0",
-  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.42.0-direct.apk",
-  "sha256": "025449f9d683acab81340253b71489527dbf726aee85bdb1dd13c36fa36fedb8",
-  "notes": "A voice welcomes you when you open the app. Write your own words for it in Settings, Driving. The Re-centre button on the dashboard is in the middle now."
+  "versionCode": 59,
+  "versionName": "1.43.0",
+  "apkUrl": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-1.43.0-direct.apk",
+  "sha256": "23eb50eec6162e84595aad4cbae8c612dedc85cd1bf2f0f4ca58389c2e65633f",
+  "notes": "Everything belongs to your login now: fuel, costs, reminders, documents, rules, settings and the chosen vehicle are the same on every phone. Entries made on an iPhone arrive here again."
 }

@@ -1,6 +1,10 @@
 // What changed in each version. Both apps read this file (ui/WhatsNew.kt, news.js); add new versions at the top.
 // # Android version|web version|date      - both apps   a only Android   w only the web app
 // [[words>where]] is marked and opens that place. After || comes the Hindi text.
+# 1.43.0|1.36.0|2027-01-02
+- Everything now belongs to your login: your settings and the chosen vehicle follow you too, next to trips, fuel, costs, reminders, documents and rules. See what is kept under [[Cloud sync>settings/sync]]. || अब सब कुछ आपके लॉगिन से जुड़ा है: ट्रिप, ईंधन, खर्च, रिमाइंडर, कागज़ात और नियमों के साथ आपकी सेटिंग और चुनी हुई गाड़ी भी साथ चलती हैं। क्या-क्या रखा है, यह [[क्लाउड सिंक>settings/sync]] में देखें।
+a Fuel, costs and reminders added on an iPhone arrive here. Before, one of them could stop the whole sync. || iPhone पर जोड़े गए ईंधन, खर्च और रिमाइंडर अब यहाँ पहुँचते हैं। पहले इनमें से एक भी पूरा सिंक रोक सकता था।
+- Sync runs by itself every two minutes while indieTrip is open, and one thing that fails no longer holds up the rest. || indieTrip खुला रहने पर सिंक हर दो मिनट में अपने-आप चलता है, और एक चीज़ अटकने से बाकी नहीं रुकतीं।
 # 1.42.0|1.35.0|2027-01-02
 - A voice welcomes you when you open the app, or when a trip starts. Write what it says, or switch it off, under [[Driving>settings/driving]]. || ऐप खोलने पर, या ट्रिप शुरू होने पर, आवाज़ आपका स्वागत करती है। वह क्या बोले, यह [[ड्राइविंग>settings/driving]] में लिखें, या उसे बंद करें।
 - On the dashboard the Re-centre button now stands in the middle, above the start button. It appears when you have moved the map away. || डैशबोर्ड पर "मुझ पर लाएँ" बटन अब बीच में, शुरू करने के बटन के ऊपर है। मैप को हटाने पर वह दिखता है।

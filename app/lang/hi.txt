@@ -1466,12 +1466,12 @@ The cloud copy was deleted. Everything is still on this phone.|क्लाउ�
 Cloud sync isn't switched on on the server yet. Everything is safe on this phone.|सर्वर पर क्लाउड सिंक अभी चालू नहीं है। इस फ़ोन पर सब कुछ सुरक्षित है।
 Your account has {}. This phone has {}.|आपके खाते में {} हैं। इस फ़ोन में {} हैं।
 Use the account's|खाते वाला लें
-Trips, vehicles and costs on this phone are replaced by the account's. Settings stay.|इस फ़ोन की ट्रिप, गाड़ियाँ और खर्च की जगह खाते वाले आ जाएँगे। सेटिंग वही रहेंगी।
+Trips, vehicles and costs on this phone are replaced by the account's.|इस फ़ोन की ट्रिप, गाड़ियाँ और खर्च की जगह अकाउंट वाले आ जाएँगे।
 The same on every phone|हर फ़ोन पर एक जैसा
-Log in with this account on another phone, Android or iPhone, and your trips, vehicles, fuel, costs and places are there. Changes travel whenever indieTrip is open.|किसी दूसरे फ़ोन (Android या iPhone) पर इसी खाते से लॉग इन करें और आपकी ट्रिप, गाड़ियाँ, ईंधन, खर्च और जगहें वहाँ मिल जाएँगी। indieTrip खुला होने पर बदलाव पहुँचते रहते हैं।
+Log in with this account on another phone, Android or iPhone, and everything is there: trips, vehicles, fuel, costs, reminders, documents, rules and settings. Changes travel by themselves whenever indieTrip is open.|किसी दूसरे फ़ोन (Android या iPhone) पर इसी अकाउंट से लॉग इन करें, और सब कुछ वहाँ होगा: ट्रिप, गाड़ियाँ, ईंधन, खर्च, रिमाइंडर, कागज़ात, नियम और सेटिंग। जब भी indieTrip खुला हो, बदलाव अपने-आप पहुँच जाते हैं।
 How it is kept|यह कैसे रखा जाता है
 Your trips are encrypted before they leave the phone. The key is kept with your account, so logging in is all you need.|फ़ोन से निकलने से पहले आपकी ट्रिप एन्क्रिप्ट होती हैं। चाबी आपके खाते के साथ रहती है, इसलिए बस लॉग इन करना काफ़ी है।
-Not included: trip photos and videos, settings and live groups. They stay on this phone.|शामिल नहीं: ट्रिप की फ़ोटो और वीडियो, सेटिंग और लाइव ग्रुप। वे इसी फ़ोन पर रहते हैं।
+Not included: photos, videos and live groups. They stay on this phone.|शामिल नहीं: फ़ोटो, वीडियो और लाइव ग्रुप। वे इसी फ़ोन पर रहते हैं।
 Cloud sync is turned off here; the cloud copy stays as it is.|यहाँ क्लाउड सिंक बंद हो जाएगा; क्लाउड कॉपी वैसी ही रहेगी।
 Cloud sync is turned off here, but the cloud copy and your other phones keep everything.|यहाँ क्लाउड सिंक बंद हो जाएगा, पर क्लाउड कॉपी और आपके दूसरे फ़ोन में सब रहेगा।
 Cloud sync is turned off here.|यहाँ क्लाउड सिंक बंद हो जाएगा।
@@ -2145,3 +2145,9 @@ Hear the welcome|स्वागत सुनें
 Write your own words, in English or Hindi, or leave it empty.|अपने शब्द लिखें, अंग्रेज़ी या हिंदी में, या खाली छोड़ दें।
 Write your own words, in English or Hindi, or leave it empty. You hear it at your first tap after indieTrip was away for 30 minutes.|अपने शब्द लिखें, अंग्रेज़ी या हिंदी में, या खाली छोड़ दें। indieTrip 30 मिनट बंद रहने के बाद आपके पहले टैप पर यह सुनाई देता है।
 Write your own words, in English or Hindi, or leave it empty. You hear it when you open indieTrip after 30 minutes or more. It stays quiet while the phone is on silent.|अपने शब्द लिखें, अंग्रेज़ी या हिंदी में, या खाली छोड़ दें। 30 मिनट या उससे ज़्यादा बाद indieTrip खोलने पर यह सुनाई देता है। फ़ोन साइलेंट पर हो तो यह चुप रहता है।
+On this phone and in your account|इस फ़ोन पर और आपके अकाउंट में
+{} in the cloud can't be read here. Update indieTrip on all your phones.|क्लाउड की {} चीज़ें यहाँ पढ़ी नहीं जा सकीं। अपने सभी फ़ोन पर indieTrip अपडेट करें।
+Sync has a problem. Your data is safe on this phone. Update indieTrip on all your phones.|सिंक में दिक्कत है। आपका डेटा इस फ़ोन पर सुरक्षित है। अपने सभी फ़ोन पर indieTrip अपडेट करें।
+Reminders|रिमाइंडर
+Places|जगहें
+Rules|नियम

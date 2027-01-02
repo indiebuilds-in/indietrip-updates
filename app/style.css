@@ -169,3 +169,4 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
 .stage>canvas.weather{pointer-events:none}#dash>canvas.weather{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}#dash:not(.night)>:not(canvas){position:relative;z-index:1}canvas.weather.try{height:170px;border-radius:16px;background:var(--surface2);margin-top:10px}
 /* Clouds stand behind the small letters */
 .stage.busy{--inkdim:#c9d5f7}#dash.mine .stage.busy{--inkdim:var(--text)}.stage.busy .icon svg{filter:drop-shadow(0 0 3px var(--back,#070c22))}
+.counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px}

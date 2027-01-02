@@ -324,6 +324,8 @@ setInterval(() => {
   live?.expire(); if (tab === 'speedo') { if (account?.ready) askSky(rec.live); paint() }
 }, 1000)
 setInterval(() => !native && document.visibilityState === 'visible' && news.lookUpdate(), 30000)      // it asks the server every five minutes
+/** Looks for what other phones sent, as long as the app is open. */
+setInterval(() => document.visibilityState === 'visible' && Date.now() - synced > 90000 && syncLater(0), 30000)
 document.addEventListener('visibilitychange', () => {
   if (!native && document.visibilityState === 'visible') setTimeout(() => news.lookUpdate(), 1500)
   if (document.visibilityState === 'hidden') { localStorage.seen = Date.now(); saveDraft(); tellNative(); live?.unwatch(); walkie?.release(); return }
@@ -676,7 +678,7 @@ async function main() {
   walkie = new Walkie({ live, sound: speaker, on: walkieChanged }); walkie.alert = c => alerts.talking(c); walkie.tidy(); walkie.sync(); restMode()
   // If this phone's data is gone but sync isn't, everything would look deleted: take it all from the cloud instead.
   sync = new Sync({ url: LIVE_URL, fetch: ours.fetch, load: kv.sync && !kv.data ? { ...kv.sync, base: {}, mode: 'replace' } : kv.sync, save: v => { DB.write(v ? { sync: v } : {}, v ? [] : ['sync']).catch(failed) }, data: () => data, removed: l => photos.drop(l),
-    change: f => { f(data); return persist().then(ok => ok === true) }, on: () => { syncChanged(); if (sync && !sync.busy && !document.querySelector('dialog')) pages.repaint?.() } })
+    change: f => { f(data); theme(); return persist().then(ok => ok === true) }, on: () => { syncChanged(); if (sync && !sync.busy && !document.querySelector('dialog')) pages.repaint?.() } })
   cloud = new Cloud({ url: LIVE_URL, account, sync, load: kv.cloud, save: v => { DB.write({ cloud: v }).catch(failed) }, on: () => syncChanged(),
     blank: () => !data.trips.length && !data.fuel.length && !data.expenses.length && !data.reminders.length && !data.docs.length && !data.places.length && !data.workshops.length && !data.segments.length && !data.rules.length && data.vehicles.length < 2,
     // One step in the database, so a phone that dies halfway has either everything of the one or everything of the other.
