@@ -1,0 +1,37 @@
+{
+  "name": "indieTrip",
+  "website": "https://indiebuilds-in.github.io/indietrip-updates/",
+  "iconURL": "https://indiebuilds-in.github.io/indietrip-updates/app/icon-512.png",
+  "apps": [
+    {
+      "name": "indieTrip",
+      "bundleIdentifier": "com.indietrip.app",
+      "developerName": "indieBuilds",
+      "subtitle": "Trip recorder and speedometer",
+      "localizedDescription": "Records your trips and shows your speed. Live groups, a dashboard, fuel and costs.",
+      "iconURL": "https://indiebuilds-in.github.io/indietrip-updates/app/icon-512.png",
+      "category": "utilities",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSLocationAlwaysAndWhenInUseUsageDescription": "With \"Always\", indieTrip can notice a drive and record it without being opened first.",
+          "NSLocationWhenInUseUsageDescription": "indieTrip shows your speed and records your trips. A trip you started keeps recording with the screen off, and people in a group you share your location with keep seeing you.",
+          "NSMicrophoneUsageDescription": "For the walkie-talkie: people in your group hear you while you hold the button.",
+          "NSPhotoLibraryAddUsageDescription": "To save the pictures of your trips."
+        }
+      },
+      "versions": [
+        {
+          "version": "2.4.0",
+          "buildVersion": "8",
+          "date": "2027-01-02",
+          "localizedDescription": "The map on the dashboard moves under your fingers, with + and − buttons and smaller dials, so you see more of it. The dashboard shows the area, city and state you are in, and a voice says them when you come into a new one. Turn it off under More > Driving. A voice also welcomes you, in your own words if you like.",
+          "downloadURL": "https://raw.githubusercontent.com/indiebuilds-in/indietrip-updates/main/indieTrip-iPhone-2.4.0.ipa",
+          "size": 9499825,
+          "sha256": "34a9f860c499230217168adc5b34aa03fd82c0b19bad7bb5c26afd57e03cf7af",
+          "minOSVersion": "16.4"
+        }
+      ]
+    }
+  ]
+}
